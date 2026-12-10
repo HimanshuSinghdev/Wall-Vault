@@ -1,0 +1,683 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Stillframe - Free HD and 4K wallpapers</title>
+<meta name="description" content="Browse and download free HD and 4K wallpapers for desktop and mobile.">
+<meta name="theme-color" content="#212429">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2390ff00'/%3E%3Cpath d='M9 12V9h3M20 9h3v3M23 20v3h-3M12 23H9v-3' stroke='%230d1700' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#2d3137; --bg-2:#212429; --surface:#272b31; --surface-2:#383d44;
+  --line:rgba(255,255,255,.06); --line-2:rgba(255,255,255,.12);
+  --text:#eef1f6; --text-2:#cfd2d7; --text-3:#9aa0a9;
+  --accent:#90ff00; --accent-ink:#0d1700; --accent-soft:rgba(144,255,0,.10); --accent-line:rgba(144,255,0,.40); --accent-glow:rgba(144,255,0,.28);
+  --focus:#b5ff55; --error:#ffb4b8; --error-soft:rgba(255,104,120,.12);
+  --header-bg:rgba(33,36,41,.78);
+  --r-s:8px; --r-m:12px; --r-l:16px; --pill:999px;
+  --ease:cubic-bezier(.2,.7,.2,1);
+  --font-ui:'Outfit',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-body:'Open Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --gutter:24px; --max:1400px; --header-h:64px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--header-h) + 16px)}
+html:has(dialog[open]){overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--text);font:400 14px/21px var(--font-body);-webkit-font-smoothing:antialiased;min-height:100dvh;display:flex;flex-direction:column}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+img{display:block}
+h1,h2,h3,p{margin:0}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding:0 var(--gutter)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* header */
+.top{position:sticky;top:0;z-index:20;background:var(--header-bg);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);border-bottom:1px solid var(--line)}
+.bar{min-height:var(--header-h);display:grid;grid-template-columns:1fr minmax(0,520px) 1fr;align-items:center;gap:16px}
+.brand{display:inline-flex;align-items:center;gap:10px;justify-self:start;font:600 20px/1 var(--font-ui);letter-spacing:-.2px;color:var(--text);text-decoration:none;background:none;border:0;padding:0}
+.mark{width:32px;height:32px;border-radius:9px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;box-shadow:0 6px 18px -6px var(--accent-glow)}
+.search{position:relative;display:block}
+.search svg{position:absolute;left:16px;top:50%;translate:0 -50%;color:var(--text-3);pointer-events:none}
+.search input{width:100%;height:42px;padding:0 16px 0 44px;border-radius:var(--pill);border:1px solid var(--line-2);background:rgba(0,0,0,.18);outline:none;transition:border-color .2s,background .2s,box-shadow .2s}
+.search input::placeholder{color:var(--text-3)}
+.search input:focus{border-color:var(--accent-line);background:rgba(0,0,0,.28);box-shadow:0 0 0 4px var(--accent-soft)}
+.search input::-webkit-search-cancel-button{display:none}
+.actions{justify-self:end;display:flex;align-items:center;gap:8px}
+.icon-btn{width:42px;height:42px;border-radius:50%;border:1px solid var(--line-2);background:transparent;display:grid;place-items:center;color:var(--text-2);transition:background .2s,color .2s,border-color .2s,transform .2s var(--ease)}
+.icon-btn:hover{background:var(--surface-2);color:var(--text)}
+.icon-btn:active{transform:scale(.94)}
+.admin-pill{display:inline-flex;align-items:center;gap:10px;height:42px;padding:0 16px 0 5px;border-radius:var(--pill);border:1px solid var(--accent-line);background:var(--accent-soft);color:var(--accent);font:600 15px/1 var(--font-ui);transition:background .2s,transform .2s var(--ease)}
+.admin-pill:hover{background:rgba(144,255,0,.16)}
+.admin-pill:active{transform:scale(.97)}
+.avatar{width:32px;height:32px;border-radius:50%;object-fit:cover;background:var(--surface-2);display:grid;place-items:center;font:600 14px/1 var(--font-ui);color:var(--text)}
+
+/* intro + filters */
+.intro{padding:32px 0 20px;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+h1{font:600 32px/38px var(--font-ui);letter-spacing:-.6px}
+.sub{margin-top:6px;color:var(--text-3);font-size:14px}
+.filters{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:24px}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px;margin:-2px;mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);flex:1;min-width:0}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:36px;padding:0 16px;border-radius:var(--pill);border:1px solid var(--line-2);background:transparent;color:var(--text-2);font:500 14px/1 var(--font-ui);transition:background .2s,color .2s,border-color .2s}
+.chip:hover{background:var(--surface-2);color:var(--text)}
+.chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.seg{flex:none;display:inline-flex;padding:3px;border-radius:var(--pill);background:var(--bg-2);border:1px solid var(--line)}
+.seg button{height:30px;padding:0 14px;border:0;border-radius:var(--pill);background:transparent;color:var(--text-3);font:500 13px/1 var(--font-ui);transition:background .2s,color .2s}
+.seg button[aria-pressed=true]{background:var(--surface-2);color:var(--text)}
+
+/* grid */
+main{flex:1}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px;padding-bottom:64px}
+.grid.portrait{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.card{position:relative;aspect-ratio:16/10;border-radius:var(--r-m);overflow:hidden;background:var(--surface);border:1px solid var(--line);isolation:isolate;transition:transform .35s var(--ease),box-shadow .35s var(--ease),border-color .35s}
+.grid.portrait .card{aspect-ratio:9/16}
+.card::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(100deg,var(--surface) 30%,var(--surface-2) 50%,var(--surface) 70%);background-size:200% 100%;animation:shimmer 1.4s linear infinite}
+.card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.001);transition:opacity .5s var(--ease),transform .7s var(--ease)}
+.card img.on{opacity:1}
+.card-open{position:absolute;inset:0;z-index:2;border:0;background:transparent;border-radius:inherit}
+.card .shade{position:absolute;inset:auto 0 0 0;height:60%;background:linear-gradient(to top,rgba(10,12,15,.82),transparent);opacity:0;transition:opacity .3s;z-index:1;pointer-events:none}
+.card .info{position:absolute;left:16px;right:64px;bottom:14px;z-index:1;pointer-events:none;opacity:0;translate:0 6px;transition:opacity .3s,translate .35s var(--ease)}
+.card .t{display:block;font:600 16px/20px var(--font-ui);letter-spacing:-.1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .m{display:block;color:var(--text-2);font-size:12.5px;line-height:18px}
+.card .badge{position:absolute;top:12px;left:12px;z-index:1;height:24px;padding:0 9px;display:grid;place-items:center;border-radius:var(--pill);background:var(--overlay,rgba(24,27,32,.82));border:1px solid var(--line-2);font:600 12px/1 var(--font-ui);color:var(--text);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.card .dl{position:absolute;right:12px;bottom:12px;z-index:3;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink);text-decoration:none;opacity:0;scale:.85;transition:opacity .3s,scale .35s var(--ease),box-shadow .3s}
+.card .dl:hover{box-shadow:0 0 0 6px var(--accent-soft),0 8px 24px -6px var(--accent-glow)}
+@media (hover:hover){
+  .card:hover{transform:translateY(-4px);border-color:var(--line-2);box-shadow:0 18px 40px -16px rgba(0,0,0,.7)}
+  .card:hover img{transform:scale(1.045)}
+  .card:hover .shade,.card:hover .info,.card:hover .dl,.card:focus-within .shade,.card:focus-within .info,.card:focus-within .dl{opacity:1;translate:0 0;scale:1}
+}
+@media (hover:none){
+  .card .shade,.card .info,.card .dl{opacity:1;translate:0 0;scale:1}
+  .card .dl{width:36px;height:36px}
+}
+.card:focus-within{border-color:var(--accent-line)}
+.card.enter{animation:rise .6s var(--ease) both;animation-delay:calc(var(--i,0) * 45ms)}
+.skel{border-radius:var(--r-m);background:linear-gradient(100deg,var(--surface) 30%,var(--surface-2) 50%,var(--surface) 70%);background-size:200% 100%;animation:shimmer 1.4s linear infinite;aspect-ratio:16/10;border:1px solid var(--line)}
+.grid.portrait .skel{aspect-ratio:9/16}
+
+/* empty + setup */
+.empty{display:grid;justify-items:center;text-align:center;gap:8px;padding:72px 16px 96px;border:1px dashed var(--line-2);border-radius:var(--r-l);margin-bottom:64px}
+.empty h2{font:600 20px/28px var(--font-ui)}
+.empty p{color:var(--text-3);max-width:44ch}
+.empty .btn{margin-top:12px}
+.setup{max-width:640px;margin:8px auto 80px;padding:28px;border-radius:var(--r-l);background:var(--surface);border:1px solid var(--line-2)}
+.setup h2{font:600 20px/28px var(--font-ui);margin-bottom:8px}
+.setup ol{margin:12px 0 18px;padding-left:20px;color:var(--text-2);display:grid;gap:6px}
+.setup code{font-size:12.5px;padding:2px 6px;border-radius:6px;background:var(--bg-2);color:var(--accent)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:44px;padding:0 22px;border-radius:var(--pill);border:1px solid var(--line-2);background:transparent;color:var(--text);font:600 15px/1 var(--font-ui);text-decoration:none;transition:background .2s,box-shadow .25s,transform .2s var(--ease),opacity .2s}
+.btn:hover{background:var(--surface-2)}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{background:#a4ff2e;box-shadow:0 0 0 6px var(--accent-soft),0 10px 28px -8px var(--accent-glow)}
+.btn.block{width:100%;height:48px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.btn.danger{color:var(--error);border-color:rgba(255,180,184,.35)}
+.btn.danger:hover{background:var(--error-soft)}
+.btn.sm{height:34px;padding:0 14px;font-size:13px}
+
+/* dialogs */
+dialog{padding:0;border:0;background:transparent;color:inherit;max-width:none;max-height:none;overflow:visible;margin:auto}
+dialog::backdrop{background:rgba(8,10,12,.66);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+dialog[open]::backdrop{animation:fade .3s var(--ease)}
+dialog[open] .sheet{animation:pop .36s var(--ease)}
+.sheet{position:relative;background:var(--surface);border:1px solid var(--line-2);border-radius:var(--r-l);box-shadow:0 40px 80px -20px rgba(0,0,0,.8);overflow:hidden}
+.close{position:absolute;top:12px;right:12px;z-index:5;width:40px;height:40px;border-radius:50%;border:1px solid var(--line-2);background:rgba(24,27,32,.82);backdrop-filter:blur(6px);display:grid;place-items:center;transition:background .2s,transform .2s var(--ease)}
+.close:hover{background:var(--surface-2)}
+.close:active{transform:scale(.92)}
+
+#viewer .sheet{width:min(1200px,calc(100vw - 32px));height:min(760px,calc(100dvh - 32px));display:grid;grid-template-columns:minmax(0,1fr) 340px}
+.stage{position:relative;background:var(--bg-2);display:grid;place-items:center;min-height:0;overflow:hidden}
+.stage img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;opacity:0;transition:opacity .35s var(--ease)}
+.stage img.on{opacity:1}
+.stage .spin{position:absolute;width:28px;height:28px;border-radius:50%;border:2px solid var(--line-2);border-top-color:var(--accent);animation:spin .8s linear infinite}
+.nav{position:absolute;top:50%;translate:0 -50%;width:44px;height:44px;border-radius:50%;border:1px solid var(--line-2);background:rgba(24,27,32,.82);backdrop-filter:blur(6px);display:grid;place-items:center;transition:background .2s,transform .2s var(--ease)}
+.nav:hover{background:var(--surface-2)}
+.nav:active{transform:scale(.92)}
+.nav.prev{left:14px}.nav.next{right:14px}
+.nav[hidden]{display:none}
+.panel{padding:28px 24px 24px;display:flex;flex-direction:column;gap:20px;overflow-y:auto;border-left:1px solid var(--line)}
+.panel h2{font:600 22px/28px var(--font-ui);letter-spacing:-.3px;padding-right:44px;overflow-wrap:anywhere}
+.tag{display:inline-flex;align-items:center;height:28px;padding:0 12px;border-radius:var(--pill);background:var(--accent-soft);border:1px solid var(--accent-line);color:var(--accent);font:500 13px/1 var(--font-ui)}
+.tag.plain{background:transparent;border-color:var(--line-2);color:var(--text-2)}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+dl.meta{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 20px;padding:16px 0;border-block:1px solid var(--line)}
+dl.meta dt{color:var(--text-3)}
+dl.meta dd{margin:0;text-align:right;color:var(--text);font-weight:600}
+.panel .spacer{flex:1}
+.panel .note{color:var(--text-3);font-size:12.5px;line-height:18px;text-align:center}
+
+#admin .sheet{width:min(960px,calc(100vw - 32px));max-height:calc(100dvh - 32px);display:flex;flex-direction:column}
+.ad-head{display:flex;align-items:center;gap:14px;padding:18px 72px 18px 20px;border-bottom:1px solid var(--line)}
+.ad-head .avatar{width:40px;height:40px}
+.ad-head h2{font:600 18px/22px var(--font-ui)}
+.ad-head p{color:var(--text-3);font-size:13px;line-height:18px;overflow-wrap:anywhere}
+.ad-head .who{flex:1;min-width:0}
+.ad-body{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);min-height:0;overflow:hidden;flex:1}
+.ad-col{padding:20px;overflow-y:auto;display:flex;flex-direction:column;gap:16px;min-height:0}
+.ad-col + .ad-col{border-left:1px solid var(--line)}
+.ad-col h3{font:600 16px/22px var(--font-ui)}
+.ad-col h3 span{color:var(--text-3);font-weight:500;margin-left:6px}
+.drop{display:grid;justify-items:center;gap:6px;padding:28px 16px;text-align:center;border:1.5px dashed var(--line-2);border-radius:var(--r-m);background:rgba(0,0,0,.12);transition:border-color .2s,background .2s,transform .25s var(--ease);cursor:pointer}
+.drop:hover,.drop.over{border-color:var(--accent-line);background:var(--accent-soft)}
+.drop.over{transform:scale(1.01)}
+.drop .ic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);margin-bottom:4px}
+.drop strong{font:600 15px/22px var(--font-ui)}
+.drop span{color:var(--text-3);font-size:13px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{display:grid;gap:6px}
+.field label{font:500 13px/18px var(--font-ui);color:var(--text-2)}
+.field input,.field select{height:42px;padding:0 14px;border-radius:var(--r-s);border:1px solid var(--line-2);background:rgba(0,0,0,.18);outline:none;min-width:0;transition:border-color .2s,box-shadow .2s}
+.field select{appearance:none;-webkit-appearance:none;padding-right:36px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239aa0a9' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+.field select option{background:var(--surface);color:var(--text)}
+.field input:focus,.field select:focus{border-color:var(--accent-line);box-shadow:0 0 0 4px var(--accent-soft)}
+.queue{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.q{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px;border-radius:var(--r-m);border:1px solid var(--line);background:rgba(0,0,0,.14);animation:rise .4s var(--ease) both}
+.q img{width:56px;height:56px;border-radius:var(--r-s);object-fit:cover;background:var(--surface-2)}
+.q input{width:100%;height:30px;padding:0 8px;margin:-4px -8px 0;border:1px solid transparent;border-radius:6px;background:transparent;font:600 14px/20px var(--font-ui);outline:none;transition:border-color .2s,background .2s}
+.q input:hover{background:rgba(255,255,255,.04)}
+.q input:focus{border-color:var(--accent-line);background:rgba(0,0,0,.2)}
+.q .st{font-size:12.5px;line-height:18px;color:var(--text-3);margin-top:2px}
+.q .st.err{color:var(--error)}
+.q .st.ok{color:var(--accent)}
+.bar-p{height:4px;margin-top:6px;border-radius:4px;background:var(--surface-2);overflow:hidden}
+.bar-p i{display:block;height:100%;width:0;background:var(--accent);border-radius:inherit;transition:width .2s linear}
+.x{width:32px;height:32px;border-radius:50%;border:0;background:transparent;color:var(--text-3);display:grid;place-items:center;transition:background .2s,color .2s}
+.x:hover{background:var(--surface-2);color:var(--text)}
+.lib{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.li{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px;border-radius:var(--r-m);border:1px solid transparent;transition:background .2s,border-color .2s}
+.li:hover{background:rgba(255,255,255,.03);border-color:var(--line)}
+.li img{width:64px;height:44px;border-radius:var(--r-s);object-fit:cover;background:var(--surface-2)}
+.li b{display:block;font:600 14px/20px var(--font-ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li small{display:block;color:var(--text-3);font-size:12.5px;line-height:18px}
+.ad-foot{padding:14px 20px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;background:rgba(0,0,0,.1)}
+.ad-foot p{color:var(--text-3);font-size:13px}
+.note-empty{color:var(--text-3);padding:24px 8px;text-align:center}
+
+/* footer + toast */
+footer{border-top:1px solid var(--line);background:var(--bg-2)}
+.foot{min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:20px;flex-wrap:wrap;color:var(--text-3)}
+.foot .brand{font-size:16px;color:var(--text-2)}
+.foot .brand .mark{width:24px;height:24px;border-radius:7px}
+.link{background:none;border:0;padding:0;color:var(--text-3);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line-2);transition:color .2s}
+.link:hover{color:var(--text)}
+#toasts{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));translate:-50% 0;z-index:100;display:grid;gap:10px;justify-items:center;pointer-events:none;width:max-content;max-width:calc(100vw - 32px)}
+.toast{padding:12px 18px;border-radius:var(--pill);background:#15171b;border:1px solid var(--line-2);box-shadow:0 14px 34px -14px rgba(0,0,0,.8);font:500 14px/20px var(--font-ui);animation:toast-in .4s var(--ease) both}
+.toast.err{border-color:rgba(255,180,184,.5);color:var(--error)}
+.toast.out{animation:toast-out .3s var(--ease) both}
+
+@keyframes shimmer{to{background-position:-200% 0}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes toast-in{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes toast-out{to{opacity:0;transform:translateY(8px) scale(.96)}}
+
+@media (max-width:960px){
+  #viewer .sheet{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;height:min(820px,calc(100dvh - 24px));width:min(560px,calc(100vw - 24px))}
+  .panel{border-left:0;border-top:1px solid var(--line);padding:20px;gap:16px;overflow:visible}
+  .panel .spacer{display:none}
+  .ad-body{grid-template-columns:1fr;overflow-y:auto}
+  .ad-col{overflow:visible}
+  .ad-col + .ad-col{border-left:0;border-top:1px solid var(--line)}
+}
+@media (max-width:720px){
+  :root{--gutter:16px}
+  .bar{grid-template-columns:1fr auto;gap:10px 12px;padding:10px 0 12px}
+  .search{grid-column:1/-1;grid-row:2}
+  h1{font-size:26px;line-height:32px}
+  .intro{padding-top:24px}
+  .filters{flex-direction:column;align-items:stretch;gap:12px}
+  .seg{align-self:flex-start}
+  .grid{grid-template-columns:1fr;gap:16px}
+  .grid.portrait{grid-template-columns:repeat(2,1fr);gap:12px}
+  .fields{grid-template-columns:1fr}
+  .ad-head{padding-right:64px}
+  #admin .sheet{max-height:calc(100dvh - 16px);width:calc(100vw - 16px)}
+  #viewer .sheet{width:calc(100vw - 16px);height:calc(100dvh - 16px)}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap bar">
+    <button class="brand" id="home" aria-label="Stillframe home">
+      <span class="mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V5h4M16 5h4v4M20 15v4h-4M8 19H4v-4"/></svg></span>
+      Stillframe
+    </button>
+    <label class="search">
+      <span class="sr">Search wallpapers</span>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Search wallpapers" autocomplete="off" enterkeyhint="search">
+    </label>
+    <div class="actions" id="actions"></div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <section class="intro">
+      <div>
+        <h1>Wallpapers</h1>
+        <p class="sub" id="count">Loading wallpapers</p>
+      </div>
+    </section>
+    <div class="filters">
+      <div class="chips" id="chips" role="group" aria-label="Categories"></div>
+      <div class="seg" id="seg" role="group" aria-label="Screen type">
+        <button data-o="all" aria-pressed="true">All</button>
+        <button data-o="desktop" aria-pressed="false">Desktop</button>
+        <button data-o="mobile" aria-pressed="false">Mobile</button>
+      </div>
+    </div>
+    <div id="out" aria-live="polite"></div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span class="brand"><span class="mark"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V5h4M16 5h4v4M20 15v4h-4M8 19H4v-4"/></svg></span>Stillframe</span>
+    <span>Free for personal use. <button class="link" id="footAdmin">Admin sign in</button></span>
+  </div>
+</footer>
+
+<dialog id="viewer" aria-label="Wallpaper preview"></dialog>
+<dialog id="admin" aria-label="Admin panel"></dialog>
+<div id="toasts" role="status" aria-live="polite"></div>
+
+<script type="module">
+/* ========= CONFIG: fill these in (see README.md) ========= */
+const CONFIG = {
+  adminEmail: "YOUR_GMAIL@gmail.com",
+  firebase: {
+    apiKey: "YOUR_API_KEY",
+    authDomain: "YOUR_PROJECT.firebaseapp.com",
+    projectId: "YOUR_PROJECT",
+    appId: "YOUR_APP_ID"
+  },
+  cloudinary: { cloudName: "YOUR_CLOUD_NAME", uploadPreset: "YOUR_UNSIGNED_PRESET" },
+  categories: ["Abstract","Nature","Space","Dark","Minimal","City","Cars","Anime","Other"],
+  maxMB: 10
+};
+/* ========================================================= */
+
+const configured = !Object.values({a:CONFIG.firebase.apiKey,b:CONFIG.cloudinary.cloudName,c:CONFIG.adminEmail}).some(v => v.startsWith("YOUR"));
+const demo = new URLSearchParams(location.search).has("demo");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- helpers (pure) ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtBytes = b => b >= 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB";
+const fmtDate = ms => new Date(ms).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+const slug = s => (String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60)) || "wallpaper";
+const orientOf = it => it.width >= it.height ? "desktop" : "mobile";
+const resLabel = it => { const l = Math.max(it.width, it.height); return l >= 3840 ? "4K" : l >= 2560 ? "2K" : l >= 1920 ? "HD" : ""; };
+const cdn = (url, t) => url.includes("/image/upload/") ? url.replace("/image/upload/", "/image/upload/" + t + "/") : url;
+const thumb = (u, w) => cdn(u, `c_limit,w_${w},q_auto,f_auto`);
+const dlUrl = it => cdn(it.url, "fl_attachment:" + slug(it.title));
+const pluralize = (n, w) => n + " " + w + (n === 1 ? "" : "s");
+const parseTags = s => [...new Set(String(s).split(",").map(t => t.trim().toLowerCase()).filter(Boolean))].slice(0, 8);
+const cleanName = n => n.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim().replace(/\b\w/g, c => c.toUpperCase()).slice(0, 80);
+const applyFilters = (items, { q, cat, orient }) => {
+  const n = q.trim().toLowerCase();
+  return items.filter(it =>
+    (cat === "All" || it.category === cat) &&
+    (orient === "all" || orientOf(it) === orient) &&
+    (!n || (it.title + " " + it.category + " " + (it.tags || []).join(" ")).toLowerCase().includes(n)));
+};
+const ICON = {
+  dl: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>',
+  x: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  left: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>',
+  right: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>',
+  user: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>',
+  up: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V5m0 0L7.5 9.5M12 5l4.5 4.5M5 20h14"/></svg>',
+  trash: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>'
+};
+
+/* ---------- state ---------- */
+const state = { items: [], loading: true, q: "", cat: "All", orient: "all", user: null, isAdmin: false, viewIds: [], viewIdx: -1, queue: [], uploading: false, firstPaint: true, confirmId: null };
+
+/* ---------- demo data ---------- */
+const demoItems = () => {
+  const names = [["Neon Dunes","Abstract"],["Midnight Pines","Nature"],["Orbit Drift","Space"],["Carbon Veil","Dark"],["Soft Horizon","Minimal"],["Glass Skyline","City"],["Ember Field","Abstract"],["Cold Aurora","Nature"],["Nebula Bloom","Space"],["Quiet Slate","Minimal"],["Violet Rain","Dark"],["Harbor Lights","City"]];
+  return names.map(([title, category], i) => {
+    const portrait = i % 4 === 3, w = portrait ? 1440 : 3840, h = portrait ? 3120 : 2160, h1 = (i * 47 + 90) % 360, h2 = (h1 + 70) % 360;
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${w} ${h}'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='hsl(${h1} 70% 18%)'/><stop offset='1' stop-color='hsl(${h2} 75% 38%)'/></linearGradient><radialGradient id='r' cx='.7' cy='.3' r='.6'><stop offset='0' stop-color='hsl(${h2} 90% 65%)' stop-opacity='.7'/><stop offset='1' stop-color='hsl(${h2} 90% 65%)' stop-opacity='0'/></radialGradient></defs><rect width='100%' height='100%' fill='url(#g)'/><rect width='100%' height='100%' fill='url(#r)'/></svg>`;
+    return { id: "d" + i, title, category, tags: [category.toLowerCase(), "demo"], url: "data:image/svg+xml;utf8," + encodeURIComponent(svg), width: w, height: h, bytes: 1800000 + i * 210000, format: "jpg", createdAt: Date.now() - i * 86400000 };
+  });
+};
+
+/* ---------- toast ---------- */
+function toast(msg, err = false) {
+  const t = document.createElement("div");
+  t.className = "toast" + (err ? " err" : "");
+  t.textContent = msg;
+  $("#toasts").appendChild(t);
+  setTimeout(() => { t.classList.add("out"); setTimeout(() => t.remove(), 320); }, err ? 4600 : 2800);
+}
+
+/* ---------- firebase (lazy, only when configured) ---------- */
+let fb = null;
+async function initFirebase() {
+  const [app, auth, fs] = await Promise.all([
+    import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js"),
+    import("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js"),
+    import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js")
+  ]);
+  const a = app.initializeApp(CONFIG.firebase);
+  fb = { auth: auth.getAuth(a), db: fs.getFirestore(a), A: auth, F: fs };
+  fb.A.onAuthStateChanged(fb.auth, onAuth);
+  const q = fb.F.query(fb.F.collection(fb.db, "wallpapers"), fb.F.orderBy("createdAt", "desc"));
+  fb.F.onSnapshot(q, snap => {
+    state.items = snap.docs.map(d => { const v = d.data(); return { id: d.id, ...v, createdAt: v.createdAt?.toMillis?.() ?? Date.now() }; });
+    state.loading = false;
+    renderAll();
+  }, e => { state.loading = false; renderAll(); toast("Could not load wallpapers. Check your Firestore rules.", true); console.error(e); });
+}
+
+let popupLogin = false;
+function onAuth(user) {
+  const isAdmin = !!user && user.emailVerified && user.email.toLowerCase() === CONFIG.adminEmail.toLowerCase();
+  if (user && !isAdmin) { toast("That account is not an admin.", true); fb.A.signOut(fb.auth); return; }
+  state.user = user; state.isAdmin = isAdmin;
+  renderActions();
+  if (isAdmin && popupLogin) { popupLogin = false; openAdmin(); }
+  if (!isAdmin && $("#admin").open) $("#admin").close();
+}
+async function signIn() {
+  if (!configured && !demo) { toast("Add your Firebase and Cloudinary keys first. See README.md.", true); return; }
+  if (!fb) { toast("Still connecting. Try again in a moment.", true); return; }
+  if (state.isAdmin) { openAdmin(); return; }
+  try {
+    popupLogin = true;
+    const p = new fb.A.GoogleAuthProvider();
+    p.setCustomParameters({ prompt: "select_account" });
+    await fb.A.signInWithPopup(fb.auth, p);
+  } catch (e) {
+    popupLogin = false;
+    if (e.code === "auth/popup-closed-by-user" || e.code === "auth/cancelled-popup-request") return;
+    toast(e.code === "auth/popup-blocked" ? "Your browser blocked the sign-in window. Allow pop-ups and try again." : "Sign-in failed. " + (e.code || ""), true);
+  }
+}
+const signOut = async () => { await fb.A.signOut(fb.auth); toast("Signed out"); };
+
+/* ---------- render: header ---------- */
+function renderActions() {
+  const el = $("#actions");
+  if (state.isAdmin) {
+    const u = state.user;
+    const av = u.photoURL ? `<img class="avatar" src="${esc(u.photoURL)}" alt="" referrerpolicy="no-referrer">` : `<span class="avatar">${esc((u.email || "A")[0].toUpperCase())}</span>`;
+    el.innerHTML = `<button class="admin-pill" id="openAdmin">${av}Admin</button>`;
+    $("#openAdmin").onclick = openAdmin;
+  } else {
+    el.innerHTML = `<button class="icon-btn" id="signin" aria-label="Admin sign in" title="Admin sign in">${ICON.user}</button>`;
+    $("#signin").onclick = signIn;
+  }
+}
+
+/* ---------- render: gallery ---------- */
+const categories = () => ["All", ...new Set(state.items.map(i => i.category).filter(Boolean))];
+function renderChips() {
+  const cats = categories();
+  if (!cats.includes(state.cat)) state.cat = "All";
+  $("#chips").innerHTML = cats.map(c => `<button class="chip" data-c="${esc(c)}" aria-pressed="${c === state.cat}">${esc(c)}</button>`).join("");
+}
+function renderSeg() {
+  document.querySelectorAll("#seg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.o === state.orient)));
+}
+function renderGrid(animate) {
+  const out = $("#out"), portrait = state.orient === "mobile";
+  const list = applyFilters(state.items, state);
+  state.viewIds = list.map(i => i.id);
+  const total = state.items.length;
+  $("#count").textContent = state.loading ? "Loading wallpapers" : total ? (list.length === total ? pluralize(total, "wallpaper") + ", free to download" : `${list.length} of ${total} wallpapers`) : "Free to download";
+
+  if (state.loading) { out.innerHTML = `<div class="grid ${portrait ? "portrait" : ""}">${'<div class="skel"></div>'.repeat(portrait ? 10 : 9)}</div>`; return; }
+  if (!configured && !demo) {
+    out.innerHTML = `<div class="setup"><h2>Connect your backend</h2><p>Stillframe needs a Firebase project and a Cloudinary account before it can show wallpapers.</p><ol><li>Open <code>index.html</code> and fill in the <code>CONFIG</code> block.</li><li>Follow <code>README.md</code> to create Firebase and Cloudinary.</li><li>Reload this page and sign in as admin.</li></ol><a class="btn primary" href="?demo=1">Preview with sample wallpapers</a></div>`;
+    return;
+  }
+  if (!total) {
+    out.innerHTML = `<div class="empty"><h2>No wallpapers yet</h2><p>${state.isAdmin ? "Upload your first wallpaper to get started." : "New wallpapers are on the way. Check back soon."}</p>${state.isAdmin ? `<button class="btn primary" id="emptyUp">${ICON.up}Upload wallpapers</button>` : ""}</div>`;
+    $("#emptyUp")?.addEventListener("click", openAdmin);
+    return;
+  }
+  if (!list.length) {
+    out.innerHTML = `<div class="empty"><h2>No wallpapers found</h2><p>${state.q ? `Nothing matches “${esc(state.q)}”.` : "Nothing in this category yet."} Try another search or clear the filters.</p><button class="btn" id="clr">Clear filters</button></div>`;
+    $("#clr").onclick = () => { state.q = ""; state.cat = "All"; state.orient = "all"; $("#q").value = ""; renderAll(true); };
+    return;
+  }
+  const first = state.firstPaint; state.firstPaint = false;
+  out.innerHTML = `<div class="grid ${portrait ? "portrait" : ""}" id="grid">${list.map((it, i) => {
+    const res = resLabel(it);
+    return `<article class="card${first && i < 12 ? " enter" : ""}" style="--i:${i}">
+      <img src="${esc(thumb(it.url, portrait ? 520 : 760))}" alt="${esc(it.title)}" width="${it.width}" height="${it.height}" loading="${i < 6 ? "eager" : "lazy"}" decoding="async">
+      <button class="card-open" data-id="${esc(it.id)}" aria-label="Open ${esc(it.title)}"></button>
+      ${res ? `<span class="badge">${res}</span>` : ""}
+      <span class="shade"></span>
+      <span class="info"><span class="t">${esc(it.title)}</span><span class="m">${esc(it.category)}, ${it.width} × ${it.height}</span></span>
+      <a class="dl" href="${esc(dlUrl(it))}" download="${esc(slug(it.title))}" aria-label="Download ${esc(it.title)}" rel="noopener">${ICON.dl}</a>
+    </article>`;
+  }).join("")}</div>`;
+  out.querySelectorAll(".card img").forEach(img => {
+    const on = () => img.classList.add("on");
+    img.complete && img.naturalWidth ? on() : (img.addEventListener("load", on, { once: true }), img.addEventListener("error", on, { once: true }));
+  });
+  if (animate && !reduce && out.firstElementChild) out.firstElementChild.animate([{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], { duration: 300, easing: "cubic-bezier(.2,.7,.2,1)" });
+}
+function renderAll(animate) { renderChips(); renderSeg(); renderGrid(animate); if ($("#admin").open) renderAdmin(); }
+
+/* ---------- viewer ---------- */
+const viewer = $("#viewer");
+function openViewer(id) {
+  state.viewIdx = state.viewIds.indexOf(id);
+  if (state.viewIdx < 0) return;
+  if (!viewer.open) viewer.showModal();
+  renderViewer();
+}
+function renderViewer() {
+  const it = state.items.find(i => i.id === state.viewIds[state.viewIdx]);
+  if (!it) { viewer.close(); return; }
+  const n = state.viewIds.length, res = resLabel(it);
+  viewer.innerHTML = `<div class="sheet">
+    <button class="close" data-close aria-label="Close preview">${ICON.x}</button>
+    <div class="stage">
+      <span class="spin" id="spin"></span>
+      <img id="vimg" src="${esc(cdn(it.url, "c_limit,w_1800,q_auto,f_auto"))}" alt="${esc(it.title)}">
+      <button class="nav prev" data-step="-1" aria-label="Previous wallpaper" ${state.viewIdx === 0 ? "hidden" : ""}>${ICON.left}</button>
+      <button class="nav next" data-step="1" aria-label="Next wallpaper" ${state.viewIdx === n - 1 ? "hidden" : ""}>${ICON.right}</button>
+    </div>
+    <aside class="panel">
+      <div><h2>${esc(it.title)}</h2></div>
+      <div class="tags"><span class="tag">${esc(it.category)}</span>${res ? `<span class="tag plain">${res}</span>` : ""}${(it.tags || []).map(t => `<span class="tag plain">${esc(t)}</span>`).join("")}</div>
+      <dl class="meta">
+        <dt>Resolution</dt><dd>${it.width} × ${it.height}</dd>
+        <dt>File size</dt><dd>${fmtBytes(it.bytes || 0)}</dd>
+        <dt>Format</dt><dd>${esc((it.format || "jpg").toUpperCase())}</dd>
+        <dt>Added</dt><dd>${fmtDate(it.createdAt)}</dd>
+      </dl>
+      <div class="spacer"></div>
+      <a class="btn primary block" href="${esc(dlUrl(it))}" download="${esc(slug(it.title))}" rel="noopener">${ICON.dl}Download original</a>
+      <p class="note">Free for personal use.</p>
+    </aside>
+  </div>`;
+  const img = $("#vimg"), done = () => { img.classList.add("on"); $("#spin")?.remove(); };
+  img.complete && img.naturalWidth ? done() : (img.addEventListener("load", done, { once: true }), img.addEventListener("error", done, { once: true }));
+  [state.viewIdx - 1, state.viewIdx + 1].forEach(i => { const o = state.items.find(x => x.id === state.viewIds[i]); if (o) new Image().src = cdn(o.url, "c_limit,w_1800,q_auto,f_auto"); });
+}
+const step = d => { const i = state.viewIdx + d; if (i >= 0 && i < state.viewIds.length) { state.viewIdx = i; renderViewer(); } };
+viewer.addEventListener("click", e => {
+  if (e.target.closest("[data-close]") || e.target === viewer) return viewer.close();
+  const s = e.target.closest("[data-step]"); if (s) step(+s.dataset.step);
+});
+viewer.addEventListener("keydown", e => { if (e.key === "ArrowLeft") step(-1); if (e.key === "ArrowRight") step(1); });
+let touchX = null;
+viewer.addEventListener("touchstart", e => { touchX = e.touches[0].clientX; }, { passive: true });
+viewer.addEventListener("touchend", e => { if (touchX == null) return; const dx = e.changedTouches[0].clientX - touchX; touchX = null; if (Math.abs(dx) > 60 && e.target.closest(".stage")) step(dx < 0 ? 1 : -1); }, { passive: true });
+
+/* ---------- admin ---------- */
+const adminDlg = $("#admin");
+function openAdmin() { if (!state.isAdmin) return; if (!adminDlg.open) adminDlg.showModal(); renderAdmin(true); }
+function renderAdmin(full) {
+  const u = state.user; if (!u) return;
+  if (full || !$("#adminBody")) {
+    const av = u.photoURL ? `<img class="avatar" src="${esc(u.photoURL)}" alt="" referrerpolicy="no-referrer">` : `<span class="avatar">${esc((u.email || "A")[0].toUpperCase())}</span>`;
+    adminDlg.innerHTML = `<div class="sheet">
+      <button class="close" data-close aria-label="Close admin panel">${ICON.x}</button>
+      <div class="ad-head">${av}<div class="who"><h2>Admin panel</h2><p>${esc(u.email)}</p></div><button class="btn sm" id="out-btn">Sign out</button></div>
+      <div class="ad-body" id="adminBody">
+        <section class="ad-col" aria-label="Upload">
+          <h3>Upload wallpapers</h3>
+          <label class="drop" id="drop" tabindex="0">
+            <span class="ic">${ICON.up}</span>
+            <strong>Drop images here or tap to browse</strong>
+            <span>JPG, PNG, WebP or AVIF, up to ${CONFIG.maxMB} MB each</span>
+            <input type="file" id="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple hidden>
+          </label>
+          <div class="fields">
+            <div class="field"><label for="cat">Category</label><select id="cat">${CONFIG.categories.map(c => `<option>${esc(c)}</option>`).join("")}</select></div>
+            <div class="field"><label for="tags">Tags</label><input id="tags" placeholder="neon, city, night" autocomplete="off"></div>
+          </div>
+          <ul class="queue" id="queue"></ul>
+          <button class="btn primary block" id="go" disabled>Upload</button>
+        </section>
+        <section class="ad-col" aria-label="Library">
+          <h3>Library<span id="libN"></span></h3>
+          <ul class="lib" id="lib"></ul>
+        </section>
+      </div>
+    </div>`;
+    wireAdmin();
+  }
+  renderQueue(); renderLib();
+}
+function wireAdmin() {
+  $("#out-btn").onclick = () => signOut();
+  const drop = $("#drop"), file = $("#file");
+  drop.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); file.click(); } });
+  file.addEventListener("change", () => { addFiles([...file.files]); file.value = ""; });
+  ["dragenter", "dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
+  ["dragleave", "drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
+  drop.addEventListener("drop", e => addFiles([...e.dataTransfer.files]));
+  $("#go").onclick = uploadAll;
+  $("#queue").addEventListener("input", e => { const r = e.target.closest("[data-qid]"); if (r && e.target.matches("input")) { const q = state.queue.find(x => x.id === r.dataset.qid); if (q) q.title = e.target.value; } });
+  $("#queue").addEventListener("click", e => { const b = e.target.closest("[data-rm]"); if (!b || state.uploading) return; const q = state.queue.find(x => x.id === b.dataset.rm); if (q) URL.revokeObjectURL(q.preview); state.queue = state.queue.filter(x => x.id !== b.dataset.rm); renderQueue(); });
+  $("#lib").addEventListener("click", onLibClick);
+}
+const OK_TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif"];
+function addFiles(files) {
+  files.forEach(f => {
+    const q = { id: crypto.randomUUID(), file: f, title: cleanName(f.name), preview: URL.createObjectURL(f), status: "ready", progress: 0, error: "" };
+    if (!OK_TYPES.includes(f.type)) { q.status = "error"; q.error = "Not a supported image type"; }
+    else if (f.size > CONFIG.maxMB * 1048576) { q.status = "error"; q.error = `Over ${CONFIG.maxMB} MB. Export as JPG or WebP`; }
+    state.queue.push(q);
+  });
+  renderQueue();
+}
+function renderQueue() {
+  const ul = $("#queue"); if (!ul) return;
+  ul.innerHTML = state.queue.map(q => `<li class="q" data-qid="${q.id}">
+    <img src="${q.preview}" alt="">
+    <div style="min-width:0">
+      <input value="${esc(q.title)}" aria-label="Title" maxlength="80" ${q.status === "ready" ? "" : "disabled"}>
+      <div class="st ${q.status === "error" ? "err" : q.status === "done" ? "ok" : ""}">${q.status === "error" ? esc(q.error) : q.status === "done" ? "Uploaded" : q.status === "uploading" ? "Uploading" : fmtBytes(q.file.size)}</div>
+      ${q.status === "uploading" ? `<div class="bar-p"><i data-bar style="width:${Math.round(q.progress * 100)}%"></i></div>` : ""}
+    </div>
+    <button class="x" data-rm="${q.id}" aria-label="Remove" ${state.uploading ? "disabled" : ""}>${ICON.x}</button>
+  </li>`).join("");
+  const n = state.queue.filter(q => q.status === "ready").length;
+  const go = $("#go");
+  go.disabled = !n || state.uploading;
+  go.textContent = state.uploading ? "Uploading" : n ? `Upload ${pluralize(n, "wallpaper")}` : "Upload";
+}
+function renderLib() {
+  const ul = $("#lib"); if (!ul) return;
+  $("#libN").textContent = state.items.length ? String(state.items.length) : "";
+  ul.innerHTML = state.items.length ? state.items.map(it => `<li class="li">
+    <img src="${esc(thumb(it.url, 160))}" alt="" loading="lazy">
+    <div style="min-width:0"><b>${esc(it.title)}</b><small>${esc(it.category)}, ${it.width} × ${it.height}</small></div>
+    <button class="btn sm danger" data-del="${esc(it.id)}">${state.confirmId === it.id ? "Confirm" : ICON.trash + "Delete"}</button>
+  </li>`).join("") : `<li class="note-empty">Nothing uploaded yet.</li>`;
+}
+let confirmTimer;
+async function onLibClick(e) {
+  const b = e.target.closest("[data-del]"); if (!b) return;
+  const id = b.dataset.del;
+  if (state.confirmId !== id) { state.confirmId = id; renderLib(); clearTimeout(confirmTimer); confirmTimer = setTimeout(() => { state.confirmId = null; renderLib(); }, 3500); return; }
+  clearTimeout(confirmTimer); state.confirmId = null;
+  try { await fb.F.deleteDoc(fb.F.doc(fb.db, "wallpapers", id)); toast("Wallpaper deleted"); }
+  catch (err) { toast("Could not delete. Check your Firestore rules.", true); console.error(err); renderLib(); }
+}
+function uploadToCloudinary(file, onProgress) {
+  return new Promise((res, rej) => {
+    const fd = new FormData();
+    fd.append("file", file); fd.append("upload_preset", CONFIG.cloudinary.uploadPreset);
+    const x = new XMLHttpRequest();
+    x.open("POST", `https://api.cloudinary.com/v1_1/${CONFIG.cloudinary.cloudName}/image/upload`);
+    x.upload.onprogress = e => e.lengthComputable && onProgress(e.loaded / e.total);
+    x.onload = () => { let j = {}; try { j = JSON.parse(x.responseText); } catch {} x.status >= 200 && x.status < 300 ? res(j) : rej(new Error(j.error?.message || "Upload failed")); };
+    x.onerror = () => rej(new Error("Network error"));
+    x.send(fd);
+  });
+}
+async function uploadAll() {
+  const category = $("#cat").value, tags = parseTags($("#tags").value);
+  const todo = state.queue.filter(q => q.status === "ready");
+  if (!todo.length) return;
+  state.uploading = true; renderQueue();
+  let ok = 0;
+  for (const q of todo) {
+    q.status = "uploading"; q.progress = 0; renderQueue();
+    try {
+      const r = await uploadToCloudinary(q.file, p => { q.progress = p; const bar = document.querySelector(`[data-qid="${q.id}"] [data-bar]`); if (bar) bar.style.width = Math.round(p * 100) + "%"; });
+      await fb.F.addDoc(fb.F.collection(fb.db, "wallpapers"), {
+        title: q.title.trim() || "Untitled", category, tags,
+        url: r.secure_url, publicId: r.public_id, width: r.width, height: r.height, bytes: r.bytes, format: r.format,
+        createdAt: fb.F.serverTimestamp()
+      });
+      q.status = "done"; ok++;
+    } catch (err) { q.status = "error"; q.error = err.message || "Upload failed"; console.error(err); }
+    renderQueue();
+  }
+  state.uploading = false;
+  state.queue.filter(q => q.status === "done").forEach(q => URL.revokeObjectURL(q.preview));
+  setTimeout(() => { state.queue = state.queue.filter(q => q.status !== "done"); renderQueue(); }, 1400);
+  renderQueue();
+  if (ok) { toast(pluralize(ok, "wallpaper") + " uploaded"); $("#tags").value = ""; }
+  if (ok < todo.length) toast(pluralize(todo.length - ok, "upload") + " failed", true);
+}
+adminDlg.addEventListener("click", e => { if (e.target.closest("[data-close]") || e.target === adminDlg) adminDlg.close(); });
+
+/* ---------- events ---------- */
+$("#q").addEventListener("input", e => { state.q = e.target.value; renderGrid(true); });
+$("#chips").addEventListener("click", e => { const b = e.target.closest("[data-c]"); if (!b) return; state.cat = b.dataset.c; renderChips(); renderGrid(true); });
+$("#seg").addEventListener("click", e => { const b = e.target.closest("[data-o]"); if (!b) return; state.orient = b.dataset.o; renderSeg(); renderGrid(true); });
+$("#out").addEventListener("click", e => { const b = e.target.closest(".card-open"); if (b) openViewer(b.dataset.id); });
+$("#home").addEventListener("click", () => { state.q = ""; state.cat = "All"; state.orient = "all"; $("#q").value = ""; renderAll(true); scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" }); });
+$("#footAdmin").addEventListener("click", signIn);
+document.addEventListener("keydown", e => { if (e.key === "/" && !e.target.matches("input,select,textarea") && !document.querySelector("dialog[open]")) { e.preventDefault(); $("#q").focus(); } });
+
+/* ---------- boot ---------- */
+renderActions();
+if (demo) { state.items = demoItems(); state.loading = false; }
+renderAll();
+if (configured) initFirebase().catch(e => { state.loading = false; renderAll(); toast("Could not connect to Firebase.", true); console.error(e); });
+else if (!demo) { state.loading = false; renderAll(); }
+if (location.hash === "#admin") setTimeout(signIn, 400);
+</script>
+</body>
+</html>

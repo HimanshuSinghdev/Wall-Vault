@@ -1,0 +1,34 @@
+# Stillframe
+
+Wallpaper site. Admin signs in with Google and gets an upload panel. Everyone else can browse and download.
+
+Stack: Firebase Auth + Firestore (free Spark plan, never pauses) and Cloudinary (free tier, image storage and CDN). Hosting: GitHub Pages, Netlify or Vercel.
+
+Preview without any setup: open `index.html?demo=1`.
+
+## 1. Firebase (browser only)
+
+1. Go to console.firebase.google.com, add a project (turn Analytics off).
+2. Build > Authentication > Get started > Sign-in method > Google > Enable.
+3. Authentication > Settings > Authorized domains > add your site domain (for example `yourname.github.io`).
+4. Build > Firestore Database > Create database > production mode.
+5. Firestore > Rules: paste `firestore.rules`, replace `YOUR_GMAIL@gmail.com` with your admin Gmail, Publish.
+6. Project settings > Your apps > Web (`</>`) > copy `apiKey`, `authDomain`, `projectId`, `appId` into `CONFIG.firebase` in `index.html`.
+
+## 2. Cloudinary
+
+1. Sign up at cloudinary.com (free, no card). Copy the **Cloud name** from the dashboard.
+2. Settings > Upload > Upload presets > Add preset. Signing mode: **Unsigned**. Allowed formats: jpg, png, webp, avif. Set a folder such as `wallpapers`. Save and copy the preset name.
+3. Put both values into `CONFIG.cloudinary`, and your Gmail into `CONFIG.adminEmail`.
+
+Free plan limit is 10 MB per image. Export very large 4K PNGs as JPG or WebP.
+
+## 3. Deploy
+
+Upload `index.html` to a GitHub repo and enable Pages, or drag the folder into Netlify.
+
+## Notes
+
+- Only the admin Gmail can write to Firestore, enforced by the rules, not by hiding buttons.
+- Deleting a wallpaper removes it from the site. The original file stays in Cloudinary (unsigned presets cannot delete); remove it from the Cloudinary Media Library when you want the space back.
+- Anyone who finds your unsigned preset name can upload to your Cloudinary. Keep the allowed formats and folder locked in the preset.
