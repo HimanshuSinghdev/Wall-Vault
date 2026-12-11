@@ -1,5 +1,5 @@
-/* Wall Vault service worker: caches the app shell so it opens instantly and works as an installed app. */
-const VERSION = "wv-v3";
+/* Stillframe service worker: caches the app shell so it opens instantly and works as an installed app. */
+const VERSION = "sf-v1";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png"];
 
 self.addEventListener("install", e => {

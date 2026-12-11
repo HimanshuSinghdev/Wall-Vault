@@ -1,13 +1,13 @@
 {
   "id": "/",
-  "name": "Wall Vault - High-resolution wallpapers",
-  "short_name": "Wall Vault",
+  "name": "Stillframe - High-resolution wallpapers",
+  "short_name": "Stillframe",
   "description": "Browse and download free high-resolution wallpapers. Designed and built by Aman Singh.",
   "start_url": "./?source=pwa",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#131418",
-  "theme_color": "#1a1c21",
+  "background_color": "#2d3137",
+  "theme_color": "#212429",
   "categories": ["personalization", "photo"],
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },

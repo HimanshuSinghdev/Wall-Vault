@@ -1,4 +1,4 @@
-# Wall Vault
+# Stillframe
 
 Wallpaper site by Aman Singh. Admin signs in with Google and gets an upload panel. Everyone else can browse and download.
 
