@@ -19,7 +19,7 @@ Preview without any setup: open `index.html?demo=1`.
 
 1. Sign up at cloudinary.com (free, no card). Copy the **Cloud name** from the dashboard.
 2. Settings > Upload > Upload presets > Add preset. Signing mode: **Unsigned**. Allowed formats: jpg, png, webp, avif. Set a folder such as `wallpapers`. Save and copy the preset name.
-3. Put both values into `CONFIG.cloudinary`, and your Gmail into `CONFIG.adminEmail`.
+3. Put both values into `CONFIG.cloudinary`, and your Gmail into `CONFIG.adminEmails`.
 
 Free plan limit is 10 MB per image. Export very large 4K PNGs as JPG or WebP.
 

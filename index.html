@@ -507,7 +507,7 @@ footer{margin-top:72px;border-top:1px solid var(--line);background:var(--bg-2);p
 
 <script type="module">
 const CONFIG = {
-  adminEmail: "aman848singh@gmail.com",
+  adminEmails: ["aman848singh@gmail.com", "himanshu949singh@gmail.com"],
   firebase: {
     apiKey: "AIzaSyARRw3BjBl0qqTS4AM6PFroN0-yDC61Opc",
     authDomain: "wall-vault-a8b86.firebaseapp.com",
@@ -519,7 +519,7 @@ const CONFIG = {
   maxMB: 10
 };
 
-const configured = !Object.values({a:CONFIG.firebase.apiKey,b:CONFIG.cloudinary.cloudName,c:CONFIG.adminEmail}).some(v => v.startsWith("YOUR"));
+const configured = !Object.values({a:CONFIG.firebase.apiKey,b:CONFIG.cloudinary.cloudName,c:CONFIG.adminEmails[0]}).some(v => v.startsWith("YOUR"));
 const demo = new URLSearchParams(location.search).has("demo");
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const PAGE = 24;
@@ -624,7 +624,7 @@ let popupLogin = false;
 let authSeen; const authReady = new Promise(r => { authSeen = r; });
 function onAuth(user) {
   const wasAdmin = state.isAdmin;
-  const isAdmin = !!user && user.emailVerified && user.email.toLowerCase() === CONFIG.adminEmail.toLowerCase();
+  const isAdmin = !!user && user.emailVerified && CONFIG.adminEmails.some(e => e.toLowerCase() === user.email.toLowerCase());
   if (user && !isAdmin) { authSeen(); toast("That account is not an admin.", true); fb.A.signOut(fb.auth); return; }
   state.user = user; state.isAdmin = isAdmin;
   renderActions();
