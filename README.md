@@ -1,6 +1,6 @@
-# Stillframe
+# Wall Vault
 
-Wallpaper site. Admin signs in with Google and gets an upload panel. Everyone else can browse and download.
+Wallpaper site by Aman Singh. Admin signs in with Google and gets an upload panel. Everyone else can browse and download.
 
 Stack: Firebase Auth + Firestore (free Spark plan, never pauses) and Cloudinary (free tier, image storage and CDN). Hosting: GitHub Pages, Netlify or Vercel.
 
@@ -32,3 +32,10 @@ Upload `index.html` to a GitHub repo and enable Pages, or drag the folder into N
 - Only the admin Gmail can write to Firestore, enforced by the rules, not by hiding buttons.
 - Deleting a wallpaper removes it from the site. The original file stays in Cloudinary (unsigned presets cannot delete); remove it from the Cloudinary Media Library when you want the space back.
 - Anyone who finds your unsigned preset name can upload to your Cloudinary. Keep the allowed formats and folder locked in the preset.
+
+## Features
+
+- Tabs: New, Popular (by download count), Featured (star a wallpaper in the admin panel), Random
+- Pick of the day, browse by screen (phones, ultrawide, 4K, 5K and 8K), popular tags
+- Installable on Android (PWA), share links (`?w=<id>`), opening animation once per visit
+- The download counter is public by design: the rules let anyone add exactly 1 to `downloads` and change nothing else. Re-publish `firestore.rules` after pulling this update.
