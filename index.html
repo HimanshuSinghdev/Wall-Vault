@@ -8,6 +8,7 @@
 <meta name="theme-color" content="#1a1c21">
 <meta name="color-scheme" content="dark">
 <meta name="author" content="Aman Singh">
+<meta name="copyright" content="Wall Vault">
 <meta name="application-name" content="Wall Vault">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -155,8 +156,8 @@ main{flex:1}
 .more{display:grid;justify-items:center;padding:36px 0 8px}
 
 /* browse + tags */
-.block{padding:56px 0 0}
-.block h2{display:flex;align-items:center;gap:12px;font:600 clamp(18px,2vw,22px)/1.2 var(--display);letter-spacing:-.03em;margin-bottom:20px}
+.bsec{padding:56px 0 0}
+.bsec h2{display:flex;align-items:center;gap:12px;font:600 clamp(18px,2vw,22px)/1.2 var(--display);letter-spacing:-.03em;margin-bottom:20px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
 .tile{position:relative;height:130px;border-radius:var(--r-m);overflow:hidden;border:1px solid var(--line);background:var(--surface);padding:0;text-align:left;isolation:isolate;transition:transform .35s var(--ease),border-color .35s}
 .tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .8s var(--ease)}
@@ -203,7 +204,7 @@ dialog[open] .sheet{animation:pop .36s var(--ease)}
 .close:active{transform:scale(.92)}
 #viewer .sheet{width:min(1240px,calc(100vw - 32px));height:min(780px,calc(100dvh - 32px));display:grid;grid-template-columns:minmax(0,1fr) 360px}
 .stage{position:relative;background:var(--bg-2);display:grid;place-items:center;min-height:0;overflow:hidden}
-.stage img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;opacity:0;transition:opacity .35s var(--ease)}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .35s var(--ease)}
 .stage img.on{opacity:1}
 .stage .dial{position:absolute}
 .step{position:absolute;top:50%;translate:0 -50%;width:48px;height:48px;border-radius:50%;border:1px solid var(--line-2);background:rgba(19,20,24,.8);backdrop-filter:blur(6px);display:grid;place-items:center;transition:background .2s,transform .2s var(--ease)}
@@ -220,6 +221,7 @@ dl.meta{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 20px;paddi
 dl.meta dt{color:var(--text-3)}
 dl.meta dd{margin:0;text-align:right;color:var(--text);font-weight:600}
 .panel .spacer{flex:1}
+.panel > *{flex-shrink:0}
 .panel .row{display:grid;grid-template-columns:1fr auto;gap:10px}
 .panel .note{color:var(--text-3);font-size:13px;line-height:18px;text-align:center}
 
@@ -264,7 +266,9 @@ dl.meta dd{margin:0;text-align:right;color:var(--text);font-weight:600}
 .li{display:grid;grid-template-columns:64px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px;border-radius:var(--r-m);border:1px solid transparent;transition:background .2s,border-color .2s}
 .li:hover{background:rgba(255,255,255,.03);border-color:var(--line)}
 .li img{width:64px;height:44px;border-radius:var(--r-s);object-fit:cover;background:var(--surface-2)}
-.li b{display:block;font:600 14px/20px var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li .rn{width:100%;height:30px;padding:0 8px;margin:-4px -8px 0;border:1px solid transparent;border-radius:6px;background:transparent;font:600 14px/20px var(--font);outline:none;text-overflow:ellipsis;transition:border-color .2s,background .2s}
+.li .rn:hover{background:rgba(255,255,255,.04)}
+.li .rn:focus{border-color:var(--accent-line);background:rgba(0,0,0,.24)}
 .li small{display:block;color:var(--text-3);font-size:12.5px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .starbtn{width:40px;height:40px;border-radius:50%;border:1px solid var(--line-2);background:transparent;color:var(--text-3);display:grid;place-items:center;transition:background .2s,color .2s,border-color .2s}
 .starbtn:hover{background:var(--surface-2);color:var(--text)}
@@ -276,6 +280,8 @@ footer{margin-top:72px;border-top:1px solid var(--line);background:var(--bg-2);p
 .foot{min-height:84px;display:flex;align-items:center;justify-content:space-between;gap:12px 28px;padding-block:24px;flex-wrap:wrap;color:var(--text-3)}
 .foot .brand .wm{font-size:15px;color:var(--text-2)}
 .credit b{color:var(--text);font-weight:600}
+.legal{display:flex;justify-content:space-between;gap:8px 24px;flex-wrap:wrap;padding-block:18px;border-top:1px solid var(--line);color:var(--text-3);font-size:13.5px;line-height:20px}
+.legal b{color:var(--text-2);font-weight:600}
 .flinks{display:flex;gap:20px;align-items:center}
 .flinks [hidden]{display:none}
 .link{background:none;border:0;padding:0;min-height:32px;color:var(--text-3);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line-2);transition:color .2s}
@@ -325,9 +331,14 @@ footer{margin-top:72px;border-top:1px solid var(--line);background:var(--bg-2);p
 @keyframes toast-out{to{opacity:0;transform:translateY(8px) scale(.96)}}
 
 @media (max-width:1000px){
-  #viewer .sheet{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;height:min(840px,calc(100dvh - 24px));width:min(560px,calc(100vw - 24px))}
-  .panel{border-left:0;border-top:1px solid var(--line);padding:20px;gap:16px;overflow:visible}
+  #viewer .sheet{display:flex;flex-direction:column;height:min(840px,calc(100dvh - 24px));width:min(560px,calc(100vw - 24px))}
+  .stage{flex:1 1 auto;min-height:34dvh}
+  .panel{flex:0 1 auto;max-height:56%;border-left:0;border-top:1px solid var(--line);padding:18px 20px 20px;gap:14px;overflow-y:auto;overscroll-behavior:contain}
   .panel .spacer{display:none}
+  .panel h2{font-size:18px;line-height:1.3}
+  .panel{padding-bottom:0}
+  .panel .row{position:sticky;bottom:0;margin-top:auto;padding:12px 0 18px;background:linear-gradient(to top,var(--surface) 78%,transparent)}
+  .panel .note{display:none}
   .ad-body{grid-template-columns:1fr;overflow-y:auto}
   .ad-col{overflow:visible}
   .ad-col + .ad-col{border-left:0;border-top:1px solid var(--line)}
@@ -348,7 +359,7 @@ footer{margin-top:72px;border-top:1px solid var(--line);background:var(--bg-2);p
   .grid.portrait{grid-template-columns:repeat(2,1fr);gap:18px 12px}
   .tiles{grid-template-columns:1fr 1fr}
   .tile{height:112px}
-  .block{padding-top:44px}
+  .bsec{padding-top:44px}
   .cloud{padding:20px}
   .fields{grid-template-columns:1fr}
   .li{grid-template-columns:56px minmax(0,1fr) auto auto}
@@ -405,8 +416,12 @@ footer{margin-top:72px;border-top:1px solid var(--line);background:var(--bg-2);p
 <footer>
   <div class="wrap foot">
     <span class="brand"><span class="dial" aria-hidden="true" style="--d:24px"></span><span class="wm">Wall Vault</span></span>
-    <span class="credit">Free for personal use. Designed and built by <b>Aman Singh</b>.</span>
+    <span class="credit">Free for personal use.</span>
     <span class="flinks"><button class="link" id="footInstall" hidden>Install app</button><button class="link" id="footAdmin">Admin sign in</button></span>
+  </div>
+  <div class="wrap legal">
+    <span>&copy; <span id="yr">2026</span> Wall Vault. All rights reserved.</span>
+    <span>Designed and built by <b>Aman Singh</b></span>
   </div>
 </footer>
 
@@ -453,7 +468,7 @@ const thumb = (u, w) => cdn(u, `c_limit,w_${w},q_auto,f_auto`);
 const dlUrl = it => cdn(it.url, "fl_attachment:" + slug(it.title));
 const pluralize = (n, w) => n + " " + w + (n === 1 ? "" : "s");
 const parseTags = s => [...new Set(String(s).split(",").map(t => t.trim().toLowerCase()).filter(Boolean))].slice(0, 8);
-const cleanName = n => n.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim().replace(/\b\w/g, c => c.toUpperCase()).slice(0, 80);
+const cleanName = n => (n.replace(/\.[^.]+$/, "").replace(/\b\d{5,}\b/g, " ").replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim().replace(/\b\w/g, c => c.toUpperCase()).slice(0, 80)) || "Untitled";
 const GROUPS = [
   { id: "phone", label: "Phones", test: it => it.height > it.width },
   { id: "ultrawide", label: "Ultrawide", test: it => it.width / it.height >= 2.1 },
@@ -675,7 +690,7 @@ function renderGrid(animate, quiet) {
 }
 function renderBrowse() {
   const tiles = GROUPS.map(g => ({ g, m: state.items.filter(g.test) })).filter(x => x.m.length);
-  $("#browse").innerHTML = !state.loading && tiles.length ? `<section class="block"><h2><span class="dial xs" aria-hidden="true"></span>Browse by screen</h2><div class="tiles">${tiles.map(({ g, m }) =>
+  $("#browse").innerHTML = !state.loading && tiles.length ? `<section class="bsec"><h2><span class="dial xs" aria-hidden="true"></span>Browse by screen</h2><div class="tiles">${tiles.map(({ g, m }) =>
     `<button class="tile" data-g="${g.id}"><img src="${esc(thumb(m[0].url, 520))}" alt="" loading="lazy"><span class="tile-t"><b>${esc(g.label)}</b><small>${pluralize(m.length, "wallpaper")}</small></span></button>`).join("")}</div></section>` : "";
 }
 function renderTags() {
@@ -685,7 +700,7 @@ function renderTags() {
   if (state.loading || top.length < 3) { $("#tagsBox").innerHTML = ""; return; }
   const max = top[0][1], min = top[top.length - 1][1];
   const shuffled = [...top].sort((a, b) => a[0].localeCompare(b[0]));
-  $("#tagsBox").innerHTML = `<section class="block"><h2><span class="dial xs" aria-hidden="true"></span>Popular tags</h2><div class="cloud">${shuffled.map(([t, c]) => {
+  $("#tagsBox").innerHTML = `<section class="bsec"><h2><span class="dial xs" aria-hidden="true"></span>Popular tags</h2><div class="cloud">${shuffled.map(([t, c]) => {
     const size = max === min ? 17 : 15 + Math.round(11 * (c - min) / (max - min));
     return `<button data-tag="${esc(t)}" style="font-size:${size}px">${esc(t)}</button>`;
   }).join("")}</div></section>`;
@@ -815,6 +830,14 @@ function wireAdmin() {
   $("#queue").addEventListener("input", e => { const r = e.target.closest("[data-qid]"); if (r && e.target.matches("input")) { const q = state.queue.find(x => x.id === r.dataset.qid); if (q) q.title = e.target.value; } });
   $("#queue").addEventListener("click", e => { const b = e.target.closest("[data-rm]"); if (!b || state.uploading) return; const q = state.queue.find(x => x.id === b.dataset.rm); if (q) URL.revokeObjectURL(q.preview); state.queue = state.queue.filter(x => x.id !== b.dataset.rm); renderQueue(); });
   $("#lib").addEventListener("click", onLibClick);
+  $("#lib").addEventListener("change", async e => {
+    const inp = e.target.closest("[data-rename]"); if (!inp) return;
+    const it = state.items.find(i => i.id === inp.dataset.rename), v = inp.value.trim().slice(0, 80);
+    if (!it) return;
+    if (!v || v === it.title) { inp.value = it.title; return; }
+    try { await fb.F.updateDoc(fb.F.doc(fb.db, "wallpapers", it.id), { title: v }); toast("Renamed"); }
+    catch (err) { inp.value = it.title; toast("Could not rename. Check your Firestore rules.", true); console.error(err); }
+  });
 }
 const OK_TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif"];
 function addFiles(files) {
@@ -847,7 +870,7 @@ function renderLib() {
   $("#libN").textContent = state.items.length ? String(state.items.length) : "";
   ul.innerHTML = state.items.length ? state.items.map(it => `<li class="li">
     <img src="${esc(thumb(it.url, 160))}" alt="" loading="lazy">
-    <div style="min-width:0"><b>${esc(it.title)}</b><small>${esc(it.category)}, ${pluralize(it.downloads || 0, "download")}</small></div>
+    <div style="min-width:0"><input class="rn" data-rename="${esc(it.id)}" value="${esc(it.title)}" maxlength="80" aria-label="Wallpaper title"><small>${esc(it.category)}, ${pluralize(it.downloads || 0, "download")}</small></div>
     <button class="starbtn" data-star="${esc(it.id)}" aria-pressed="${!!it.featured}" aria-label="${it.featured ? "Remove from featured" : "Feature this wallpaper"}" title="${it.featured ? "Featured" : "Feature"}">${it.featured ? ICON.starFill : ICON.star}</button>
     <button class="btn sm danger" data-del="${esc(it.id)}">${state.confirmId === it.id ? "Confirm" : ICON.trash + "Delete"}</button>
   </li>`).join("") : `<li class="note-empty">Nothing uploaded yet.</li>`;
@@ -981,6 +1004,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) addEve
   if (groupOf(p.get("g"))) state.group = p.get("g");
   if (p.get("w")) state.openId = p.get("w");
 }
+$("#yr").textContent = new Date().getFullYear();
 console.log("Wall Vault, designed and built by Aman Singh");
 
 /* ---------- boot ---------- */
