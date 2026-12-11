@@ -124,8 +124,8 @@ h1,h2,h3,p{margin:0}
 /* section heads and grid */
 main{flex:1}
 .sec{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;padding:30px 0 18px;flex-wrap:wrap}
-.st{position:relative;padding-left:16px;font:600 clamp(20px,2.2vw,24px)/1.25 var(--display);letter-spacing:-.2px}
-.st::before{content:"";position:absolute;left:0;top:50%;translate:0 -50%;width:4px;height:1.05em;border-radius:3px;background:var(--accent);box-shadow:0 0 12px var(--accent-glow)}
+h2.st{position:relative;padding-left:16px;font:600 clamp(20px,2.2vw,24px)/1.25 var(--display);letter-spacing:-.2px}
+h2.st::before{content:"";position:absolute;left:0;top:50%;translate:0 -50%;width:4px;height:1.05em;border-radius:3px;background:var(--accent);box-shadow:0 0 12px var(--accent-glow)}
 .sec-act{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .count{color:var(--text-3);font-size:13.5px}
 .gpill{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 5px 0 14px;border-radius:var(--pill);border:1px solid var(--accent-line);background:var(--accent-soft);color:var(--accent-text);font:600 13.5px/1 var(--display)}
@@ -169,7 +169,7 @@ main{flex:1}
 
 /* browse + tags */
 .bsec{padding:52px 0 0}
-.bsec .st{margin-bottom:18px}
+.bsec h2.st{margin-bottom:18px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
 .tile{position:relative;height:96px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 18px 0 20px;border-radius:var(--r-m);overflow:hidden;border:1px solid var(--line);background:var(--surface);text-align:left;color:#fff;isolation:isolate;transition:transform .35s var(--ease),border-color .35s}
 .tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .8s var(--ease)}
@@ -400,6 +400,44 @@ footer{margin-top:72px;border-top:1px solid var(--line);background:var(--bg-2);p
   .catbtn span{display:none}
   .admin-pill{padding:0 5px;width:44px;justify-content:center;gap:0;font-size:0}
 }
+
+/* admin panel: clean spacing */
+#admin .sheet{width:min(1000px,calc(100vw - 32px));max-height:calc(100dvh - 32px)}
+.ad-head{display:flex;align-items:center;gap:14px;padding:18px 20px;border-bottom:1px solid var(--line)}
+.ad-head .who{flex:1;min-width:0}
+.ad-head p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ad-head .close{position:static;flex:none}
+.ad-col{padding:24px;gap:18px}
+.ad-col h3{display:flex;align-items:baseline;gap:8px;font:600 17px/24px var(--display)}
+.ad-col h3 span{color:var(--text-3);font-weight:500;font-size:15px;margin:0}
+.drop{padding:32px 16px;gap:8px}
+.drop strong{font:600 15px/22px var(--display)}
+.queue,.lib{gap:10px}
+.q{padding:12px;gap:14px}
+.q .st{margin-top:4px}
+.li{padding:10px;gap:12px}
+.li .rn{margin:0 0 2px;padding:0 8px;margin-left:-8px}
+.delbtn{width:40px;height:40px;padding:0;border-radius:50%}
+.delbtn.sure{width:auto;padding:0 14px;border-radius:var(--pill)}
+#go{flex:none}
+@media (max-width:1000px){
+  .ad-body{display:block;overflow-y:auto;overscroll-behavior:contain}
+  .ad-col{overflow:visible;min-height:auto}
+  .ad-col + .ad-col{border-left:0;border-top:1px solid var(--line)}
+}
+@media (max-width:720px){
+  #admin .sheet{width:calc(100vw - 16px);max-height:calc(100dvh - 16px)}
+  .ad-head{padding:14px 14px 14px 16px;gap:10px}
+  .ad-head .avatar{width:40px;height:40px}
+  .ad-head .btn{height:40px}
+  .ad-col{padding:20px 16px 24px;gap:16px}
+  .drop{padding:28px 14px}
+  .q{grid-template-columns:52px minmax(0,1fr) auto;padding:10px;gap:12px}
+  .q img{width:52px;height:52px}
+  .li{grid-template-columns:56px minmax(0,1fr) auto auto;gap:10px}
+  .li img{width:56px;height:56px}
+}
+@media (max-width:380px){.ad-head .who h2{font-size:16px}.ad-head .btn{padding:0 12px}}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
@@ -846,8 +884,7 @@ function renderAdmin(full) {
   if (full || !$("#adminBody")) {
     const av = u.photoURL ? `<img class="avatar" src="${esc(u.photoURL)}" alt="" referrerpolicy="no-referrer">` : `<span class="avatar">${esc((u.email || "A")[0].toUpperCase())}</span>`;
     adminDlg.innerHTML = `<div class="sheet">
-      <button class="close" data-close aria-label="Close admin panel">${ICON.x}</button>
-      <div class="ad-head">${av}<div class="who"><h2>Admin panel</h2><p>${esc(u.email)}</p></div><button class="btn sm" id="out-btn">Sign out</button></div>
+      <div class="ad-head">${av}<div class="who"><h2>Admin panel</h2><p>${esc(u.email)}</p></div><button class="btn sm" id="out-btn">Sign out</button><button class="close" data-close aria-label="Close admin panel">${ICON.x}</button></div>
       <div class="ad-body" id="adminBody">
         <section class="ad-col" aria-label="Upload">
           <h3>Upload wallpapers</h3>
@@ -933,7 +970,7 @@ function renderLib() {
     <img src="${esc(thumb(it.url, 160))}" alt="" loading="lazy">
     <div style="min-width:0"><input class="rn" data-rename="${esc(it.id)}" value="${esc(it.title)}" maxlength="80" aria-label="Wallpaper title"><small>${esc(it.category)}, ${pluralize(it.downloads || 0, "download")}</small></div>
     <button class="starbtn" data-star="${esc(it.id)}" aria-pressed="${!!it.featured}" aria-label="${it.featured ? "Remove from featured" : "Feature this wallpaper"}" title="${it.featured ? "Featured" : "Feature"}">${it.featured ? ICON.starFill : ICON.star}</button>
-    <button class="btn sm danger" data-del="${esc(it.id)}">${state.confirmId === it.id ? "Confirm" : ICON.trash + "Delete"}</button>
+    <button class="btn sm danger delbtn${state.confirmId === it.id ? " sure" : ""}" data-del="${esc(it.id)}" aria-label="${state.confirmId === it.id ? "Confirm delete" : "Delete wallpaper"}">${state.confirmId === it.id ? "Confirm" : ICON.trash}</button>
   </li>`).join("") : `<li class="note-empty">Nothing uploaded yet.</li>`;
 }
 let confirmTimer;
