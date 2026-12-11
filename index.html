@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Wall Vault - Free HD and 4K wallpapers</title>
-<meta name="description" content="Wall Vault: browse and download free HD and 4K wallpapers for phone and desktop. Designed and built by Aman Singh.">
+<title>Wall Vault - Free high-resolution wallpapers</title>
+<meta name="description" content="Wall Vault: browse and download free high-resolution wallpapers for phone and desktop. Designed and built by Aman Singh.">
 <meta name="theme-color" content="#1a1c21">
 <meta name="color-scheme" content="dark">
 <meta name="author" content="Aman Singh">
@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Wall Vault">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta property="og:title" content="Wall Vault">
-<meta property="og:description" content="Free HD and 4K wallpapers for phone and desktop.">
+<meta property="og:description" content="Free high-resolution wallpapers for phone and desktop.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -83,6 +83,7 @@ h1,h2,h3,p{margin:0}
 
 /* tabs and chips */
 .nav{padding:28px 0 8px;display:grid;justify-items:center;gap:18px}
+.tabs[hidden]{display:none}
 .tabs{display:inline-flex;gap:4px;padding:6px;border-radius:18px;background:var(--bg-2);border:1px solid var(--line);max-width:100%;overflow-x:auto;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
 .tab{flex:none;display:inline-flex;align-items:center;gap:9px;height:44px;padding:0 20px;border-radius:13px;border:0;background:transparent;color:var(--text-3);font:600 15px/1 var(--font);transition:background .25s,color .25s}
@@ -106,7 +107,7 @@ h1,h2,h3,p{margin:0}
 .hero-open{position:absolute;inset:0;z-index:1;border:0;background:transparent}
 .hero-body{position:relative;z-index:2;padding:clamp(20px,3vw,40px);display:grid;gap:10px;max-width:640px;pointer-events:none}
 .pill{display:inline-flex;align-items:center;gap:8px;justify-self:start;height:30px;padding:0 14px 0 10px;border-radius:var(--pill);background:rgba(19,20,24,.7);border:1px solid var(--accent-line);color:var(--accent-2);font:600 13px/1 var(--font);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-.hero h2{font:600 clamp(24px,3.6vw,44px)/1.1 var(--display);letter-spacing:-.03em;overflow-wrap:anywhere}
+.hero h2{font:600 clamp(24px,3.6vw,44px)/1.1 var(--display);letter-spacing:-.03em;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .hero p{color:var(--text-2)}
 .hero-act{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;pointer-events:auto}
 
@@ -213,7 +214,7 @@ dialog[open] .sheet{animation:pop .36s var(--ease)}
 .step.prev{left:14px}.step.next{right:14px}
 .step[hidden]{display:none}
 .panel{padding:28px 24px 24px;display:flex;flex-direction:column;gap:20px;overflow-y:auto;border-left:1px solid var(--line)}
-.panel h2{font:600 22px/28px var(--display);letter-spacing:-.03em;padding-right:44px;overflow-wrap:anywhere}
+.panel h2{font:600 22px/28px var(--display);letter-spacing:-.03em;padding-right:44px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .tag{display:inline-flex;align-items:center;height:30px;padding:0 13px;border-radius:var(--pill);background:var(--accent-soft);border:1px solid var(--accent-line);color:var(--accent-2);font:500 13px/1 var(--font)}
 .tag.plain{background:transparent;border-color:var(--line-2);color:var(--text-2)}
 .tags{display:flex;flex-wrap:wrap;gap:8px}
@@ -258,6 +259,7 @@ dl.meta dd{margin:0;text-align:right;color:var(--text);font-weight:600}
 .q .st{font-size:12.5px;line-height:18px;color:var(--text-3);margin-top:2px}
 .q .st.err{color:var(--error)}
 .q .st.ok{color:var(--accent-2)}
+.q .st.warn{color:var(--accent-2)}
 .bar-p{height:4px;margin-top:6px;border-radius:4px;background:var(--surface-2);overflow:hidden}
 .bar-p i{display:block;height:100%;width:0;background:var(--accent);border-radius:inherit;transition:width .2s linear}
 .x{width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:var(--text-3);display:grid;place-items:center;transition:background .2s,color .2s}
@@ -273,6 +275,10 @@ dl.meta dd{margin:0;text-align:right;color:var(--text);font-weight:600}
 .starbtn{width:40px;height:40px;border-radius:50%;border:1px solid var(--line-2);background:transparent;color:var(--text-3);display:grid;place-items:center;transition:background .2s,color .2s,border-color .2s}
 .starbtn:hover{background:var(--surface-2);color:var(--text)}
 .starbtn[aria-pressed=true]{color:var(--accent-2);border-color:var(--accent-line);background:var(--accent-soft)}
+.login{width:min(400px,calc(100vw - 32px))}
+.lg-body{padding:36px 28px 28px;display:grid;justify-items:center;text-align:center;gap:14px}
+.lg-body h2{font:600 20px/28px var(--display);letter-spacing:-.02em}
+.lg-body p{color:var(--text-3);max-width:32ch;margin-bottom:6px}
 .note-empty{color:var(--text-3);padding:24px 8px;text-align:center}
 
 /* footer + toast + install */
@@ -417,7 +423,7 @@ footer{margin-top:72px;border-top:1px solid var(--line);background:var(--bg-2);p
   <div class="wrap foot">
     <span class="brand"><span class="dial" aria-hidden="true" style="--d:24px"></span><span class="wm">Wall Vault</span></span>
     <span class="credit">Free for personal use.</span>
-    <span class="flinks"><button class="link" id="footInstall" hidden>Install app</button><button class="link" id="footAdmin">Admin sign in</button></span>
+    <span class="flinks"><button class="link" id="footInstall" hidden>Install app</button></span>
   </div>
   <div class="wrap legal">
     <span>&copy; <span id="yr">2026</span> Wall Vault. All rights reserved.</span>
@@ -460,12 +466,13 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const fmtBytes = b => b >= 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB";
 const fmtDate = ms => new Date(ms).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 const fmtNum = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace(".0", "") + "M" : n >= 1e3 ? (n / 1e3).toFixed(1).replace(".0", "") + "k" : String(n);
+const displayTitle = it => { const t = String(it.title || "").replace(/\b\d{5,}\b/g, " ").replace(/\s+/g, " ").trim(); return t || (it.category ? it.category + " wallpaper" : "Wallpaper"); };
 const slug = s => (String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60)) || "wallpaper";
 const longSide = it => Math.max(it.width, it.height);
 const resLabel = it => { const l = longSide(it); return l >= 7680 ? "8K" : l >= 5120 ? "5K" : l >= 3840 ? "4K" : l >= 2560 ? "2K" : l >= 1920 ? "HD" : ""; };
 const cdn = (url, t) => url.includes("/image/upload/") ? url.replace("/image/upload/", "/image/upload/" + t + "/") : url;
 const thumb = (u, w) => cdn(u, `c_limit,w_${w},q_auto,f_auto`);
-const dlUrl = it => cdn(it.url, "fl_attachment:" + slug(it.title));
+const dlUrl = it => cdn(it.url, "fl_attachment:" + slug(displayTitle(it)));
 const pluralize = (n, w) => n + " " + w + (n === 1 ? "" : "s");
 const parseTags = s => [...new Set(String(s).split(",").map(t => t.trim().toLowerCase()).filter(Boolean))].slice(0, 8);
 const cleanName = n => (n.replace(/\.[^.]+$/, "").replace(/\b\d{5,}\b/g, " ").replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim().replace(/\b\w/g, c => c.toUpperCase()).slice(0, 80)) || "Untitled";
@@ -527,6 +534,7 @@ function toast(msg, err = false) {
 
 /* ---------- firebase ---------- */
 let fb = null;
+let fbPromise = Promise.resolve();
 async function initFirebase() {
   const [app, auth, fs] = await Promise.all([
     import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js"),
@@ -547,13 +555,16 @@ async function initFirebase() {
 }
 
 let popupLogin = false;
+let authSeen; const authReady = new Promise(r => { authSeen = r; });
 function onAuth(user) {
+  const wasAdmin = state.isAdmin;
   const isAdmin = !!user && user.emailVerified && user.email.toLowerCase() === CONFIG.adminEmail.toLowerCase();
-  if (user && !isAdmin) { toast("That account is not an admin.", true); fb.A.signOut(fb.auth); return; }
+  if (user && !isAdmin) { authSeen(); toast("That account is not an admin.", true); fb.A.signOut(fb.auth); return; }
   state.user = user; state.isAdmin = isAdmin;
   renderActions();
   if (isAdmin && popupLogin) { popupLogin = false; openAdmin(); }
-  if (!isAdmin && $("#admin").open) $("#admin").close();
+  if (wasAdmin && !isAdmin && $("#admin").open) $("#admin").close();
+  authSeen();
 }
 async function signIn() {
   if (!configured && !demo) { toast("Add your Firebase and Cloudinary keys first. See README.md.", true); return; }
@@ -570,6 +581,18 @@ async function signIn() {
     toast(e.code === "auth/popup-blocked" ? "Your browser blocked the sign-in window. Allow pop-ups and try again." : "Sign-in failed. " + (e.code || ""), true);
   }
 }
+function showLogin() {
+  adminDlg.innerHTML = `<div class="sheet login"><button class="close" data-close aria-label="Close">${ICON.x}</button>
+    <div class="lg-body"><span class="dial md" aria-hidden="true"></span><h2>Admin sign in</h2><p>Sign in with the admin Google account to upload and manage wallpapers.</p><button class="btn primary block" id="gLogin">Continue with Google</button></div></div>`;
+  if (!adminDlg.open) adminDlg.showModal();
+  $("#gLogin").onclick = signIn;
+}
+async function adminEntry() {
+  if (demo || !configured) { toast("Admin sign in is not available here.", true); return; }
+  await fbPromise;
+  await Promise.race([authReady, new Promise(r => setTimeout(r, 4000))]);
+  state.isAdmin ? openAdmin() : showLogin();
+}
 const signOut = async () => { await fb.A.signOut(fb.auth); toast("Signed out"); };
 
 /* ---------- header ---------- */
@@ -581,8 +604,7 @@ function renderActions() {
     el.innerHTML = `<button class="admin-pill" id="openAdmin">${av}Admin</button>`;
     $("#openAdmin").onclick = openAdmin;
   } else {
-    el.innerHTML = `<button class="icon-btn" id="signin" aria-label="Admin sign in" title="Admin sign in">${ICON.user}</button>`;
-    $("#signin").onclick = signIn;
+    el.innerHTML = "";
   }
 }
 
@@ -597,34 +619,43 @@ function visibleItems() {
   return list;
 }
 function pickOfDay() {
-  const land = state.items.filter(i => i.width >= i.height), feat = land.filter(i => i.featured), pool = feat.length ? feat : land;
+  const land = state.items.filter(i => i.width / i.height >= 1.3), feat = land.filter(i => i.featured), pool = feat.length ? feat : land;
   return pool.length ? pool[Math.floor(Date.now() / 864e5) % pool.length] : null;
 }
 
 /* ---------- render ---------- */
 const categories = () => ["All", ...new Set(state.items.map(i => i.category).filter(Boolean))];
+function tabVisible(id) {
+  const n = state.items.length;
+  return id === "new" || (id === "popular" && n >= 4) || (id === "featured" && state.items.some(i => i.featured)) || (id === "random" && n >= 4);
+}
 function renderTabs() {
-  $("#tabs").innerHTML = TABS.map(([id, label, ic]) => `<button class="tab" data-t="${id}" aria-pressed="${id === state.tab}">${ic}${label}</button>`).join("");
+  const tabs = TABS.filter(t => tabVisible(t[0]));
+  if (!tabs.some(t => t[0] === state.tab)) state.tab = "new";
+  $("#tabs").hidden = tabs.length < 2;
+  $("#tabs").innerHTML = tabs.map(([id, label, ic]) => `<button class="tab" data-t="${id}" aria-pressed="${id === state.tab}">${ic}${label}</button>`).join("");
 }
 function renderChips() {
   const cats = categories();
   if (!cats.includes(state.cat)) state.cat = "All";
-  $("#chips").innerHTML = cats.length > 2 ? cats.map((c, i) => `<button class="chip" style="--k:${i}" data-c="${esc(c)}" aria-pressed="${c === state.cat}">${esc(c)}</button>`).join("") : "";
-  $("#chips").hidden = cats.length <= 2;
+  const useChips = cats.length > 2 && state.items.length >= 6;
+  $("#chips").innerHTML = useChips ? cats.map((c, i) => `<button class="chip" style="--k:${i}" data-c="${esc(c)}" aria-pressed="${c === state.cat}">${esc(c)}</button>`).join("") : "";
+  $("#chips").hidden = !useChips;
+  if (!useChips) state.cat = "All";
 }
 function renderHero() {
   const el = $("#hero"), it = pickOfDay();
-  const show = it && state.tab === "new" && !state.q.trim() && state.cat === "All" && !state.group && !state.loading;
+  const show = it && state.items.length >= 3 && state.tab === "new" && !state.q.trim() && state.cat === "All" && !state.group && !state.loading;
   if (!show) { el.innerHTML = ""; return; }
   const res = resLabel(it);
   el.innerHTML = `<section class="hero" aria-label="Pick of the day">
-    <img class="hero-img" src="${esc(thumb(it.url, 1800))}" alt="${esc(it.title)}" fetchpriority="high">
-    <button class="hero-open" data-id="${esc(it.id)}" aria-label="Open ${esc(it.title)}"></button>
+    <img class="hero-img" src="${esc(thumb(it.url, 1800))}" alt="${esc(displayTitle(it))}" fetchpriority="high">
+    <button class="hero-open" data-id="${esc(it.id)}" aria-label="Open ${esc(displayTitle(it))}"></button>
     <div class="hero-body">
       <span class="pill"><span class="dial xs" aria-hidden="true"></span>Pick of the day</span>
-      <h2>${esc(it.title)}</h2>
+      <h2>${esc(displayTitle(it))}</h2>
       <p>${esc(it.category)}, ${it.width} × ${it.height}${res ? ", " + res : ""}</p>
-      <div class="hero-act"><a class="btn primary" data-dl="${esc(it.id)}" href="${esc(dlUrl(it))}" download="${esc(slug(it.title))}" rel="noopener">${ICON.dl}Download</a><button class="btn glass" data-id="${esc(it.id)}">Preview</button></div>
+      <div class="hero-act"><a class="btn primary" data-dl="${esc(it.id)}" href="${esc(dlUrl(it))}" download="${esc(slug(displayTitle(it)))}" rel="noopener">${ICON.dl}Download</a><button class="btn glass" data-id="${esc(it.id)}">Preview</button></div>
     </div></section>`;
   const img = $(".hero-img", el), on = () => img.classList.add("on");
   img.complete && img.naturalWidth ? on() : (img.addEventListener("load", on, { once: true }), img.addEventListener("error", on, { once: true }));
@@ -666,12 +697,12 @@ function renderGrid(animate, quiet) {
     const meta = state.tab === "popular" ? `${fmtNum(it.downloads || 0)} downloads` : `${esc(it.category)}, ${it.width} × ${it.height}`;
     return `<article class="card${first && !quiet && i < 9 ? " enter" : ""}" style="--i:${i}">
       <div class="thumb">
-        <img src="${esc(thumb(it.url, portrait ? 520 : 760))}" alt="${esc(it.title)}" width="${it.width}" height="${it.height}" loading="${i < 6 ? "eager" : "lazy"}" decoding="async">
-        <button class="card-open" data-id="${esc(it.id)}" aria-label="Open ${esc(it.title)}"></button>
+        <img src="${esc(thumb(it.url, portrait ? 520 : 760))}" alt="${esc(displayTitle(it))}" width="${it.width}" height="${it.height}" loading="${i < 6 ? "eager" : "lazy"}" decoding="async">
+        <button class="card-open" data-id="${esc(it.id)}" aria-label="Open ${esc(displayTitle(it))}"></button>
         ${res ? `<span class="badge">${res}</span>` : ""}${it.featured ? `<span class="badge star" title="Featured">${ICON.starFill}</span>` : ""}
-        <a class="dl" data-dl="${esc(it.id)}" href="${esc(dlUrl(it))}" download="${esc(slug(it.title))}" aria-label="Download ${esc(it.title)}" rel="noopener"><span class="ic">${ICON.dl}</span><span class="ok">${ICON.ok}</span></a>
+        <a class="dl" data-dl="${esc(it.id)}" href="${esc(dlUrl(it))}" download="${esc(slug(displayTitle(it)))}" aria-label="Download ${esc(displayTitle(it))}" rel="noopener"><span class="ic">${ICON.dl}</span><span class="ok">${ICON.ok}</span></a>
       </div>
-      <div class="cap"><span class="t">${esc(it.title)}</span><span class="m">${meta}</span></div>
+      <div class="cap"><span class="t">${esc(displayTitle(it))}</span><span class="m">${meta}</span></div>
     </article>`;
   }).join("")}</div>${list.length > shown.length ? `<div class="more"><button class="btn" id="more">Show more wallpapers</button></div>` : ""}`;
   if (!reduce && !quiet && "IntersectionObserver" in window) {
@@ -690,7 +721,7 @@ function renderGrid(animate, quiet) {
 }
 function renderBrowse() {
   const tiles = GROUPS.map(g => ({ g, m: state.items.filter(g.test) })).filter(x => x.m.length);
-  $("#browse").innerHTML = !state.loading && tiles.length ? `<section class="bsec"><h2><span class="dial xs" aria-hidden="true"></span>Browse by screen</h2><div class="tiles">${tiles.map(({ g, m }) =>
+  $("#browse").innerHTML = !state.loading && state.items.length >= 6 && tiles.length ? `<section class="bsec"><h2><span class="dial xs" aria-hidden="true"></span>Browse by screen</h2><div class="tiles">${tiles.map(({ g, m }) =>
     `<button class="tile" data-g="${g.id}"><img src="${esc(thumb(m[0].url, 520))}" alt="" loading="lazy"><span class="tile-t"><b>${esc(g.label)}</b><small>${pluralize(m.length, "wallpaper")}</small></span></button>`).join("")}</div></section>` : "";
 }
 function renderTags() {
@@ -724,12 +755,12 @@ function renderViewer() {
     <button class="close" data-close aria-label="Close preview">${ICON.x}</button>
     <div class="stage">
       <span class="dial md spin" id="spin" aria-hidden="true"></span>
-      <img id="vimg" src="${esc(cdn(it.url, "c_limit,w_1800,q_auto,f_auto"))}" alt="${esc(it.title)}">
+      <img id="vimg" src="${esc(cdn(it.url, "c_limit,w_1800,q_auto,f_auto"))}" alt="${esc(displayTitle(it))}">
       <button class="step prev" data-step="-1" aria-label="Previous wallpaper" ${state.viewIdx === 0 ? "hidden" : ""}>${ICON.left}</button>
       <button class="step next" data-step="1" aria-label="Next wallpaper" ${state.viewIdx === n - 1 ? "hidden" : ""}>${ICON.right}</button>
     </div>
     <aside class="panel">
-      <div><h2>${esc(it.title)}</h2></div>
+      <div><h2>${esc(displayTitle(it))}</h2></div>
       <div class="tags"><span class="tag">${esc(it.category)}</span>${res ? `<span class="tag plain">${res}</span>` : ""}${it.featured ? `<span class="tag plain">Featured</span>` : ""}${(it.tags || []).map(t => `<span class="tag plain">${esc(t)}</span>`).join("")}</div>
       <dl class="meta">
         <dt>Resolution</dt><dd>${it.width} × ${it.height}</dd>
@@ -739,7 +770,7 @@ function renderViewer() {
         <dt>Added</dt><dd>${fmtDate(it.createdAt)}</dd>
       </dl>
       <div class="spacer"></div>
-      <div class="row"><a class="btn primary block" data-dl="${esc(it.id)}" href="${esc(dlUrl(it))}" download="${esc(slug(it.title))}" rel="noopener">${ICON.dl}Download original</a><button class="icon-btn" data-share="${esc(it.id)}" aria-label="Share" title="Share" style="height:50px;width:50px">${ICON.share}</button></div>
+      <div class="row"><a class="btn primary block" data-dl="${esc(it.id)}" href="${esc(dlUrl(it))}" download="${esc(slug(displayTitle(it)))}" rel="noopener">${ICON.dl}Download original</a><button class="icon-btn" data-share="${esc(it.id)}" aria-label="Share" title="Share" style="height:50px;width:50px">${ICON.share}</button></div>
       <p class="note">Free for personal use.</p>
     </aside>
   </div>`;
@@ -752,7 +783,7 @@ async function share(id) {
   const it = state.items.find(i => i.id === id); if (!it) return;
   const url = location.origin + location.pathname + "?w=" + encodeURIComponent(id);
   try {
-    if (navigator.share) await navigator.share({ title: it.title + " on Wall Vault", url });
+    if (navigator.share) await navigator.share({ title: displayTitle(it) + " on Wall Vault", url });
     else { await navigator.clipboard.writeText(url); toast("Link copied"); }
   } catch (e) { if (e.name !== "AbortError") toast("Could not share this wallpaper.", true); }
 }
@@ -846,6 +877,11 @@ function addFiles(files) {
     if (!OK_TYPES.includes(f.type)) { q.status = "error"; q.error = "Not a supported image type"; }
     else if (f.size > CONFIG.maxMB * 1048576) { q.status = "error"; q.error = `Over ${CONFIG.maxMB} MB. Export as JPG or WebP`; }
     state.queue.push(q);
+    if (q.status === "ready") {
+      const im = new Image();
+      im.onload = () => { q.w = im.naturalWidth; q.h = im.naturalHeight; renderQueue(); };
+      im.src = q.preview;
+    }
   });
   renderQueue();
 }
@@ -855,7 +891,7 @@ function renderQueue() {
     <img src="${q.preview}" alt="">
     <div style="min-width:0">
       <input value="${esc(q.title)}" aria-label="Title" maxlength="80" ${q.status === "ready" ? "" : "disabled"}>
-      <div class="st ${q.status === "error" ? "err" : q.status === "done" ? "ok" : ""}">${q.status === "error" ? esc(q.error) : q.status === "done" ? "Uploaded" : q.status === "uploading" ? "Uploading" : fmtBytes(q.file.size)}</div>
+      <div class="st ${q.status === "error" ? "err" : q.status === "done" ? "ok" : q.status === "ready" && q.w && Math.max(q.w, q.h) < 1920 ? "warn" : ""}">${q.status === "error" ? esc(q.error) : q.status === "done" ? "Uploaded" : q.status === "uploading" ? "Uploading" : q.w ? (Math.max(q.w, q.h) < 1920 ? `Low resolution, ${q.w} × ${q.h}. HD or larger looks best.` : `${q.w} × ${q.h}, ${fmtBytes(q.file.size)}`) : fmtBytes(q.file.size)}</div>
       ${q.status === "uploading" ? `<div class="bar-p"><i data-bar style="width:${Math.round(q.progress * 100)}%"></i></div>` : ""}
     </div>
     <button class="x" data-rm="${q.id}" aria-label="Remove" ${state.uploading ? "disabled" : ""}>${ICON.x}</button>
@@ -953,7 +989,6 @@ $("#out").addEventListener("click", e => {
 $("#browse").addEventListener("click", e => { const t = e.target.closest("[data-g]"); if (!t) return; state.group = t.dataset.g; state.tab = "new"; refresh(); toTop(); });
 $("#tagsBox").addEventListener("click", e => { const t = e.target.closest("[data-tag]"); if (!t) return; state.q = t.dataset.tag; $("#q").value = state.q; refresh(); toTop(); });
 $("#home").addEventListener("click", () => { state.q = ""; state.cat = "All"; state.group = ""; state.tab = "new"; $("#q").value = ""; refresh(); toTop(); });
-$("#footAdmin").addEventListener("click", signIn);
 document.addEventListener("keydown", e => { if (e.key === "/" && !e.target.matches("input,select,textarea") && !document.querySelector("dialog[open]")) { e.preventDefault(); $("#q").focus(); } });
 
 /* ---------- android / installed app ---------- */
@@ -1011,9 +1046,10 @@ console.log("Wall Vault, designed and built by Aman Singh");
 renderActions();
 if (demo) { state.items = demoItems(); state.loading = false; if (state.openId) { const id = state.openId; state.openId = null; setTimeout(() => openViewer(id), 50); } }
 renderAll();
-if (configured && !demo) initFirebase().catch(e => { state.loading = false; renderAll(); toast("Could not connect to Firebase.", true); console.error(e); });
+if (configured && !demo) fbPromise = initFirebase().catch(e => { state.loading = false; renderAll(); toast("Could not connect to Firebase.", true); console.error(e); });
 else { state.loading = false; renderAll(); }
-if (location.hash === "#admin") setTimeout(signIn, 400);
+if (location.hash === "#admin") adminEntry();
+addEventListener("hashchange", () => { if (location.hash === "#admin") adminEntry(); });
 </script>
 </body>
 </html>

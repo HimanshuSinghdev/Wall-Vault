@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "Wall Vault - HD and 4K wallpapers",
+  "name": "Wall Vault - High-resolution wallpapers",
   "short_name": "Wall Vault",
-  "description": "Browse and download free HD and 4K wallpapers. Designed and built by Aman Singh.",
+  "description": "Browse and download free high-resolution wallpapers. Designed and built by Aman Singh.",
   "start_url": "./?source=pwa",
   "scope": "./",
   "display": "standalone",
