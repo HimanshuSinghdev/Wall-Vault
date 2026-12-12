@@ -527,6 +527,30 @@ dl.meta dd{margin:0;text-align:right;color:var(--text);font-weight:600}
   .pg{min-width:40px;height:40px;padding:0 12px}
   .pg-hide{display:none}
 }
+
+/* thumbnail focus editor */
+.li{grid-template-columns:64px minmax(0,1fr) auto auto auto}
+.starbtn.cropbtn{margin-right:-4px}
+.fx-sheet{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow-y:auto}
+.fx-body{padding:24px 22px 22px;display:grid;gap:18px}
+.fx-body h2{font:600 20px/28px var(--display);letter-spacing:-.2px;padding-right:48px}
+.fx-body p{color:var(--text-3)}
+.fx-wrap{display:grid;place-items:center;padding:12px;border-radius:var(--r-m);background:var(--bg-2)}
+.fx-box{position:relative;overflow:hidden;border-radius:8px;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
+.fx-box img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.fx-frame{position:absolute;border:2px solid var(--accent);border-radius:4px;box-shadow:0 0 0 999px rgba(10,12,15,.6);pointer-events:none}
+.fx-dot{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;border:2px solid var(--accent);background:rgba(255,255,255,.3);box-shadow:0 0 0 3px rgba(0,0,0,.45);pointer-events:none}
+.fx-presets{display:flex;flex-wrap:wrap;gap:8px}
+.fx-prev{display:grid;gap:10px}
+.fx-prev h3{font:700 11.5px/16px var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--text-3)}
+.fx-card{width:min(280px,100%);aspect-ratio:16/10;border-radius:var(--r-m);overflow:hidden;border:1px solid var(--line-2);background:var(--bg-2)}
+.fx-card img{width:100%;height:100%;object-fit:cover;display:block}
+.fx-actions{display:flex;gap:10px;justify-content:space-between;position:sticky;bottom:-22px;margin:0 -22px -22px;padding:14px 22px 22px;background:linear-gradient(to top,var(--surface) 80%,transparent)}
+.fx-actions .btn{flex:1}
+@media (max-width:720px){
+  .li{grid-template-columns:56px minmax(0,1fr) auto auto auto;gap:8px}
+  .li .starbtn,.li .delbtn{width:38px;height:38px}
+}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
@@ -589,6 +613,7 @@ dl.meta dd{margin:0;text-align:right;color:var(--text);font-weight:600}
 <dialog id="viewer" aria-label="Wallpaper preview"></dialog>
 <dialog id="admin" aria-label="Admin panel"></dialog>
 <dialog id="legal" aria-label="Legal"></dialog>
+<dialog id="focus" aria-label="Thumbnail focus"></dialog>
 <div class="install" id="install" hidden>
   <span class="mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect class="mk-bg" width="32" height="32" rx="9"/><path class="mk-fg" d="M8.5 13V8.5H13M19 8.5h4.5V13M23.5 19v4.5H19M13 23.5H8.5V19"/><circle class="mk-dot" cx="16" cy="16" r="2.3"/></svg></span>
   <div class="txt"><b>Install Stillframe</b><span class="d">Open it from your home screen, full screen.</span></div>
@@ -637,7 +662,17 @@ const RES = {
   iPhone: [[1170, 2532], [1179, 2556], [1290, 2796]],
   iPad: [[1668, 2388], [2048, 2732], [2732, 2048]]
 };
-const resUrl = (it, w, h, attach) => cdn(it.url, `c_fill,g_auto,w_${w},h_${h},q_95,f_jpg` + (attach ? ",fl_attachment:" + attach : ""));
+const hasFocus = it => !!(it.focus && Number.isFinite(it.focus.x) && Number.isFinite(it.focus.y));
+const focusOf = it => hasFocus(it) ? it.focus : { x: .5, y: it.height > it.width ? .35 : .5 };
+const f3 = v => Math.min(.999, Math.max(.001, v)).toFixed(3);
+const gravity = it => hasFocus(it) ? `g_xy_center,x_${f3(it.focus.x)},y_${f3(it.focus.y)}` : "g_auto";
+const cropWin = (it, ratio) => { const a = it.width / it.height; return a < ratio ? [1, a / ratio] : [ratio / a, 1]; };
+const objPos = (it, ratio) => {
+  const f = focusOf(it), [ww, hh] = cropWin(it, ratio);
+  const p = (c, w) => w >= .9995 ? 50 : Math.round(Math.min(1 - w, Math.max(0, c - w / 2)) / (1 - w) * 1000) / 10;
+  return `${p(f.x, ww)}% ${p(f.y, hh)}%`;
+};
+const resUrl = (it, w, h, attach) => cdn(it.url, `c_fill,${gravity(it)},w_${w},h_${h},q_95,f_jpg` + (attach ? ",fl_attachment:" + attach : ""));
 const resFile = (it, w, h) => `stillframe-${slug(displayTitle(it))}-${w}x${h}`;
 const coverScale = (it, w, h) => Math.max(w / it.width, h / it.height);
 const pluralize = (n, w) => n + " " + w + (n === 1 ? "" : "s");
@@ -681,6 +716,7 @@ const ICON = {
   wa: svg('<path d="M4 20l1.3-4.2A8 8 0 1 1 8.4 19z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5"/>', 20),
   xx: svg('<path d="M4.5 4.5l15 15M19.5 4.5l-15 15"/>', 20),
   rd: svg('<circle cx="12" cy="14" r="6"/><path d="M12 8l1-4 4 1"/><circle cx="9.7" cy="13" r=".6"/><circle cx="14.3" cy="13" r=".6"/><path d="M9.5 16.3c1.4 1 3.6 1 5 0"/>', 20),
+  crop: svg('<circle cx="12" cy="12" r="3"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/>', 18),
   flag: svg('<path d="M5 21V4m0 0h11l-2 4 2 4H5"/>', 16),
   shuffle: svg('<path d="M16 4h4v4M20 4l-6.5 6.5M4 20l16-16M16 20h4v-4M20 20l-4.5-4.5M4 4l5 5"/>', 18)
 };
@@ -883,7 +919,7 @@ function cardHTML(it, i, o = {}) {
   const meta = (o.downloads ? [esc(fmtNum(it.downloads || 0) + " downloads")] : []).concat(links).join(", ");
   return `<article class="card${o.enter ? " enter" : ""}" style="--i:${i}">
     <div class="thumb">
-      <img src="${esc(thumb(it.url, o.portrait ? 520 : 760))}" alt="${esc(title)}" width="${it.width}" height="${it.height}" loading="${o.eager ? "eager" : "lazy"}" decoding="async">
+      <img src="${esc(thumb(it.url, o.portrait ? 520 : 760))}" alt="${esc(title)}" width="${it.width}" height="${it.height}" style="object-position:${objPos(it, o.portrait ? 9 / 16 : 1.6)}" loading="${o.eager ? "eager" : "lazy"}" decoding="async">
       <button class="card-open" data-id="${esc(it.id)}" aria-label="Open ${esc(title)}"></button>
       ${res ? `<span class="badge">${res}</span>` : ""}${it.featured ? `<span class="badge star" title="Featured">${ICON.starFill}</span>` : ""}${o.rank ? `<span class="rank">#${o.rank}</span>` : ""}
       <a class="dl" data-dl="${esc(it.id)}" href="${esc(dlUrl(it))}" download="${esc(slug(title))}" aria-label="Download ${esc(title)}" rel="noopener"><span class="ic">${ICON.dl}</span><span class="ok">${ICON.ok}</span></a>
@@ -1244,12 +1280,14 @@ function renderLib() {
   ul.innerHTML = state.items.length ? state.items.map(it => `<li class="li">
     <img src="${esc(thumb(it.url, 160))}" alt="" loading="lazy">
     <div style="min-width:0"><input class="rn" data-rename="${esc(it.id)}" value="${esc(it.title)}" maxlength="80" aria-label="Wallpaper title"><small>${esc(it.category)}, ${pluralize(it.downloads || 0, "download")}${state.reports.get(it.id) ? ` <em class="rep">${pluralize(state.reports.get(it.id), "report")}</em>` : ""}</small></div>
+    <button class="starbtn cropbtn" data-crop="${esc(it.id)}" aria-pressed="${hasFocus(it)}" aria-label="Set thumbnail focus" title="Thumbnail focus">${ICON.crop}</button>
     <button class="starbtn" data-star="${esc(it.id)}" aria-pressed="${!!it.featured}" aria-label="${it.featured ? "Remove from featured" : "Feature this wallpaper"}" title="${it.featured ? "Featured" : "Feature"}">${it.featured ? ICON.starFill : ICON.star}</button>
     <button class="btn sm danger delbtn${state.confirmId === it.id ? " sure" : ""}" data-del="${esc(it.id)}" aria-label="${state.confirmId === it.id ? "Confirm delete" : "Delete wallpaper"}">${state.confirmId === it.id ? "Confirm" : ICON.trash}</button>
   </li>`).join("") : `<li class="note-empty">Nothing uploaded yet.</li>`;
 }
 let confirmTimer;
 async function onLibClick(e) {
+  const cr = e.target.closest("[data-crop]"); if (cr) return openFocus(cr.dataset.crop);
   const s = e.target.closest("[data-star]");
   if (s) {
     const it = state.items.find(i => i.id === s.dataset.star); if (!it) return;
@@ -1304,6 +1342,53 @@ async function uploadAll() {
   if (ok < todo.length) toast(pluralize(todo.length - ok, "upload") + " failed", true);
 }
 adminDlg.addEventListener("click", e => { if (e.target.closest("[data-close]") || e.target === adminDlg) adminDlg.close(); });
+
+/* ---------- thumbnail focus (admin) ---------- */
+const fxDlg = $("#focus");
+let fx = null;
+const clamp01 = v => Math.min(1, Math.max(0, v));
+function fxUpdate() {
+  const it = fx.it, [ww, hh] = cropWin(it, 1.6);
+  const left = Math.min(1 - ww, Math.max(0, fx.x - ww / 2)), top = Math.min(1 - hh, Math.max(0, fx.y - hh / 2));
+  const fr = $("#fxFrame"), dot = $("#fxDot");
+  fr.style.cssText = `left:${left * 100}%;top:${top * 100}%;width:${ww * 100}%;height:${hh * 100}%`;
+  dot.style.cssText = `left:${fx.x * 100}%;top:${fx.y * 100}%`;
+  $("#fxImg").style.objectPosition = objPos({ ...it, focus: { x: fx.x, y: fx.y } }, 1.6);
+}
+function openFocus(id) {
+  const it = state.items.find(i => i.id === id); if (!it) return;
+  const f = focusOf(it); fx = { id, it, x: f.x, y: f.y };
+  const a = it.width / it.height, src = esc(thumb(it.url, 900));
+  fxDlg.innerHTML = `<div class="sheet fx-sheet"><button class="close" data-close aria-label="Close">${ICON.x}</button><div class="fx-body">
+    <div><h2>Thumbnail focus</h2><p>Tap or drag on the image to choose what stays visible in the thumbnail. The bright box is what visitors see.</p></div>
+    <div class="fx-wrap"><div class="fx-box" id="fxBox" style="width:min(100%,calc(46dvh * ${a}));aspect-ratio:${it.width} / ${it.height}"><img src="${src}" alt=""><div class="fx-frame" id="fxFrame"></div><span class="fx-dot" id="fxDot"></span></div></div>
+    <div class="fx-presets" role="group" aria-label="Presets"><button class="btn sm" data-fxp=".5,.12">Top</button><button class="btn sm" data-fxp=".5,.5">Center</button><button class="btn sm" data-fxp=".5,.88">Bottom</button><button class="btn sm" data-fxp=".12,.5">Left</button><button class="btn sm" data-fxp=".88,.5">Right</button></div>
+    <div class="fx-prev"><h3>Thumbnail preview</h3><div class="fx-card"><img id="fxImg" src="${src}" alt=""></div></div>
+    <div class="fx-actions"><button class="btn" data-fx-reset>Reset to auto</button><button class="btn primary" data-fx-save>Save focus</button></div>
+  </div></div>`;
+  fxDlg.showModal(); fxUpdate();
+  const box = $("#fxBox");
+  const set = e => { const r = box.getBoundingClientRect(); fx.x = clamp01((e.clientX - r.left) / r.width); fx.y = clamp01((e.clientY - r.top) / r.height); fxUpdate(); };
+  box.addEventListener("pointerdown", e => { box.setPointerCapture(e.pointerId); set(e); box.onpointermove = set; });
+  box.addEventListener("pointerup", () => { box.onpointermove = null; });
+}
+async function saveFocus(reset) {
+  if (!fx) return;
+  const it = state.items.find(i => i.id === fx.id); if (!it) return fxDlg.close();
+  const val = reset ? null : { x: +fx.x.toFixed(3), y: +fx.y.toFixed(3) };
+  try {
+    if (demo) { if (val) it.focus = val; else delete it.focus; renderAll(false, true); }
+    else await fb.F.updateDoc(fb.F.doc(fb.db, "wallpapers", it.id), { focus: val || fb.F.deleteField() });
+    toast(reset ? "Thumbnail set to auto" : "Thumbnail focus saved");
+    fxDlg.close();
+  } catch (e) { toast("Could not save. Check your Firestore rules.", true); console.error(e); }
+}
+fxDlg.addEventListener("click", e => {
+  if (e.target.closest("[data-close]") || e.target === fxDlg) return fxDlg.close();
+  const p = e.target.closest("[data-fxp]"); if (p) { const [x, y] = p.dataset.fxp.split(",").map(Number); fx.x = x; fx.y = y; return fxUpdate(); }
+  if (e.target.closest("[data-fx-save]")) return saveFocus(false);
+  if (e.target.closest("[data-fx-reset]")) return saveFocus(true);
+});
 
 /* ---------- events ---------- */
 const toTop = () => scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
