@@ -547,6 +547,8 @@ dl.meta dd{margin:0;text-align:right;color:var(--text);font-weight:600}
 .fx-card img{width:100%;height:100%;object-fit:cover;display:block}
 .fx-actions{display:flex;gap:10px;justify-content:space-between;position:sticky;bottom:-22px;margin:0 -22px -22px;padding:14px 22px 22px;background:linear-gradient(to top,var(--surface) 80%,transparent)}
 .fx-actions .btn{flex:1}
+.chk{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line-2);cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--accent)}
 @media (max-width:720px){
   .li{grid-template-columns:56px minmax(0,1fr) auto auto auto;gap:8px}
   .li .starbtn,.li .delbtn{width:38px;height:38px}
@@ -716,6 +718,7 @@ const ICON = {
   wa: svg('<path d="M4 20l1.3-4.2A8 8 0 1 1 8.4 19z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5"/>', 20),
   xx: svg('<path d="M4.5 4.5l15 15M19.5 4.5l-15 15"/>', 20),
   rd: svg('<circle cx="12" cy="14" r="6"/><path d="M12 8l1-4 4 1"/><circle cx="9.7" cy="13" r=".6"/><circle cx="14.3" cy="13" r=".6"/><path d="M9.5 16.3c1.4 1 3.6 1 5 0"/>', 20),
+  edit: svg('<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/>', 18),
   crop: svg('<circle cx="12" cy="12" r="3"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/>', 18),
   flag: svg('<path d="M5 21V4m0 0h11l-2 4 2 4H5"/>', 16),
   shuffle: svg('<path d="M16 4h4v4M20 4l-6.5 6.5M4 20l16-16M16 20h4v-4M20 20l-4.5-4.5M4 4l5 5"/>', 18)
@@ -1280,14 +1283,14 @@ function renderLib() {
   ul.innerHTML = state.items.length ? state.items.map(it => `<li class="li">
     <img src="${esc(thumb(it.url, 160))}" alt="" loading="lazy">
     <div style="min-width:0"><input class="rn" data-rename="${esc(it.id)}" value="${esc(it.title)}" maxlength="80" aria-label="Wallpaper title"><small>${esc(it.category)}, ${pluralize(it.downloads || 0, "download")}${state.reports.get(it.id) ? ` <em class="rep">${pluralize(state.reports.get(it.id), "report")}</em>` : ""}</small></div>
-    <button class="starbtn cropbtn" data-crop="${esc(it.id)}" aria-pressed="${hasFocus(it)}" aria-label="Set thumbnail focus" title="Thumbnail focus">${ICON.crop}</button>
+    <button class="starbtn cropbtn" data-edit="${esc(it.id)}" aria-label="Edit ${esc(it.title)}" title="Edit">${ICON.edit}</button>
     <button class="starbtn" data-star="${esc(it.id)}" aria-pressed="${!!it.featured}" aria-label="${it.featured ? "Remove from featured" : "Feature this wallpaper"}" title="${it.featured ? "Featured" : "Feature"}">${it.featured ? ICON.starFill : ICON.star}</button>
     <button class="btn sm danger delbtn${state.confirmId === it.id ? " sure" : ""}" data-del="${esc(it.id)}" aria-label="${state.confirmId === it.id ? "Confirm delete" : "Delete wallpaper"}">${state.confirmId === it.id ? "Confirm" : ICON.trash}</button>
   </li>`).join("") : `<li class="note-empty">Nothing uploaded yet.</li>`;
 }
 let confirmTimer;
 async function onLibClick(e) {
-  const cr = e.target.closest("[data-crop]"); if (cr) return openFocus(cr.dataset.crop);
+  const ed = e.target.closest("[data-edit]"); if (ed) return openEdit(ed.dataset.edit);
   const s = e.target.closest("[data-star]");
   if (s) {
     const it = state.items.find(i => i.id === s.dataset.star); if (!it) return;
@@ -1355,39 +1358,52 @@ function fxUpdate() {
   dot.style.cssText = `left:${fx.x * 100}%;top:${fx.y * 100}%`;
   $("#fxImg").style.objectPosition = objPos({ ...it, focus: { x: fx.x, y: fx.y } }, 1.6);
 }
-function openFocus(id) {
+function openEdit(id) {
   const it = state.items.find(i => i.id === id); if (!it) return;
-  const f = focusOf(it); fx = { id, it, x: f.x, y: f.y };
+  const f = focusOf(it); fx = { id, it, x: f.x, y: f.y, reset: false };
   const a = it.width / it.height, src = esc(thumb(it.url, 900));
+  const cats = [...new Set([...CONFIG.categories, it.category].filter(Boolean))];
   fxDlg.innerHTML = `<div class="sheet fx-sheet"><button class="close" data-close aria-label="Close">${ICON.x}</button><div class="fx-body">
-    <div><h2>Thumbnail focus</h2><p>Tap or drag on the image to choose what stays visible in the thumbnail. The bright box is what visitors see.</p></div>
+    <h2>Edit wallpaper</h2>
+    <div class="field"><label for="edTitle">Title</label><input id="edTitle" value="${esc(it.title)}" maxlength="80" autocomplete="off"></div>
+    <div class="fields">
+      <div class="field"><label for="edCat">Category</label><select id="edCat">${cats.map(c => `<option${c === it.category ? " selected" : ""}>${esc(c)}</option>`).join("")}</select></div>
+      <div class="field"><label for="edTags">Tags</label><input id="edTags" value="${esc((it.tags || []).join(", "))}" placeholder="neon, city, night" autocomplete="off"></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="edFeat" ${it.featured ? "checked" : ""}><span>Featured on the home page</span></label>
+    <div class="fx-prev"><h3>Thumbnail focus</h3><p>Tap or drag on the image to choose what stays visible in the thumbnail. The bright box is what visitors see.</p></div>
     <div class="fx-wrap"><div class="fx-box" id="fxBox" style="width:min(100%,calc(46dvh * ${a}));aspect-ratio:${it.width} / ${it.height}"><img src="${src}" alt=""><div class="fx-frame" id="fxFrame"></div><span class="fx-dot" id="fxDot"></span></div></div>
-    <div class="fx-presets" role="group" aria-label="Presets"><button class="btn sm" data-fxp=".5,.12">Top</button><button class="btn sm" data-fxp=".5,.5">Center</button><button class="btn sm" data-fxp=".5,.88">Bottom</button><button class="btn sm" data-fxp=".12,.5">Left</button><button class="btn sm" data-fxp=".88,.5">Right</button></div>
+    <div class="fx-presets" role="group" aria-label="Presets"><button class="btn sm" data-fxp=".5,.12">Top</button><button class="btn sm" data-fxp=".5,.5">Center</button><button class="btn sm" data-fxp=".5,.88">Bottom</button><button class="btn sm" data-fxp=".12,.5">Left</button><button class="btn sm" data-fxp=".88,.5">Right</button><button class="btn sm" data-fx-reset>Auto</button></div>
     <div class="fx-prev"><h3>Thumbnail preview</h3><div class="fx-card"><img id="fxImg" src="${src}" alt=""></div></div>
-    <div class="fx-actions"><button class="btn" data-fx-reset>Reset to auto</button><button class="btn primary" data-fx-save>Save focus</button></div>
+    <div class="fx-actions"><button class="btn" data-close>Cancel</button><button class="btn primary" data-fx-save>Save changes</button></div>
   </div></div>`;
   fxDlg.showModal(); fxUpdate();
   const box = $("#fxBox");
-  const set = e => { const r = box.getBoundingClientRect(); fx.x = clamp01((e.clientX - r.left) / r.width); fx.y = clamp01((e.clientY - r.top) / r.height); fxUpdate(); };
+  const set = e => { const r = box.getBoundingClientRect(); fx.x = clamp01((e.clientX - r.left) / r.width); fx.y = clamp01((e.clientY - r.top) / r.height); fx.reset = false; fxUpdate(); };
   box.addEventListener("pointerdown", e => { box.setPointerCapture(e.pointerId); set(e); box.onpointermove = set; });
   box.addEventListener("pointerup", () => { box.onpointermove = null; });
 }
-async function saveFocus(reset) {
+async function saveEdit() {
   if (!fx) return;
   const it = state.items.find(i => i.id === fx.id); if (!it) return fxDlg.close();
-  const val = reset ? null : { x: +fx.x.toFixed(3), y: +fx.y.toFixed(3) };
+  const title = $("#edTitle").value.trim().replace(/\s+/g, " ").slice(0, 80);
+  if (!title) { toast("Give the wallpaper a title.", true); $("#edTitle").focus(); return; }
+  const data = { title, category: $("#edCat").value, tags: parseTags($("#edTags").value), featured: $("#edFeat").checked };
+  const keep = hasFocus(it) || !fx.reset ? { x: +fx.x.toFixed(3), y: +fx.y.toFixed(3) } : null;
+  const focus = fx.reset ? null : (Math.abs(fx.x - focusOf(it).x) > .0005 || Math.abs(fx.y - focusOf(it).y) > .0005 || hasFocus(it)) ? keep : null;
+  const btn = $("[data-fx-save]"); btn.disabled = true;
   try {
-    if (demo) { if (val) it.focus = val; else delete it.focus; renderAll(false, true); }
-    else await fb.F.updateDoc(fb.F.doc(fb.db, "wallpapers", it.id), { focus: val || fb.F.deleteField() });
-    toast(reset ? "Thumbnail set to auto" : "Thumbnail focus saved");
+    if (demo) { Object.assign(it, data); if (focus) it.focus = focus; else delete it.focus; renderAll(false, true); }
+    else await fb.F.updateDoc(fb.F.doc(fb.db, "wallpapers", it.id), { ...data, ...(focus ? { focus } : hasFocus(it) ? { focus: fb.F.deleteField() } : {}) });
+    toast("Wallpaper updated");
     fxDlg.close();
-  } catch (e) { toast("Could not save. Check your Firestore rules.", true); console.error(e); }
+  } catch (e) { btn.disabled = false; toast("Could not save. Check your Firestore rules.", true); console.error(e); }
 }
 fxDlg.addEventListener("click", e => {
   if (e.target.closest("[data-close]") || e.target === fxDlg) return fxDlg.close();
   const p = e.target.closest("[data-fxp]"); if (p) { const [x, y] = p.dataset.fxp.split(",").map(Number); fx.x = x; fx.y = y; return fxUpdate(); }
-  if (e.target.closest("[data-fx-save]")) return saveFocus(false);
-  if (e.target.closest("[data-fx-reset]")) return saveFocus(true);
+  if (e.target.closest("[data-fx-save]")) return saveEdit();
+  if (e.target.closest("[data-fx-reset]")) { fx.reset = true; const d = { x: .5, y: fx.it.height > fx.it.width ? .35 : .5 }; fx.x = d.x; fx.y = d.y; return fxUpdate(); }
 });
 
 /* ---------- events ---------- */
