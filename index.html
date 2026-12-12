@@ -455,6 +455,7 @@ dl.meta dd{margin:0;text-align:right;color:var(--text);font-weight:600}
 .rlist{display:grid;gap:8px;margin-top:12px}
 .ropt{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:0 14px 0 16px;border-radius:12px;border:1px solid var(--line-2);background:transparent;color:var(--text);font:600 14px/1.2 var(--font);text-align:left;transition:border-color .2s,background .2s}
 .ropt small{display:block;margin-top:2px;color:var(--text-3);font:400 12px/1.2 var(--font)}
+.ropt small.up{color:var(--text-3)}
 .ropt .go{color:var(--accent-text);flex:none;display:grid}
 .ropt:hover:not([disabled]){border-color:var(--accent-line);background:var(--accent-soft)}
 .ropt[disabled]{opacity:.5;cursor:not-allowed}
@@ -1012,12 +1013,11 @@ function related(it) {
 function resPanel(it) {
   const tab = state.resTab || (it.height > it.width ? "Mobiles" : "Desktop");
   const list = RES[tab].map(([w, h]) => {
-    const over = coverScale(it, w, h) > 1;
-    return `<button class="ropt" data-res="${w}x${h}" ${over ? "disabled" : ""} aria-label="${over ? `${w} by ${h}, larger than the original` : `Download ${w} by ${h}`}"><span>${w} × ${h}<small>${over ? "Larger than the original" : "JPG, cropped to fit"}</small></span><span class="go">${ICON.dl}</span></button>`;
+    const up = coverScale(it, w, h) > 1;
+    return `<button class="ropt" data-res="${w}x${h}" aria-label="Download ${w} by ${h}${up ? ", upscaled from the original" : ""}"><span>${w} × ${h}<small class="${up ? "up" : ""}">${up ? "Upscaled from the original, may look softer" : "JPG, cropped to fit"}</small></span><span class="go">${ICON.dl}</span></button>`;
   }).join("");
-  const none = RES[tab].every(([w, h]) => coverScale(it, w, h) > 1);
   return `<div class="rtabs" role="tablist" aria-label="Device">${Object.keys(RES).map(t => `<button class="rtab" role="tab" data-rtab="${t}" aria-selected="${t === tab}">${t}</button>`).join("")}</div>
-    <div class="rlist">${list}</div>${none ? `<p class="rnote">This wallpaper is smaller than these sizes. Use Download original for the best quality.</p>` : ""}`;
+    <div class="rlist">${list}</div>`;
 }
 function renderViewer() {
   const it = state.items.find(i => i.id === state.viewIds[state.viewIdx]);
