@@ -39,3 +39,7 @@ Upload `index.html` to a GitHub repo and enable Pages, or drag the folder into N
 - Pick of the day, browse by screen (phones, ultrawide, 4K, 5K and 8K), popular tags
 - Installable on Android (PWA), share links (`?w=<id>`), opening animation once per visit
 - The download counter is public by design: the rules let anyone add exactly 1 to `downloads` and change nothing else. Re-publish `firestore.rules` after pulling this update.
+
+## Reports
+
+Visitors can flag a wallpaper from its detail view. Reports are written to a `reports` collection in Firestore (publish the updated `firestore.rules` so this works). Admins see a report count next to each wallpaper in the admin Library, and can read or delete reports in the Firebase console.

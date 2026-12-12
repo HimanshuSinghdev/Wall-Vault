@@ -1,18 +1,33 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null
+          && request.auth.token.email_verified == true
+          && request.auth.token.email in ["aman848singh@gmail.com", "himanshu949singh@gmail.com"];
+    }
+
     match /wallpapers/{id} {
       // Anyone can browse
       allow read: if true;
 
       // Only the admins can add, edit or delete
-      allow write: if request.auth != null
-                   && request.auth.token.email_verified == true
-                   && request.auth.token.email in ["aman848singh@gmail.com", "himanshu949singh@gmail.com"];
+      allow write: if isAdmin();
 
       // Anyone can add exactly one to the download counter, and change nothing else
       allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['downloads'])
                     && request.resource.data.downloads == resource.data.get('downloads', 0) + 1;
+    }
+
+    match /reports/{id} {
+      // Anyone can file a report with exactly these fields; only admins can read or remove them
+      allow create: if request.resource.data.keys().hasOnly(['wallpaperId', 'reason', 'createdAt'])
+                    && request.resource.data.wallpaperId is string
+                    && request.resource.data.wallpaperId.size() <= 40
+                    && request.resource.data.reason in ['copyright', 'inappropriate', 'low-quality', 'other']
+                    && request.resource.data.createdAt == request.time;
+      allow read, update, delete: if isAdmin();
     }
   }
 }

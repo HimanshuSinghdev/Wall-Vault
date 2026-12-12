@@ -217,29 +217,11 @@ dialog[open] .sheet{animation:pop .36s var(--ease)}
 .close{position:absolute;top:12px;right:12px;z-index:5;width:44px;height:44px;border-radius:50%;border:1px solid var(--line-2);background:var(--overlay);backdrop-filter:blur(6px);display:grid;place-items:center;transition:background .2s,transform .2s var(--ease)}
 .close:hover{background:var(--surface-2)}
 .close:active{transform:scale(.92)}
-#viewer .sheet{width:min(1240px,calc(100vw - 32px));height:min(780px,calc(100dvh - 32px));display:grid;grid-template-columns:minmax(0,1fr) 360px}
-.stage{position:relative;background:var(--bg-2);display:grid;place-items:center;min-height:0;overflow:hidden}
-.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .35s var(--ease)}
-.stage img.on{opacity:1}
-.stage .loader{position:absolute}
 .step{position:absolute;top:50%;translate:0 -50%;width:48px;height:48px;border-radius:50%;border:1px solid var(--line-2);background:var(--overlay);backdrop-filter:blur(6px);display:grid;place-items:center;transition:background .2s,transform .2s var(--ease)}
 .step:hover{background:var(--surface-2)}
 .step:active{transform:scale(.92)}
 .step.prev{left:14px}.step.next{right:14px}
 .step[hidden]{display:none}
-.panel{padding:28px 24px 24px;display:flex;flex-direction:column;gap:20px;overflow-y:auto;border-left:1px solid var(--line)}
-.panel h2{font:600 22px/28px var(--display);letter-spacing:-.03em;padding-right:44px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.tag{display:inline-flex;align-items:center;height:30px;padding:0 13px;border-radius:var(--pill);background:var(--accent-soft);border:1px solid var(--accent-line);color:var(--accent-text);font:500 13px/1 var(--font)}
-.tag.plain{background:transparent;border-color:var(--line-2);color:var(--text-2)}
-.tags{display:flex;flex-wrap:wrap;gap:8px}
-dl.meta{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 20px;padding:16px 0;border-block:1px solid var(--line)}
-dl.meta dt{color:var(--text-3)}
-dl.meta dd{margin:0;text-align:right;color:var(--text);font-weight:600}
-.panel .spacer{flex:1}
-.panel > *{flex-shrink:0}
-.panel .row{display:grid;grid-template-columns:1fr auto;gap:10px}
-.panel .note{color:var(--text-3);font-size:13px;line-height:18px;text-align:center}
-
 #admin .sheet{width:min(980px,calc(100vw - 32px));max-height:calc(100dvh - 32px);display:flex;flex-direction:column}
 .ad-head{display:flex;align-items:center;gap:14px;padding:18px 72px 18px 20px;border-bottom:1px solid var(--line)}
 .ad-head .avatar{width:40px;height:40px}
@@ -358,14 +340,6 @@ footer{margin-top:72px;border-top:1px solid var(--line);background:var(--bg-2);p
 @keyframes toast-out{to{opacity:0;transform:translateY(8px) scale(.96)}}
 
 @media (max-width:1000px){
-  #viewer .sheet{display:flex;flex-direction:column;height:min(840px,calc(100dvh - 24px));width:min(560px,calc(100vw - 24px))}
-  .stage{flex:1 1 auto;min-height:34dvh}
-  .panel{flex:0 1 auto;max-height:56%;border-left:0;border-top:1px solid var(--line);padding:18px 20px 20px;gap:14px;overflow-y:auto;overscroll-behavior:contain}
-  .panel .spacer{display:none}
-  .panel h2{font-size:18px;line-height:1.3}
-  .panel{padding-bottom:0}
-  .panel .row{position:sticky;bottom:0;margin-top:auto;padding:12px 0 18px;background:linear-gradient(to top,var(--surface) 78%,transparent)}
-  .panel .note{display:none}
   .ad-body{grid-template-columns:1fr;overflow-y:auto}
   .ad-col{overflow:visible}
   .ad-col + .ad-col{border-left:0;border-top:1px solid var(--line)}
@@ -393,7 +367,6 @@ footer{margin-top:72px;border-top:1px solid var(--line);background:var(--bg-2);p
   .li img{width:56px}
   .ad-head{padding-right:64px}
   #admin .sheet{max-height:calc(100dvh - 16px);width:calc(100vw - 16px)}
-  #viewer .sheet{width:calc(100vw - 16px);height:calc(100dvh - 16px)}
 }
 @media (max-width:520px){
   .catbtn{width:44px;padding:0;justify-content:center}
@@ -438,6 +411,121 @@ footer{margin-top:72px;border-top:1px solid var(--line);background:var(--bg-2);p
   .li img{width:56px;height:56px}
 }
 @media (max-width:380px){.ad-head .who h2{font-size:16px}.ad-head .btn{padding:0 12px}}
+
+/* detail view */
+#viewer .sheet{width:min(1240px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.vtop{position:sticky;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:12px;height:69px;padding:0 12px 0 24px;background:var(--surface);border-bottom:1px solid var(--line)}
+.vtop .close{position:static;flex:none}
+.crumbs{min-width:0}
+.crumbs ol{list-style:none;margin:0;padding:0;display:flex;align-items:center;min-width:0}
+.crumbs li{display:flex;align-items:center;min-width:0;font-size:13.5px;color:var(--text-3)}
+.crumbs li + li::before{content:"/";margin:0 10px;color:var(--line-2);flex:none}
+.crumbs li:not([aria-current]){flex:none}
+.crumbs button{background:none;border:0;padding:8px 0;color:var(--text-2);font:inherit;transition:color .2s}
+.crumbs button:hover{color:var(--accent-text)}
+.crumbs [aria-current]{color:var(--text);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vmain{display:grid;grid-template-columns:minmax(0,1fr) 380px}
+.stage{position:sticky;top:69px;align-self:start;height:min(720px,calc(100dvh - 101px));min-height:340px;background:var(--bg-2);display:grid;place-items:center;overflow:hidden}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .35s var(--ease)}
+.stage img.on{opacity:1}
+.stage .loader{position:absolute}
+.step{position:absolute;top:50%;translate:0 -50%;width:48px;height:48px;border-radius:50%;border:1px solid var(--line-2);background:var(--overlay);backdrop-filter:blur(6px);display:grid;place-items:center;transition:background .2s,transform .2s var(--ease)}
+.step:hover{background:var(--surface-2)}
+.step:active{transform:scale(.92)}
+.step.prev{left:14px}.step.next{right:14px}
+.step[hidden]{display:none}
+.panel{padding:26px 24px 30px;display:flex;flex-direction:column;gap:26px;border-left:1px solid var(--line);min-width:0}
+.panel h2{font:600 22px/28px var(--display);letter-spacing:-.2px;overflow-wrap:anywhere}
+.psec h3{margin-bottom:12px;font:700 11.5px/16px var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--text-3)}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+button.tag{display:inline-flex;align-items:center;height:32px;padding:0 14px;border-radius:var(--pill);background:var(--accent-soft);border:1px solid var(--accent-line);color:var(--accent-text);font:500 13px/1 var(--font);text-transform:capitalize;transition:background .2s,border-color .2s,color .2s}
+button.tag:hover{background:var(--accent-line);color:var(--text)}
+button.tag.plain{background:transparent;border-color:var(--line-2);color:var(--text-2);text-transform:lowercase}
+button.tag.plain:hover{border-color:var(--accent-line);color:var(--accent-text);background:var(--accent-soft)}
+dl.meta{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 20px}
+dl.meta dt{color:var(--text-3)}
+dl.meta dd{margin:0;text-align:right;color:var(--text);font-weight:600}
+.dl-orig{height:56px;flex-direction:column;gap:3px;font-size:15px}
+.dl-orig small{font:500 12.5px/1 var(--font);opacity:.75}
+.dl-orig .l{display:inline-flex;align-items:center;gap:10px}
+.rtabs{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:4px;border-radius:var(--r-m);background:var(--bg-2)}
+.rtab{height:36px;padding:0 4px;border-radius:9px;border:0;background:transparent;color:var(--text-3);font:600 12px/1 var(--display);white-space:nowrap;transition:background .2s,color .2s}
+.rtab:hover{color:var(--text)}
+.rtab[aria-selected=true]{background:var(--surface-2);color:var(--text)}
+.rlist{display:grid;gap:8px;margin-top:12px}
+.ropt{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:0 14px 0 16px;border-radius:12px;border:1px solid var(--line-2);background:transparent;color:var(--text);font:600 14px/1.2 var(--font);text-align:left;transition:border-color .2s,background .2s}
+.ropt small{display:block;margin-top:2px;color:var(--text-3);font:400 12px/1.2 var(--font)}
+.ropt .go{color:var(--accent-text);flex:none;display:grid}
+.ropt:hover:not([disabled]){border-color:var(--accent-line);background:var(--accent-soft)}
+.ropt[disabled]{opacity:.5;cursor:not-allowed}
+.ropt[disabled] .go{color:var(--text-3)}
+.ropt.busy{opacity:.6;pointer-events:none}
+.rnote{margin-top:12px;color:var(--text-3);font-size:12.5px;line-height:18px}
+.sharebar{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sbtn{display:grid;justify-items:center;gap:7px;padding:12px 4px 10px;border-radius:12px;border:1px solid var(--line-2);background:transparent;color:var(--text-2);font:600 12px/1 var(--font);text-decoration:none;transition:border-color .2s,color .2s,background .2s}
+.sbtn:hover{border-color:var(--accent-line);color:var(--accent-text);background:var(--accent-soft)}
+.pfoot{display:grid;gap:12px;justify-items:start}
+.linkbtn{display:inline-flex;align-items:center;gap:8px;background:none;border:0;padding:6px 0;color:var(--text-3);font:500 13px/1 var(--font);transition:color .2s}
+.linkbtn:hover{color:var(--error)}
+.rform{display:grid;gap:10px;width:100%;padding:14px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2)}
+.rform select{height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--field);color:var(--text)}
+.rform .rb{display:flex;gap:8px}
+.rform .rb .btn{flex:1}
+.note{color:var(--text-3);font-size:13px;line-height:18px}
+.rep{font-style:normal;color:var(--error);font-weight:600;margin-left:6px}
+.related{padding:30px 24px 34px;border-top:1px solid var(--line)}
+.related h3.st{margin-bottom:18px}
+.related .grid{grid-template-columns:repeat(3,1fr);gap:22px 18px}
+
+/* filter pills, banner, trending, pager, collections */
+.quick{flex-wrap:nowrap;justify-content:safe center;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 6px;margin-top:14px}
+.quick::-webkit-scrollbar{display:none}
+.quick button{flex:none;height:36px;min-height:0;padding:0 16px;border-radius:var(--pill);border:1px solid var(--line-2);background:transparent;color:var(--text-2);font:500 13.5px/1 var(--font);transition:background .2s,border-color .2s,color .2s}
+.quick button + button::before{display:none}
+.quick button:hover{background:var(--surface-2);color:var(--text)}
+.quick button[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent-text)}
+.qsep{flex:none;width:1px;height:20px;align-self:center;margin:0 4px;background:var(--line-2)}
+.fbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 22px;padding:12px 14px 12px 18px;border-radius:var(--r-m);background:var(--accent-soft);border:1px solid var(--accent-line)}
+.fbar .lbl{color:var(--text-2);font-weight:600;margin-right:2px}
+.fbar .btn{margin-left:auto}
+.gpill i{font-style:normal;font-weight:500;color:var(--text-3)}
+.tg{background:none;border:0;padding:6px 0;margin:-6px 0;color:inherit;font:inherit;text-transform:lowercase;transition:color .2s}
+.tg:hover{color:var(--accent-text);text-decoration:underline;text-underline-offset:3px}
+.trend{padding-top:30px}
+.trend h2.st{margin-bottom:18px}
+.tstrip{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 12px;scrollbar-width:thin}
+.tstrip .card{flex:none;width:min(268px,74vw);scroll-snap-align:start}
+.rank{position:absolute;left:10px;bottom:8px;z-index:1;font:700 28px/1 var(--display);color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.7);pointer-events:none}
+.rank::first-letter{color:var(--accent)}
+.pager{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;padding:40px 0 4px}
+.pager[hidden]{display:none}
+.pg{min-width:42px;height:42px;padding:0 14px;border-radius:var(--pill);border:1px solid var(--line-2);background:transparent;color:var(--text-2);font:600 14px/1 var(--display);transition:background .2s,color .2s,border-color .2s}
+.pg:hover{background:var(--surface-2);color:var(--text)}
+.pg[aria-current=page]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);pointer-events:none}
+.pg[disabled]{opacity:.4;pointer-events:none}
+.pg-gap{display:grid;place-items:center;min-width:20px;color:var(--text-3)}
+.tile.big{height:140px}
+.tile.big b{font-size:20px}
+@media (max-width:1000px){
+  #viewer .sheet{width:min(640px,calc(100vw - 16px));max-height:calc(100dvh - 16px)}
+  .vmain{display:block}
+  .stage{position:relative;top:0;height:min(44dvh,440px);min-height:240px}
+  .panel{border-left:0;border-top:1px solid var(--line);padding:22px 20px 26px}
+  .related{padding:26px 20px 30px}
+  .related .grid{grid-template-columns:repeat(2,1fr);gap:20px 14px}
+}
+@media (max-width:720px){
+  #viewer .sheet{width:calc(100vw - 16px)}
+  .vtop{padding:0 10px 0 16px}
+  .tab{flex:1 0 auto;padding:0 16px}
+  .quick{margin-inline:calc(var(--gutter) * -1);padding-inline:var(--gutter);justify-content:flex-start}
+  .fbar{padding:12px 14px}
+  .fbar .btn{margin-left:0;width:100%}
+  .related .grid{grid-template-columns:repeat(2,1fr);gap:16px 12px}
+  .pager{gap:6px}
+  .pg{min-width:40px;height:40px;padding:0 12px}
+  .pg-hide{display:none}
+}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
@@ -476,8 +564,11 @@ footer{margin-top:72px;border-top:1px solid var(--line);background:var(--bg-2);p
     <h1 class="sr">Stillframe wallpapers</h1>
     <div class="sortbar" id="sortbar"><div class="tabs" id="tabs" role="group" aria-label="Sort wallpapers"></div></div>
     <div class="quick" id="quick" role="group" aria-label="Quick links" hidden></div>
+    <div id="trend"></div>
     <div class="sec" id="sec"></div>
+    <div id="fbar"></div>
     <div id="out" aria-live="polite"></div>
+    <div id="pager"></div>
     <div id="browse"></div>
     <div id="tagsBox"></div>
   </div>
@@ -522,7 +613,7 @@ const CONFIG = {
 const configured = !Object.values({a:CONFIG.firebase.apiKey,b:CONFIG.cloudinary.cloudName,c:CONFIG.adminEmails[0]}).some(v => v.startsWith("YOUR"));
 const demo = new URLSearchParams(location.search).has("demo");
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const PAGE = 24;
+const PAGE = 12;
 const MARK = `<span class="mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect class="mk-bg" width="32" height="32" rx="9"/><path class="mk-fg" d="M8.5 13V8.5H13M19 8.5h4.5V13M23.5 19v4.5H19M13 23.5H8.5V19"/><circle class="mk-dot" cx="16" cy="16" r="2.3"/></svg></span>`;
 
 /* ---------- helpers (pure) ---------- */
@@ -538,20 +629,34 @@ const resLabel = it => { const l = longSide(it); return l >= 7680 ? "8K" : l >= 
 const cdn = (url, t) => url.includes("/image/upload/") ? url.replace("/image/upload/", "/image/upload/" + t + "/") : url;
 const thumb = (u, w) => cdn(u, `c_limit,w_${w},q_auto,f_auto`);
 const dlUrl = it => cdn(it.url, "fl_attachment:" + slug(displayTitle(it)));
+const RES = {
+  Desktop: [[1920, 1080], [2560, 1440], [3840, 2160], [3440, 1440]],
+  Mobiles: [[1080, 1920], [1080, 2400], [1440, 3200]],
+  Tablets: [[1600, 2560], [2560, 1600], [1920, 1200]],
+  iPhone: [[1170, 2532], [1179, 2556], [1290, 2796]],
+  iPad: [[1668, 2388], [2048, 2732], [2732, 2048]]
+};
+const resUrl = (it, w, h, attach) => cdn(it.url, `c_fill,g_auto,w_${w},h_${h},q_95,f_jpg` + (attach ? ",fl_attachment:" + attach : ""));
+const resFile = (it, w, h) => `stillframe-${slug(displayTitle(it))}-${w}x${h}`;
+const coverScale = (it, w, h) => Math.max(w / it.width, h / it.height);
 const pluralize = (n, w) => n + " " + w + (n === 1 ? "" : "s");
 const parseTags = s => [...new Set(String(s).split(",").map(t => t.trim().toLowerCase()).filter(Boolean))].slice(0, 8);
 const cleanName = n => (n.replace(/\.[^.]+$/, "").replace(/\b\d{5,}\b/g, " ").replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim().replace(/\b\w/g, c => c.toUpperCase()).slice(0, 80)) || "Untitled";
 const GROUPS = [
-  { id: "phone", label: "Phones", test: it => it.height > it.width },
+  { id: "phone", label: "Mobile / Vertical", test: it => it.height > it.width },
+  { id: "desktop", label: "Desktop / 4K", test: it => it.width > it.height && it.width / it.height < 2.1 && longSide(it) >= 2560 },
   { id: "ultrawide", label: "Ultrawide", test: it => it.width / it.height >= 2.1 },
-  { id: "4k", label: "4K", test: it => longSide(it) >= 3840 && longSide(it) < 5120 },
+  { id: "4k", label: "4K & Ultra HD", test: it => longSide(it) >= 3840 },
+  { id: "wide", label: "Widescreen Desktop", test: it => it.width > it.height && it.width / it.height < 2.1 && longSide(it) >= 1920 },
   { id: "5k", label: "5K / 8K", test: it => longSide(it) >= 5120 }
 ];
+const DEVICE_IDS = ["phone", "desktop", "ultrawide"], SCREEN_IDS = ["phone", "ultrawide", "4k", "5k"], COLL_IDS = ["4k", "phone", "wide", "ultrawide", "5k"];
 const groupOf = id => GROUPS.find(g => g.id === id);
-const applyFilters = (items, { q, cat, group }) => {
+const applyFilters = (items, { q, cat, tag, group }) => {
   const n = q.trim().toLowerCase(), g = group && groupOf(group);
   return items.filter(it =>
     (cat === "All" || it.category === cat) &&
+    (!tag || (it.tags || []).includes(tag)) &&
     (!g || g.test(it)) &&
     (!n || (it.title + " " + it.category + " " + (it.tags || []).join(" ")).toLowerCase().includes(n)));
 };
@@ -571,13 +676,18 @@ const ICON = {
   clock: svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>', 18),
   flame: svg('<path d="M12 3c.6 3-1.8 4.6-3.2 6.4C7.4 11.2 7 12.6 7 14a5 5 0 0 0 10 0c0-2.2-1.2-3.6-2.2-4.8-.3 1.2-.9 1.8-1.7 2C13.4 8.6 13.2 5.4 12 3z"/>', 18),
   arrow: svg('<path d="M5 12h14m0 0-5-5m5 5-5 5"/>', 16),
+  link: svg('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>', 20),
+  wa: svg('<path d="M4 20l1.3-4.2A8 8 0 1 1 8.4 19z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5"/>', 20),
+  xx: svg('<path d="M4.5 4.5l15 15M19.5 4.5l-15 15"/>', 20),
+  rd: svg('<circle cx="12" cy="14" r="6"/><path d="M12 8l1-4 4 1"/><circle cx="9.7" cy="13" r=".6"/><circle cx="14.3" cy="13" r=".6"/><path d="M9.5 16.3c1.4 1 3.6 1 5 0"/>', 20),
+  flag: svg('<path d="M5 21V4m0 0h11l-2 4 2 4H5"/>', 16),
   shuffle: svg('<path d="M16 4h4v4M20 4l-6.5 6.5M4 20l16-16M16 20h4v-4M20 20l-4.5-4.5M4 4l5 5"/>', 18)
 };
-const TABS = [["new", "Recent"], ["popular", "Popular"], ["featured", "Featured"], ["random", "Random"]];
-const TITLES = { new: "Recent wallpapers", popular: "Popular wallpapers", featured: "Featured wallpapers", random: "Random wallpapers" };
+const TABS = [["new", "Recent"], ["popular", "Popular"], ["featured", "Featured"], ["random", "Random"], ["collections", "Collections"]];
+const TITLES = { new: "Recent wallpapers", popular: "Popular wallpapers", featured: "Featured wallpapers", random: "Random wallpapers", collections: "Collections" };
 
 /* ---------- state ---------- */
-const state = { items: [], loading: true, q: "", cat: "All", tab: "new", group: "", limit: PAGE, rank: new Map(), user: null, isAdmin: false, viewIds: [], viewIdx: -1, queue: [], uploading: false, firstPaint: true, confirmId: null, openId: null };
+const state = { items: [], loading: true, q: "", cat: "All", tag: "", tab: "new", group: "", page: 1, resTab: null, reportOpen: false, reports: new Map(), rank: new Map(), user: null, isAdmin: false, viewIds: [], viewIdx: -1, queue: [], uploading: false, firstPaint: true, confirmId: null, openId: null };
 
 /* ---------- demo data ---------- */
 const demoItems = () => {
@@ -616,7 +726,8 @@ async function initFirebase() {
     state.items = snap.docs.map(d => { const v = d.data(); return { id: d.id, ...v, tags: v.tags || [], downloads: v.downloads || 0, featured: !!v.featured, createdAt: v.createdAt?.toMillis?.() ?? Date.now() }; });
     state.loading = false;
     renderAll(false, !first);
-    if (state.openId) { const id = state.openId; state.openId = null; if (state.items.some(i => i.id === id)) openViewer(id); history.replaceState(null, "", location.pathname); }
+    if (state.openId) { const id = state.openId; state.openId = null; if (state.items.some(i => i.id === id)) openViewer(id, true); else { toast("That wallpaper is no longer available.", true); history.replaceState(null, "", location.pathname + location.search); } }
+    if (state.isAdmin) watchReports(true);
   }, e => { state.loading = false; renderAll(); toast("Could not load wallpapers. Check your Firestore rules.", true); console.error(e); });
 }
 
@@ -629,8 +740,18 @@ function onAuth(user) {
   state.user = user; state.isAdmin = isAdmin;
   renderActions();
   if (isAdmin && popupLogin) { popupLogin = false; openAdmin(); }
+  watchReports(isAdmin);
   if (wasAdmin && !isAdmin && $("#admin").open) $("#admin").close();
   authSeen();
+}
+let unsubReports = null;
+function watchReports(on) {
+  if (!on) { unsubReports?.(); unsubReports = null; state.reports = new Map(); return; }
+  if (unsubReports || !fb) return;
+  unsubReports = fb.F.onSnapshot(fb.F.collection(fb.db, "reports"), snap => {
+    const m = new Map(); snap.forEach(d => { const id = d.data().wallpaperId; m.set(id, (m.get(id) || 0) + 1); });
+    state.reports = m; if ($("#lib")) renderLib();
+  }, () => {});
 }
 async function signIn() {
   if (!configured && !demo) { toast("Add your Firebase and Cloudinary keys first. See README.md.", true); return; }
@@ -693,7 +814,7 @@ function pickOfDay() {
 const categories = () => ["All", ...new Set(state.items.map(i => i.category).filter(Boolean))];
 function tabVisible(id) {
   const n = state.items.length;
-  return id === "new" || (id === "popular" && n >= 4) || (id === "featured" && state.items.some(i => i.featured)) || (id === "random" && n >= 4);
+  return id === "new" || (id === "collections" && n >= 4) || (id === "popular" && n >= 4) || (id === "featured" && state.items.some(i => i.featured)) || (id === "random" && n >= 4);
 }
 function renderTabs() {
   const tabs = TABS.filter(t => tabVisible(t[0]));
@@ -701,17 +822,26 @@ function renderTabs() {
   $("#sortbar").hidden = tabs.length < 2;
   $("#tabs").innerHTML = tabs.map(([id, label]) => `<button class="tab" data-t="${id}" aria-pressed="${id === state.tab}">${label}</button>`).join("");
 }
+const hasFilter = () => !!(state.q.trim() || state.cat !== "All" || state.tag || state.group);
+const topCounts = (key, n, skip = new Set()) => {
+  const c = new Map();
+  state.items.forEach(i => (key === "cat" ? [i.category] : i.tags || []).forEach(v => { if (v && !skip.has(String(v).toLowerCase())) c.set(v, (c.get(v) || 0) + 1); }));
+  return [...c].sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(b[0])).slice(0, n).map(x => x[0]);
+};
 function renderQuick() {
   const el = $("#quick");
-  if (state.loading || state.items.length < 6) { el.innerHTML = ""; el.hidden = true; return; }
-  const gs = GROUPS.filter(g => state.items.some(g.test)).map(g => ["g:" + g.id, g.label, state.group === g.id]);
-  const count = new Map();
-  state.items.forEach(i => (i.tags || []).forEach(t => count.set(t, (count.get(t) || 0) + 1)));
-  const qn = state.q.trim().toLowerCase();
-  const ts = [...count].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 6).map(([t]) => ["t:" + t, t, qn === t]);
-  const all = [...gs, ...ts];
-  el.hidden = !all.length;
-  el.innerHTML = all.map(([k, l, on]) => `<button data-qk="${esc(k)}" aria-pressed="${on}">${esc(l)}</button>`).join("");
+  if (state.loading || state.items.length < 4) { el.innerHTML = ""; el.hidden = true; return; }
+  const devs = DEVICE_IDS.map(groupOf).filter(g => state.items.some(g.test));
+  const cats = topCounts("cat", 5);
+  const tags = topCounts("tag", 6, new Set(cats.map(c => c.toLowerCase())));
+  const b = (attr, val, label, on) => `<button data-${attr}="${esc(val)}" data-combine aria-pressed="${on}">${esc(label)}</button>`;
+  const parts = [
+    devs.map(g => b("dev", g.id, g.label, state.group === g.id)),
+    cats.map(c => b("cat", c, c, state.cat === c)),
+    tags.map(t => b("tag", t, t, state.tag === t))
+  ].filter(p => p.length).map(p => p.join(""));
+  el.hidden = !parts.length;
+  el.innerHTML = parts.join('<i class="qsep" aria-hidden="true"></i>');
 }
 function renderCatMenu() {
   const cats = categories().slice(1);
@@ -720,23 +850,90 @@ function renderCatMenu() {
   $("#catBtn").hidden = !has;
   if (!has) closeMenu();
   const cnt = c => state.items.filter(i => i.category === c).length;
-  const gs = GROUPS.map(g => [g, state.items.filter(g.test).length]).filter(x => x[1]);
-  $("#catMenu .menu-card").innerHTML = `<div class="mc-col"><h3>Categories</h3><div class="mc-list"><button data-mc="all" aria-pressed="${state.cat === "All" && !state.group}">All wallpapers<small>${state.items.length}</small></button>${cats.map(c => `<button data-mc="c:${esc(c)}" aria-pressed="${c === state.cat}">${esc(c)}<small>${cnt(c)}</small></button>`).join("")}</div></div>${gs.length ? `<div class="mc-col"><h3>Screens</h3><div class="mc-list">${gs.map(([g, n]) => `<button data-mc="g:${g.id}" aria-pressed="${state.group === g.id}">${esc(g.label)}<small>${n}</small></button>`).join("")}</div></div>` : ""}`;
+  const gs = SCREEN_IDS.map(groupOf).map(g => [g, state.items.filter(g.test).length]).filter(x => x[1]);
+  $("#catMenu .menu-card").innerHTML = `<div class="mc-col"><h3>Categories</h3><div class="mc-list"><button data-mc="all" aria-pressed="${state.cat === "All" && !state.group && !state.tag}">All wallpapers<small>${state.items.length}</small></button>${cats.map(c => `<button data-mc="c:${esc(c)}" aria-pressed="${c === state.cat}">${esc(c)}<small>${cnt(c)}</small></button>`).join("")}</div></div>${gs.length ? `<div class="mc-col"><h3>Screens</h3><div class="mc-list">${gs.map(([g, n]) => `<button data-mc="g:${g.id}" aria-pressed="${state.group === g.id}">${esc(g.label)}<small>${n}</small></button>`).join("")}</div></div>` : ""}`;
+}
+const best = m => [...m].sort((a, b) => (b.downloads || 0) - (a.downloads || 0) || b.createdAt - a.createdAt)[0];
+function collections() {
+  const out = [];
+  COLL_IDS.forEach(id => { const g = groupOf(id), m = state.items.filter(g.test); if (m.length) out.push({ key: "g:" + id, label: g.label, n: m.length, cover: best(m) }); });
+  const cc = new Map(); state.items.forEach(i => i.category && cc.set(i.category, (cc.get(i.category) || 0) + 1));
+  [...cc].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 6).forEach(([c, n]) => out.push({ key: "c:" + c, label: c, n, cover: best(state.items.filter(i => i.category === c)) }));
+  return out;
 }
 function renderHead(list) {
-  const q = state.q.trim(), g = state.group && groupOf(state.group), c = state.cat !== "All" ? state.cat : "";
-  const title = q ? `Results for “${q}”` : c ? `${c} wallpapers` : g ? `${g.label} wallpapers` : TITLES[state.tab];
+  const q = state.q.trim(), g = state.group && groupOf(state.group), c = state.cat !== "All" ? state.cat : "", t = state.tag;
+  const active = [q, c, t, g].filter(Boolean).length;
+  const coll = state.tab === "collections";
+  const title = coll ? "Collections" : active > 1 ? "Filtered wallpapers" : q ? `Results for “${q}”` : c ? `${c} wallpapers` : t ? `“${t}” wallpapers` : g ? `${g.label} wallpapers` : TITLES[state.tab];
   const total = state.items.length;
-  const count = state.loading || !total ? "" : list.length === total ? pluralize(total, "wallpaper") : `${list.length} of ${total} wallpapers`;
+  const count = state.loading || !total ? "" : coll ? pluralize(collections().length, "collection") : list.length === total ? pluralize(total, "wallpaper") : `${list.length} of ${total} wallpapers`;
   $("#sec").innerHTML = `<h2 class="st">${esc(title)}</h2>
-    <div class="sec-act">${c && q ? `<span class="gpill">${esc(c)}<button data-clear-c aria-label="Clear ${esc(c)} filter">${ICON.x}</button></span>` : ""}${g ? `<span class="gpill">${esc(g.label)}<button data-clear-g aria-label="Clear ${esc(g.label)} filter">${ICON.x}</button></span>` : ""}${state.tab === "random" && total ? `<button class="btn sm" data-shuffle>${ICON.shuffle}Shuffle</button>` : ""}${count ? `<span class="count">${esc(count)}</span>` : ""}</div>`;
+    <div class="sec-act">${state.tab === "random" && total ? `<button class="btn sm" data-shuffle>${ICON.shuffle}Shuffle</button>` : ""}${count ? `<span class="count">${esc(count)}</span>` : ""}</div>`;
+  const pill = (k, label, v) => `<span class="gpill"><i>${label}</i> ${esc(v)}<button data-clear="${k}" aria-label="Remove ${label} filter">${ICON.x}</button></span>`;
+  const bar = $("#fbar");
+  if (state.loading || !active || coll) { bar.innerHTML = ""; return; }
+  bar.innerHTML = `<div class="fbar"><span class="lbl">Filtered by</span>${c ? pill("cat", "Category", c) : ""}${t ? pill("tag", "Tag", t) : ""}${g ? pill("group", "Device", g.label) : ""}${q ? pill("q", "Search", q) : ""}<button class="btn sm" data-clear="all">Clear filter</button></div>`;
+}
+function cardHTML(it, i, o = {}) {
+  const res = resLabel(it), title = displayTitle(it);
+  const seen = new Set(), links = [[it.category, "cat"], ...(it.tags || []).map(t => [t, "tag"])].filter(([v]) => { const k = String(v || "").toLowerCase(); if (!k || seen.has(k)) return false; seen.add(k); return true; }).slice(0, 4)
+    .map(([v, k]) => `<button class="tg" data-${k}="${esc(v)}">${esc(v)}</button>`);
+  const meta = (o.downloads ? [esc(fmtNum(it.downloads || 0) + " downloads")] : []).concat(links).join(", ");
+  return `<article class="card${o.enter ? " enter" : ""}" style="--i:${i}">
+    <div class="thumb">
+      <img src="${esc(thumb(it.url, o.portrait ? 520 : 760))}" alt="${esc(title)}" width="${it.width}" height="${it.height}" loading="${o.eager ? "eager" : "lazy"}" decoding="async">
+      <button class="card-open" data-id="${esc(it.id)}" aria-label="Open ${esc(title)}"></button>
+      ${res ? `<span class="badge">${res}</span>` : ""}${it.featured ? `<span class="badge star" title="Featured">${ICON.starFill}</span>` : ""}${o.rank ? `<span class="rank">#${o.rank}</span>` : ""}
+      <a class="dl" data-dl="${esc(it.id)}" href="${esc(dlUrl(it))}" download="${esc(slug(title))}" aria-label="Download ${esc(title)}" rel="noopener"><span class="ic">${ICON.dl}</span><span class="ok">${ICON.ok}</span></a>
+    </div>
+    <p class="cap"><b>${esc(title)}</b>${meta ? ", " + meta : ""}</p>
+  </article>`;
+}
+function armImages(root) {
+  root.querySelectorAll(".thumb img").forEach(img => {
+    const on = () => img.classList.add("on");
+    img.complete && img.naturalWidth ? on() : (img.addEventListener("load", on, { once: true }), img.addEventListener("error", on, { once: true }));
+  });
+}
+function trendItems() {
+  if (state.loading || state.tab !== "new" || state.page !== 1 || hasFilter() || state.items.length < 8) return [];
+  const now = Date.now();
+  const t = state.items.filter(i => (i.downloads || 0) > 0).map(i => [i, i.downloads / Math.pow((now - i.createdAt) / 864e5 + 2, .8)]).sort((a, b) => b[1] - a[1]).slice(0, 10).map(x => x[0]);
+  return t.length >= 3 ? t : [];
+}
+function renderTrend() {
+  const t = trendItems();
+  $("#trend").innerHTML = t.length ? `<section class="trend"><h2 class="st">Trending now</h2><div class="tstrip">${t.map((it, i) => cardHTML(it, i, { rank: i + 1, eager: i < 3 })).join("")}</div></section>` : "";
+  armImages($("#trend"));
+}
+function pageList(cur, last) {
+  const set = new Set([1, last, cur - 1, cur, cur + 1]);
+  if (cur <= 3) { set.add(2); set.add(3); }
+  if (cur >= last - 2) { set.add(last - 1); set.add(last - 2); }
+  const nums = [...set].filter(n => n >= 1 && n <= last).sort((a, b) => a - b), out = [];
+  nums.forEach((n, i) => { if (i && n - nums[i - 1] > 1) out.push("gap"); out.push(n); });
+  return out;
+}
+function renderPager(total) {
+  const el = $("#pager"), last = Math.ceil(total / PAGE);
+  if (last <= 1) { el.hidden = true; el.innerHTML = ""; return; }
+  const cur = state.page;
+  el.hidden = false;
+  el.innerHTML = `<button class="pg" data-page="${cur - 1}" ${cur === 1 ? "disabled" : ""} aria-label="Previous page">Prev</button>` +
+    pageList(cur, last).map(n => n === "gap" ? `<span class="pg-gap" aria-hidden="true">…</span>` : `<button class="pg${Math.abs(n - cur) > 1 && n !== 1 && n !== last ? " pg-hide" : ""}" data-page="${n}" ${n === cur ? 'aria-current="page"' : ""} aria-label="Page ${n}">${n}</button>`).join("") +
+    `<button class="pg" data-page="${cur + 1}" ${cur === last ? "disabled" : ""} aria-label="Next page">Next</button>`;
 }
 function renderGrid(animate, quiet) {
   const out = $("#out"), portrait = state.group === "phone";
   const list = visibleItems();
   state.viewIds = list.map(i => i.id);
+  const last = Math.max(1, Math.ceil(list.length / PAGE));
+  if (state.page > last) state.page = last;
   renderHead(list);
+  renderTrend();
   const total = state.items.length;
+  $("#pager").hidden = true;
   if (state.loading) { out.innerHTML = `<div class="grid ${portrait ? "portrait" : ""}">${'<div class="skel"></div>'.repeat(portrait ? 8 : 6)}</div>`; return; }
   if (!configured && !demo) {
     out.innerHTML = `<div class="setup"><h2>Connect your backend</h2><p>Stillframe needs a Firebase project and a Cloudinary account before it can show wallpapers.</p><ol><li>Open <code>index.html</code> and fill in the <code>CONFIG</code> block.</li><li>Follow <code>README.md</code> to create Firebase and Cloudinary.</li><li>Reload this page and sign in as admin.</li></ol><a class="btn primary" href="?demo=1">Preview with sample wallpapers</a></div>`;
@@ -747,27 +944,19 @@ function renderGrid(animate, quiet) {
     $("#emptyUp")?.addEventListener("click", openAdmin);
     return;
   }
+  if (state.tab === "collections") {
+    out.innerHTML = `<div class="tiles">${collections().map(c => `<button class="tile big" data-coll="${esc(c.key)}"><img src="${esc(thumb(c.cover.url, 560))}" alt="" loading="lazy"><span class="tile-t"><b>${esc(c.label)}</b><small>${pluralize(c.n, "wallpaper")}</small></span><span class="tile-go">${ICON.arrow}</span></button>`).join("")}</div>`;
+    return;
+  }
   if (!list.length) {
-    const msg = state.tab === "featured" && !state.q && state.cat === "All" && !state.group ? "Nothing is featured yet. Check back soon." : state.q ? `Nothing matches “${esc(state.q)}”. Try another search or clear the filters.` : "Nothing here yet. Try another category or clear the filters.";
-    out.innerHTML = `<div class="empty"><h2>No wallpapers found</h2><p>${msg}</p><button class="btn" id="clr">Clear filters</button></div>`;
-    $("#clr").onclick = () => { state.q = ""; state.cat = "All"; state.group = ""; state.tab = "new"; $("#q").value = ""; renderAll(true); };
+    const msg = state.tab === "featured" && !hasFilter() ? "Nothing is featured yet. Check back soon." : state.q ? `Nothing matches “${esc(state.q)}”. Try another search or clear the filters.` : "Nothing here yet. Try another category or clear the filters.";
+    out.innerHTML = `<div class="empty"><h2>No wallpapers found</h2><p>${msg}</p><button class="btn" data-clear="all">Clear filter</button></div>`;
     return;
   }
   const first = state.firstPaint; state.firstPaint = false;
-  const shown = list.slice(0, state.limit);
-  out.innerHTML = `<div class="grid ${portrait ? "portrait" : ""}" id="grid">${shown.map((it, i) => {
-    const res = resLabel(it);
-    const meta = (state.tab === "popular" ? [fmtNum(it.downloads || 0) + " downloads"] : []).concat([...new Set([it.category, ...(it.tags || [])].filter(Boolean).map(s => String(s).toLowerCase()))]).slice(0, 4).map(esc).join(", ");
-    return `<article class="card${first && !quiet && i < 9 ? " enter" : ""}" style="--i:${i}">
-      <div class="thumb">
-        <img src="${esc(thumb(it.url, portrait ? 520 : 760))}" alt="${esc(displayTitle(it))}" width="${it.width}" height="${it.height}" loading="${i < 6 ? "eager" : "lazy"}" decoding="async">
-        <button class="card-open" data-id="${esc(it.id)}" aria-label="Open ${esc(displayTitle(it))}"></button>
-        ${res ? `<span class="badge">${res}</span>` : ""}${it.featured ? `<span class="badge star" title="Featured">${ICON.starFill}</span>` : ""}
-        <a class="dl" data-dl="${esc(it.id)}" href="${esc(dlUrl(it))}" download="${esc(slug(displayTitle(it)))}" aria-label="Download ${esc(displayTitle(it))}" rel="noopener"><span class="ic">${ICON.dl}</span><span class="ok">${ICON.ok}</span></a>
-      </div>
-      <p class="cap"><b>${esc(displayTitle(it))}</b>${meta ? ", " + meta : ""}</p>
-    </article>`;
-  }).join("")}</div>${list.length > shown.length ? `<div class="more"><button class="btn" id="more">Show more wallpapers</button></div>` : ""}`;
+  const shown = list.slice((state.page - 1) * PAGE, state.page * PAGE);
+  out.innerHTML = `<div class="grid ${portrait ? "portrait" : ""}" id="grid">${shown.map((it, i) => cardHTML(it, i, { portrait, eager: i < 6, enter: first && !quiet && i < 9 && state.page === 1, downloads: state.tab === "popular" })).join("")}</div>`;
+  renderPager(list.length);
   if (!reduce && !quiet && "IntersectionObserver" in window) {
     const io = new IntersectionObserver(es => es.forEach(en => {
       if (!en.isIntersecting) return;
@@ -776,14 +965,11 @@ function renderGrid(animate, quiet) {
     }), { rootMargin: "0px 0px -6% 0px" });
     out.querySelectorAll(".card:not(.enter)").forEach(c => { c.classList.add("rv"); io.observe(c); });
   }
-  out.querySelectorAll(".thumb img").forEach(img => {
-    const on = () => img.classList.add("on");
-    img.complete && img.naturalWidth ? on() : (img.addEventListener("load", on, { once: true }), img.addEventListener("error", on, { once: true }));
-  });
+  armImages(out);
   if (animate && !reduce && out.firstElementChild) out.firstElementChild.animate([{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], { duration: 320, easing: "cubic-bezier(.2,.7,.2,1)" });
 }
 function renderBrowse() {
-  const tiles = GROUPS.map(g => ({ g, m: state.items.filter(g.test) })).filter(x => x.m.length);
+  const tiles = state.tab === "collections" ? [] : SCREEN_IDS.map(groupOf).map(g => ({ g, m: state.items.filter(g.test) })).filter(x => x.m.length);
   $("#browse").innerHTML = !state.loading && state.items.length >= 6 && tiles.length ? `<section class="bsec"><h2 class="st">Browse by screen</h2><div class="tiles">${tiles.map(({ g, m }) =>
     `<button class="tile" data-g="${g.id}"><img src="${esc(thumb(m[0].url, 520))}" alt="" loading="lazy"><span class="tile-t"><b>${esc(g.label)}</b><small>${pluralize(m.length, "wallpaper")}</small></span><span class="tile-go">${ICON.arrow}</span></button>`).join("")}</div></section>` : "";
 }
@@ -800,60 +986,149 @@ function renderTags() {
   }).join("")}</div></section>`;
 }
 function renderAll(animate, quiet) { renderTabs(); renderQuick(); renderCatMenu(); renderGrid(animate, quiet); renderBrowse(); renderTags(); if ($("#admin").open) renderAdmin(); }
-function refresh() { state.limit = PAGE; renderTabs(); renderQuick(); renderCatMenu(); renderGrid(true); }
+function refresh() { state.page = 1; renderTabs(); renderQuick(); renderCatMenu(); renderGrid(true); }
 
 /* ---------- viewer ---------- */
 const viewer = $("#viewer");
-function openViewer(id) {
+const HASH = "#wallpaper/";
+let hashPushed = false;
+const wUrl = id => location.origin + location.pathname + HASH + encodeURIComponent(id);
+function openViewer(id, fromHash) {
   state.viewIdx = state.viewIds.indexOf(id);
-  if (state.viewIdx < 0) { state.viewIds = [id, ...state.viewIds]; state.viewIdx = 0; }
+  if (state.viewIdx < 0) { state.viewIds = [id]; state.viewIdx = 0; }
+  state.resTab = null; state.reportOpen = false;
   if (!viewer.open) viewer.showModal();
   renderViewer();
+  if (!fromHash && location.hash !== HASH + id) {
+    if (location.hash.startsWith(HASH)) history.replaceState(null, "", HASH + encodeURIComponent(id));
+    else { history.pushState(null, "", HASH + encodeURIComponent(id)); hashPushed = true; }
+  }
+}
+function related(it) {
+  const mine = new Set(it.tags || []);
+  return state.items.filter(o => o.id !== it.id).map(o => [o, (o.category && o.category === it.category ? 2 : 0) + (o.tags || []).filter(t => mine.has(t)).length])
+    .filter(x => x[1] > 0).sort((a, b) => b[1] - a[1] || (b[0].downloads || 0) - (a[0].downloads || 0)).slice(0, 6).map(x => x[0]);
+}
+function resPanel(it) {
+  const tab = state.resTab || (it.height > it.width ? "Mobiles" : "Desktop");
+  const list = RES[tab].map(([w, h]) => {
+    const over = coverScale(it, w, h) > 1;
+    return `<button class="ropt" data-res="${w}x${h}" ${over ? "disabled" : ""} aria-label="${over ? `${w} by ${h}, larger than the original` : `Download ${w} by ${h}`}"><span>${w} × ${h}<small>${over ? "Larger than the original" : "JPG, cropped to fit"}</small></span><span class="go">${ICON.dl}</span></button>`;
+  }).join("");
+  const none = RES[tab].every(([w, h]) => coverScale(it, w, h) > 1);
+  return `<div class="rtabs" role="tablist" aria-label="Device">${Object.keys(RES).map(t => `<button class="rtab" role="tab" data-rtab="${t}" aria-selected="${t === tab}">${t}</button>`).join("")}</div>
+    <div class="rlist">${list}</div>${none ? `<p class="rnote">This wallpaper is smaller than these sizes. Use Download original for the best quality.</p>` : ""}`;
 }
 function renderViewer() {
   const it = state.items.find(i => i.id === state.viewIds[state.viewIdx]);
   if (!it) { viewer.close(); return; }
-  const n = state.viewIds.length, res = resLabel(it);
+  const n = state.viewIds.length, res = resLabel(it), title = displayTitle(it), rel = related(it);
+  const seenT = new Set([String(it.category || "").toLowerCase()]);
+  const tags = (it.tags || []).filter(t => !seenT.has(t));
   viewer.innerHTML = `<div class="sheet">
-    <button class="close" data-close aria-label="Close preview">${ICON.x}</button>
-    <div class="stage">
-      <span class="loader" id="spin" aria-hidden="true"></span>
-      <img id="vimg" src="${esc(cdn(it.url, "c_limit,w_1800,q_auto,f_auto"))}" alt="${esc(displayTitle(it))}">
-      <button class="step prev" data-step="-1" aria-label="Previous wallpaper" ${state.viewIdx === 0 ? "hidden" : ""}>${ICON.left}</button>
-      <button class="step next" data-step="1" aria-label="Next wallpaper" ${state.viewIdx === n - 1 ? "hidden" : ""}>${ICON.right}</button>
+    <div class="vtop">
+      <nav class="crumbs" aria-label="Breadcrumb"><ol><li><button data-home>Home</button></li>${it.category ? `<li><button data-cat="${esc(it.category)}">${esc(it.category)}</button></li>` : ""}<li aria-current="page">${esc(title)}</li></ol></nav>
+      <button class="close" data-close aria-label="Close preview">${ICON.x}</button>
     </div>
-    <aside class="panel">
-      <div><h2>${esc(displayTitle(it))}</h2></div>
-      <div class="tags"><span class="tag">${esc(it.category)}</span>${res ? `<span class="tag plain">${res}</span>` : ""}${it.featured ? `<span class="tag plain">Featured</span>` : ""}${(it.tags || []).map(t => `<span class="tag plain">${esc(t)}</span>`).join("")}</div>
-      <dl class="meta">
-        <dt>Resolution</dt><dd>${it.width} × ${it.height}</dd>
-        <dt>File size</dt><dd>${fmtBytes(it.bytes || 0)}</dd>
-        <dt>Format</dt><dd>${esc((it.format || "jpg").toUpperCase())}</dd>
-        <dt>Downloads</dt><dd>${fmtNum(it.downloads || 0)}</dd>
-        <dt>Added</dt><dd>${fmtDate(it.createdAt)}</dd>
-      </dl>
-      <div class="spacer"></div>
-      <div class="row"><a class="btn primary block" data-dl="${esc(it.id)}" href="${esc(dlUrl(it))}" download="${esc(slug(displayTitle(it)))}" rel="noopener">${ICON.dl}Download original</a><button class="icon-btn" data-share="${esc(it.id)}" aria-label="Share" title="Share" style="height:50px;width:50px">${ICON.share}</button></div>
-      <p class="note">Free for personal use.</p>
-    </aside>
+    <div class="vmain">
+      <div class="stage">
+        <span class="loader" id="spin" aria-hidden="true"></span>
+        <img id="vimg" src="${esc(cdn(it.url, "c_limit,w_1800,q_auto,f_auto"))}" alt="${esc(title)}">
+        <button class="step prev" data-step="-1" aria-label="Previous wallpaper" ${state.viewIdx === 0 ? "hidden" : ""}>${ICON.left}</button>
+        <button class="step next" data-step="1" aria-label="Next wallpaper" ${state.viewIdx === n - 1 ? "hidden" : ""}>${ICON.right}</button>
+      </div>
+      <aside class="panel">
+        <h2>${esc(title)}</h2>
+        <a class="btn primary block dl-orig" data-dl="${esc(it.id)}" href="${esc(dlUrl(it))}" download="${esc(slug(title))}" rel="noopener"><span class="l">${ICON.dl}Download original</span><small>${it.width} × ${it.height}${res ? " · " + res : ""}</small></a>
+        <section class="psec"><h3>Category</h3><div class="tags">${it.category ? `<button class="tag" data-cat="${esc(it.category)}">${esc(it.category)}</button>` : ""}${res ? `<button class="tag plain" data-dev="${it.width / it.height >= 2.1 ? "ultrawide" : longSide(it) >= 5120 ? "5k" : longSide(it) >= 3840 ? "4k" : it.height > it.width ? "phone" : "wide"}">${res}</button>` : ""}</div></section>
+        ${tags.length ? `<section class="psec"><h3>Tags</h3><div class="tags">${tags.map(t => `<button class="tag plain" data-tag="${esc(t)}">${esc(t)}</button>`).join("")}</div></section>` : ""}
+        <section class="psec"><h3>Details</h3><dl class="meta">
+          <dt>Resolution</dt><dd>${it.width} × ${it.height}</dd>
+          <dt>File size</dt><dd>${fmtBytes(it.bytes || 0)}</dd>
+          <dt>Format</dt><dd>${esc((it.format || "jpg").toUpperCase())}</dd>
+          <dt>Downloads</dt><dd>${fmtNum(it.downloads || 0)}</dd>
+          <dt>Added</dt><dd>${fmtDate(it.createdAt)}</dd>
+        </dl></section>
+        <section class="psec" id="resSec"><h3>More resolutions</h3>${resPanel(it)}</section>
+        <section class="psec"><h3>Share</h3><div class="sharebar">
+          <button class="sbtn" data-copy="${esc(it.id)}">${ICON.link}Copy link</button>
+          <a class="sbtn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(title + " " + wUrl(it.id))}">${ICON.wa}WhatsApp</a>
+          <a class="sbtn" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(title + " on Stillframe")}&url=${encodeURIComponent(wUrl(it.id))}">${ICON.xx}X</a>
+          <a class="sbtn" target="_blank" rel="noopener" href="https://www.reddit.com/submit?url=${encodeURIComponent(wUrl(it.id))}&title=${encodeURIComponent(title)}">${ICON.rd}Reddit</a>
+        </div></section>
+        <div class="pfoot">
+          <p class="note">Free for personal use.</p>
+          ${state.reportOpen ? `<div class="rform"><select id="rreason" aria-label="Reason"><option value="copyright">Copyright issue</option><option value="inappropriate">Inappropriate</option><option value="low-quality">Broken or low quality</option><option value="other">Something else</option></select><div class="rb"><button class="btn sm" data-report-toggle>Cancel</button><button class="btn sm danger" data-report-send="${esc(it.id)}">Send report</button></div></div>` : `<button class="linkbtn" data-report-toggle>${ICON.flag}Report image</button>`}
+        </div>
+      </aside>
+    </div>
+    ${rel.length ? `<section class="related"><h3 class="st">Related wallpapers</h3><div class="grid">${rel.map((o, i) => cardHTML(o, i, { eager: false })).join("")}</div></section>` : ""}
   </div>`;
   const img = $("#vimg"), done = () => { img.classList.add("on"); $("#spin")?.remove(); };
   img.complete && img.naturalWidth ? done() : (img.addEventListener("load", done, { once: true }), img.addEventListener("error", done, { once: true }));
+  armImages(viewer);
   [state.viewIdx - 1, state.viewIdx + 1].forEach(i => { const o = state.items.find(x => x.id === state.viewIds[i]); if (o) new Image().src = cdn(o.url, "c_limit,w_1800,q_auto,f_auto"); });
 }
-const step = d => { const i = state.viewIdx + d; if (i >= 0 && i < state.viewIds.length) { state.viewIdx = i; renderViewer(); } };
-async function share(id) {
-  const it = state.items.find(i => i.id === id); if (!it) return;
-  const url = location.origin + location.pathname + "?w=" + encodeURIComponent(id);
+const step = d => {
+  const i = state.viewIdx + d; if (i < 0 || i >= state.viewIds.length) return;
+  state.viewIdx = i; state.resTab = null; state.reportOpen = false; renderViewer();
+  history.replaceState(null, "", HASH + encodeURIComponent(state.viewIds[i]));
+};
+async function copyLink(id) {
+  const url = wUrl(id);
+  try { await navigator.clipboard.writeText(url); toast("Link copied"); }
+  catch { try { if (navigator.share) await navigator.share({ url }); else prompt("Copy this link", url); } catch {} }
+}
+async function downloadRes(it, w, h, btn) {
+  btn.classList.add("busy");
+  const name = resFile(it, w, h);
   try {
-    if (navigator.share) await navigator.share({ title: displayTitle(it) + " on Stillframe", url });
-    else { await navigator.clipboard.writeText(url); toast("Link copied"); }
-  } catch (e) { if (e.name !== "AbortError") toast("Could not share this wallpaper.", true); }
+    const r = await fetch(resUrl(it, w, h), { mode: "cors" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const href = URL.createObjectURL(await r.blob());
+    const a = document.createElement("a"); a.href = href; a.download = name + ".jpg"; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(href), 5000);
+  } catch (e) {
+    const a = document.createElement("a"); a.href = resUrl(it, w, h, name); a.download = name + ".jpg"; a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove();
+  }
+  toast(`Downloading ${w} × ${h}`);
+  countDownload(it.id);
+  btn.classList.remove("busy");
+}
+function reportBlock(id) {
+  let m = {}; try { m = JSON.parse(localStorage.getItem("sf-reports") || "{}"); } catch {}
+  const now = Date.now(), fresh = Object.entries(m).filter(([, t]) => now - t < 864e5);
+  if (fresh.some(([k]) => k === id)) return "You already reported this wallpaper. Thank you.";
+  if (fresh.length >= 5) return "You have sent several reports today. Please try again tomorrow.";
+  return "";
+}
+async function sendReport(id, reason, btn) {
+  const block = reportBlock(id); if (block) { toast(block, true); return; }
+  btn.disabled = true;
+  try {
+    if (!demo) { await fbPromise; await fb.F.addDoc(fb.F.collection(fb.db, "reports"), { wallpaperId: id, reason, createdAt: fb.F.serverTimestamp() }); }
+    let m = {}; try { m = JSON.parse(localStorage.getItem("sf-reports") || "{}"); } catch {}
+    m[id] = Date.now(); try { localStorage.setItem("sf-reports", JSON.stringify(m)); } catch {}
+    state.reportOpen = false; renderViewer(); toast("Thanks, we will take a look");
+  } catch (e) { btn.disabled = false; toast("Could not send the report. Try again later.", true); console.error(e); }
 }
 viewer.addEventListener("click", e => {
   if (e.target.closest("[data-close]") || e.target === viewer) return viewer.close();
-  const s = e.target.closest("[data-step]"); if (s) return step(+s.dataset.step);
-  const sh = e.target.closest("[data-share]"); if (sh) share(sh.dataset.share);
+  const t = e.target;
+  const s = t.closest("[data-step]"); if (s) return step(+s.dataset.step);
+  if (t.closest("[data-home]")) { viewer.close(); return goHome(); }
+  const op = t.closest(".card-open"); if (op) return openViewer(op.dataset.id);
+  const cur = state.items.find(i => i.id === state.viewIds[state.viewIdx]);
+  const rt = t.closest("[data-rtab]"); if (rt && cur) { state.resTab = rt.dataset.rtab; $("#resSec").innerHTML = `<h3>More resolutions</h3>${resPanel(cur)}`; return; }
+  const ro = t.closest("[data-res]"); if (ro && cur) { const [w, h] = ro.dataset.res.split("x").map(Number); return downloadRes(cur, w, h, ro); }
+  const cp = t.closest("[data-copy]"); if (cp) return copyLink(cp.dataset.copy);
+  if (t.closest("[data-report-toggle]")) { const b = reportBlock(cur.id); if (b && !state.reportOpen) return toast(b, true); state.reportOpen = !state.reportOpen; return renderViewer(); }
+  const rs = t.closest("[data-report-send]"); if (rs) return sendReport(rs.dataset.reportSend, $("#rreason").value, rs);
+});
+viewer.addEventListener("close", () => {
+  if (!location.hash.startsWith(HASH)) return;
+  if (hashPushed) { hashPushed = false; history.back(); }
+  else history.replaceState(null, "", location.pathname + location.search);
 });
 viewer.addEventListener("keydown", e => { if (e.key === "ArrowLeft") step(-1); if (e.key === "ArrowRight") step(1); });
 let touchX = null;
@@ -968,7 +1243,7 @@ function renderLib() {
   $("#libN").textContent = state.items.length ? String(state.items.length) : "";
   ul.innerHTML = state.items.length ? state.items.map(it => `<li class="li">
     <img src="${esc(thumb(it.url, 160))}" alt="" loading="lazy">
-    <div style="min-width:0"><input class="rn" data-rename="${esc(it.id)}" value="${esc(it.title)}" maxlength="80" aria-label="Wallpaper title"><small>${esc(it.category)}, ${pluralize(it.downloads || 0, "download")}</small></div>
+    <div style="min-width:0"><input class="rn" data-rename="${esc(it.id)}" value="${esc(it.title)}" maxlength="80" aria-label="Wallpaper title"><small>${esc(it.category)}, ${pluralize(it.downloads || 0, "download")}${state.reports.get(it.id) ? ` <em class="rep">${pluralize(state.reports.get(it.id), "report")}</em>` : ""}</small></div>
     <button class="starbtn" data-star="${esc(it.id)}" aria-pressed="${!!it.featured}" aria-label="${it.featured ? "Remove from featured" : "Feature this wallpaper"}" title="${it.featured ? "Featured" : "Feature"}">${it.featured ? ICON.starFill : ICON.star}</button>
     <button class="btn sm danger delbtn${state.confirmId === it.id ? " sure" : ""}" data-del="${esc(it.id)}" aria-label="${state.confirmId === it.id ? "Confirm delete" : "Delete wallpaper"}">${state.confirmId === it.id ? "Confirm" : ICON.trash}</button>
   </li>`).join("") : `<li class="note-empty">Nothing uploaded yet.</li>`;
@@ -1032,16 +1307,34 @@ adminDlg.addEventListener("click", e => { if (e.target.closest("[data-close]") |
 
 /* ---------- events ---------- */
 const toTop = () => scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
-$("#q").addEventListener("input", e => { state.q = e.target.value; state.limit = PAGE; renderQuick(); renderGrid(true); });
+$("#q").addEventListener("input", e => { state.q = e.target.value; state.page = 1; if (state.tab === "collections") state.tab = "new"; renderTabs(); renderQuick(); renderGrid(true); });
 $("#tabs").addEventListener("click", e => {
   const b = e.target.closest("[data-t]"); if (!b) return;
   if (b.dataset.t === "random") shuffle();
   state.tab = b.dataset.t; refresh();
 });
-$("#sec").addEventListener("click", e => {
-  if (e.target.closest("[data-clear-g]")) { state.group = ""; refresh(); }
-  if (e.target.closest("[data-clear-c]")) { state.cat = "All"; refresh(); }
-  if (e.target.closest("[data-shuffle]")) { shuffle(); renderGrid(true); }
+$("#sec").addEventListener("click", e => { if (e.target.closest("[data-shuffle]")) { shuffle(); renderGrid(true); } });
+const resetFilters = () => { state.cat = "All"; state.tag = ""; state.group = ""; state.q = ""; $("#q").value = ""; };
+function goHome() { closeMenu(); resetFilters(); state.tab = "new"; refresh(); toTop(); }
+function setFilter(kind, val, combine) {
+  const key = { cat: "cat", tag: "tag", dev: "group" }[kind], none = key === "cat" ? "All" : "", was = state[key] === val;
+  if (!combine) resetFilters();
+  state[key] = combine && was ? none : val;
+  if (viewer.open) viewer.close();
+  closeMenu();
+  if (state.tab === "collections") state.tab = "new";
+  refresh(); if (!combine) toTop();
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-cat],[data-tag],[data-dev]"); if (!b) return;
+  const kind = b.hasAttribute("data-cat") ? "cat" : b.hasAttribute("data-tag") ? "tag" : "dev";
+  e.preventDefault(); setFilter(kind, b.getAttribute("data-" + kind), b.hasAttribute("data-combine"));
+});
+$("#fbar").addEventListener("click", e => {
+  const b = e.target.closest("[data-clear]"); if (!b) return;
+  const k = b.dataset.clear;
+  if (k === "all") resetFilters(); else if (k === "cat") state.cat = "All"; else if (k === "tag") state.tag = ""; else if (k === "group") state.group = ""; else if (k === "q") { state.q = ""; $("#q").value = ""; }
+  refresh();
 });
 
 /* category menu, quick links, theme, legal, back to top */
@@ -1053,17 +1346,10 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") closeMenu();
 menu.addEventListener("click", e => {
   const b = e.target.closest("[data-mc]"); if (!b) return;
   const v = b.dataset.mc;
-  if (v === "all") { state.cat = "All"; state.group = ""; state.q = ""; $("#q").value = ""; }
-  else if (v.startsWith("c:")) { state.cat = v.slice(2); state.group = ""; }
-  else if (v.startsWith("g:")) { state.group = v.slice(2); state.cat = "All"; }
+  resetFilters();
+  if (v.startsWith("c:")) state.cat = v.slice(2);
+  else if (v.startsWith("g:")) state.group = v.slice(2);
   state.tab = "new"; closeMenu(); refresh(); toTop();
-});
-$("#quick").addEventListener("click", e => {
-  const b = e.target.closest("[data-qk]"); if (!b) return;
-  const v = b.dataset.qk;
-  if (v.startsWith("g:")) { const id = v.slice(2); state.group = state.group === id ? "" : id; }
-  else { const t = v.slice(2); state.q = state.q.trim().toLowerCase() === t ? "" : t; $("#q").value = state.q; }
-  state.tab = "new"; refresh();
 });
 function setTheme(t, save) {
   document.documentElement.dataset.theme = t;
@@ -1100,11 +1386,17 @@ legalDlg.addEventListener("click", e => { if (e.target.closest("[data-close]") |
 $("#toTopBtn").addEventListener("click", toTop);
 $("#out").addEventListener("click", e => {
   const b = e.target.closest(".card-open"); if (b) return openViewer(b.dataset.id);
-  if (e.target.closest("#more")) { state.limit += PAGE; renderGrid(false, true); }
+  const c = e.target.closest("[data-coll]");
+  if (c) { const v = c.dataset.coll; resetFilters(); if (v.startsWith("c:")) state.cat = v.slice(2); else state.group = v.slice(2); state.tab = "new"; refresh(); toTop(); }
 });
-$("#browse").addEventListener("click", e => { const t = e.target.closest("[data-g]"); if (!t) return; state.group = t.dataset.g; state.tab = "new"; refresh(); toTop(); });
-$("#tagsBox").addEventListener("click", e => { const t = e.target.closest("[data-tag]"); if (!t) return; state.q = t.dataset.tag; $("#q").value = state.q; refresh(); toTop(); });
-$("#home").addEventListener("click", () => { closeMenu(); state.q = ""; state.cat = "All"; state.group = ""; state.tab = "new"; $("#q").value = ""; refresh(); toTop(); });
+$("#trend").addEventListener("click", e => { const b = e.target.closest(".card-open"); if (b) openViewer(b.dataset.id); });
+$("#pager").addEventListener("click", e => {
+  const b = e.target.closest("[data-page]"); if (!b || b.disabled) return;
+  state.page = +b.dataset.page; renderGrid(false, true);
+  $("#sec").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+});
+$("#browse").addEventListener("click", e => { const t = e.target.closest("[data-g]"); if (t) setFilter("dev", t.dataset.g, false); });
+$("#home").addEventListener("click", goHome);
 document.addEventListener("keydown", e => { if (e.key === "/" && !e.target.matches("input,select,textarea") && !document.querySelector("dialog[open]")) { e.preventDefault(); $("#q").focus(); } });
 
 /* ---------- android / installed app ---------- */
@@ -1153,19 +1445,29 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) addEve
   const p = new URLSearchParams(location.search);
   if (TABS.some(t => t[0] === p.get("t"))) { state.tab = p.get("t"); if (state.tab === "random") shuffle(); }
   if (groupOf(p.get("g"))) state.group = p.get("g");
-  if (p.get("w")) state.openId = p.get("w");
+  const hw = location.hash.startsWith(HASH) ? decodeURIComponent(location.hash.slice(HASH.length)) : "";
+  if (p.get("w")) { state.openId = p.get("w"); history.replaceState(null, "", location.pathname + HASH + encodeURIComponent(p.get("w"))); }
+  else if (hw) state.openId = hw;
 }
 $("#yr").textContent = new Date().getFullYear();
 console.log("Stillframe, designed and built by Aman Singh");
 
 /* ---------- boot ---------- */
 renderActions();
-if (demo) { state.items = demoItems(); state.loading = false; if (state.openId) { const id = state.openId; state.openId = null; setTimeout(() => openViewer(id), 50); } }
+if (demo) { state.items = demoItems(); state.loading = false; if (state.openId) { const id = state.openId; state.openId = null; setTimeout(() => openViewer(id, true), 50); } }
 renderAll();
 if (configured && !demo) fbPromise = initFirebase().catch(e => { state.loading = false; renderAll(); toast("Could not connect to Firebase.", true); console.error(e); });
 else { state.loading = false; renderAll(); }
 if (location.hash === "#admin") adminEntry();
-addEventListener("hashchange", () => { if (location.hash === "#admin") adminEntry(); });
+addEventListener("hashchange", () => {
+  if (location.hash === "#admin") return adminEntry();
+  if (location.hash.startsWith(HASH)) {
+    const id = decodeURIComponent(location.hash.slice(HASH.length));
+    if (state.loading) { state.openId = id; return; }
+    if (!state.items.some(i => i.id === id)) { toast("That wallpaper is no longer available.", true); return; }
+    if (!viewer.open || state.viewIds[state.viewIdx] !== id) openViewer(id, true);
+  } else if (viewer.open) { hashPushed = false; viewer.close(); }
+});
 </script>
 </body>
 </html>
