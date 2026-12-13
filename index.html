@@ -622,6 +622,94 @@ dl.meta dd{margin:0;text-align:right;color:var(--text);font-weight:600}
 .top .bar{max-width:none;padding-inline:max(28px,env(safe-area-inset-left)) max(28px,env(safe-area-inset-right))}
 @media (min-width:1500px){:root{--max:1760px}.grid:not(.portrait){grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}}
 @media (max-width:720px){.top .bar{padding-inline:16px}}
+
+/* ===== wallpaper page (4kwallpapers-style) ===== */
+#viewer{position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;margin:0;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);scrollbar-width:thin}
+#viewer::backdrop{background:var(--bg)}
+.vpage{min-height:100%;display:flex;flex-direction:column;animation:vpIn .45s var(--ease)}
+@keyframes vpIn{from{opacity:0;translate:0 14px}to{opacity:1;translate:0 0}}
+.vp-top{position:sticky;top:0;z-index:10;display:grid;grid-template-columns:minmax(max-content,1fr) minmax(0,650px) minmax(max-content,1fr);align-items:center;gap:20px;min-height:var(--header-h);padding:0 28px;background:var(--header-bg);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);border-bottom:1px solid var(--line)}
+.vp-top .brand{justify-self:start}
+.vp-search{justify-self:center}
+.vp-close{justify-self:end;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px 0 14px;border-radius:var(--pill);border:1px solid var(--line-2);background:transparent;color:var(--text);font:600 14px/1 var(--display);transition:background .2s,border-color .2s,transform .2s var(--ease)}
+.vp-close svg{width:18px;height:18px}
+.vp-close:hover{background:var(--surface-2);border-color:var(--text-3)}
+.vp-close:active{transform:scale(.96)}
+.vp-body{width:100%;max-width:var(--max);margin:0 auto;padding:34px 28px 40px;flex:1}
+.vp-title{position:relative;display:flex;align-items:baseline;flex-wrap:wrap;gap:0 10px;margin:0;padding-left:20px;font:600 clamp(24px,2.6vw,34px)/1.25 var(--display);letter-spacing:-.02em;overflow-wrap:anywhere}
+.vp-title::before{content:"";position:absolute;left:0;top:.2em;bottom:.2em;width:4px;border-radius:3px;background:var(--accent);box-shadow:0 0 14px var(--accent-glow)}
+.vp-title .crumbs{display:contents}
+.vp-title .crumbs button{background:none;border:0;padding:0;color:var(--text-3);font:inherit;letter-spacing:inherit;transition:color .2s}
+.vp-title .crumbs button:hover{color:var(--accent-text)}
+.vp-title .crumbs i{font-style:normal;color:var(--text-3);margin-left:10px}
+.vp-title b{font-weight:600;color:var(--text)}
+.vp-desc{max-width:900px;margin:12px 0 24px;padding-left:20px;color:var(--text-2);font-size:15.5px;line-height:1.65}
+.vp-grid{display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-areas:"stage side" "res side";gap:22px 28px;align-items:start}
+.vp-stage{grid-area:stage;position:relative;aspect-ratio:var(--ar);max-height:calc(100dvh - 150px);min-height:260px;width:100%;border-radius:20px;overflow:hidden;background:#000;display:grid;place-items:center;isolation:isolate}
+.vp-bg{position:absolute;inset:-12%;width:124%;height:124%;max-width:none;object-fit:cover;filter:blur(26px) brightness(.5) saturate(1.2);z-index:0}
+.vp-stage #vimg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:1;opacity:0;transition:opacity .45s var(--ease)}
+.vp-stage #vimg.on{opacity:1}
+.vp-stage .loader{position:absolute;z-index:2}
+.vp-step{position:absolute;top:50%;translate:0 -50%;z-index:3;width:56px;height:56px;border-radius:50%;border:0;background:rgba(10,11,13,.82);color:#fff;display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.4);transition:background .2s,color .2s,transform .3s var(--ease)}
+.vp-step svg{width:22px;height:22px}
+.vp-step.prev{left:22px}.vp-step.next{right:22px}
+.vp-step:hover{background:var(--accent);color:var(--accent-ink);transform:scale(1.08)}
+.vp-step:active{transform:scale(.94)}
+.vp-step[hidden]{display:none}
+.vp-side{grid-area:side;grid-row:1/span 2;position:sticky;top:calc(var(--header-h) + 20px);display:flex;flex-direction:column;gap:22px;padding:24px;border-radius:22px;background:var(--surface);min-width:0}
+.vp-dls{display:grid;gap:12px}
+.vp-dl{height:60px;gap:10px;border-radius:14px;font:600 16px/1.2 var(--display);text-align:center}
+.vp-dl svg{flex:none}
+.vp-dl.ghost{background:transparent;border:1px solid var(--line-2);color:var(--text)}
+.vp-dl.ghost:hover{border-color:var(--accent-line);background:var(--accent-soft);color:var(--accent-text)}
+.vp-dl.primary:hover{transform:translateY(-2px);box-shadow:0 14px 28px -12px var(--accent-glow)}
+.vp-meta{margin:-6px 0 0;text-align:center;color:var(--text-3);font-size:12.5px;line-height:18px}
+.vp-sec h3{margin:0 0 12px;font:700 12px/16px var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--text-3)}
+.vp-chips{display:flex;flex-wrap:wrap;gap:8px}
+.vp-chip{min-height:40px;padding:0 14px;border-radius:9px;border:0;background:var(--surface-2);color:var(--text-2);font:500 15px/1.2 var(--font);text-align:left;transition:background .2s,color .2s,transform .25s var(--ease)}
+.vp-chip:hover{background:var(--accent-soft);color:var(--accent-text);transform:translateY(-2px)}
+.vp-share{display:flex;gap:8px}
+.vp-sb{flex:1 1 0;max-width:56px;min-width:0;height:52px;display:grid;place-items:center;border-radius:11px;border:1px solid var(--line-2);background:transparent;color:var(--text-2);transition:color .2s,border-color .2s,background .2s,transform .25s var(--ease)}
+.vp-sb svg{width:22px;height:22px}
+.vp-sb:hover{color:var(--accent-text);border-color:var(--accent-line);background:var(--accent-soft);transform:translateY(-3px)}
+.vp-foot{padding-top:18px;border-top:1px solid var(--line)}
+.vp-res{grid-area:res;padding:22px;border-radius:22px;background:var(--surface);min-width:0}
+.vp-rhead{display:flex;align-items:center;flex-wrap:wrap;gap:12px 16px}
+.vp-rlbl{color:var(--text-2);font:500 15px/1 var(--font)}
+.vp-rtabs{display:flex;flex-wrap:wrap;gap:8px}
+.vp-rtab{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 18px;border-radius:11px;border:1px solid var(--line-2);background:transparent;color:var(--text-2);font:600 15px/1 var(--display);transition:background .2s,color .2s,border-color .2s,transform .25s var(--ease)}
+.vp-rtab:hover{color:var(--text);border-color:var(--text-3);transform:translateY(-1px)}
+.vp-rtab[aria-selected=true]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-text)}
+.vp-rlist{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+.vp-ro{display:grid;gap:5px;min-width:0;padding:14px 18px;border-radius:12px;border:1px solid var(--line);background:var(--bg-2);color:var(--text);text-align:left;transition:border-color .2s,background .2s,transform .25s var(--ease)}
+.vp-ro b{font:600 16px/1.2 var(--display);letter-spacing:-.01em}
+.vp-ro span{color:var(--text-3);font-size:13.5px;line-height:1.3}
+.vp-ro:hover{border-color:var(--accent-line);background:var(--accent-soft);transform:translateY(-2px)}
+.vp-ro.busy{opacity:.55;pointer-events:none}
+.vp-rel{margin-top:44px}
+.vp-rel h2.st{margin-bottom:20px}
+.vp-note{margin:40px 0 0;text-align:center;color:var(--text-3);font-size:13px}
+@media (max-width:1180px){.vp-grid{grid-template-columns:minmax(0,1fr) 340px}.vp-side{padding:20px}.vp-dl{font-size:15px}}
+@media (max-width:1000px){
+  .vp-top{grid-template-columns:1fr auto;padding:0 16px;gap:12px}
+  .vp-search{display:none}
+  .vp-body{padding:24px 16px 32px}
+  .vp-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "side" "res"}
+  .vp-side{grid-row:auto;position:static;padding:20px}
+  .vp-stage{max-height:78dvh;min-height:0;border-radius:16px}
+  .vp-step{width:48px;height:48px}.vp-step.prev{left:12px}.vp-step.next{right:12px}
+  .vp-rel .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px}
+}
+@media (max-width:560px){
+  .vp-close span{display:none}.vp-close{width:44px;padding:0;justify-content:center}
+  .vp-title{padding-left:16px}.vp-desc{padding-left:16px;font-size:14.5px}
+  .vp-res{padding:16px}
+  .vp-rtabs{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .vp-rtab{justify-content:center;padding:0 8px;height:44px;font-size:14px}
+  .vp-ro{flex:1 1 calc(50% - 6px)}
+  .vp-sb{max-width:none;height:48px}
+  .vp-rel .grid{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
@@ -724,11 +812,19 @@ const cdn = (url, t) => url.includes("/image/upload/") ? url.replace("/image/upl
 const thumb = (u, w) => cdn(u, `c_limit,w_${w},q_auto,f_auto`);
 const dlUrl = it => cdn(it.url, "fl_attachment:" + slug(displayTitle(it)));
 const RES = {
-  Desktop: [[1920, 1080], [2560, 1440], [3840, 2160], [3440, 1440]],
-  Mobiles: [[1080, 1920], [1080, 2400], [1440, 3200]],
-  Tablets: [[1600, 2560], [2560, 1600], [1920, 1200]],
-  iPhone: [[1170, 2532], [1179, 2556], [1290, 2796]],
-  iPad: [[1668, 2388], [2048, 2732], [2732, 2048]]
+  Desktop: [[1920, 1080], [1920, 1200], [2560, 1080], [2560, 1440], [2880, 1800], [3440, 1440], [3840, 1080], [3840, 2160], [5120, 2880]],
+  Mobiles: [[1080, 1920], [1080, 2340], [1080, 2400], [1440, 2560], [1440, 3200]],
+  Tablets: [[1600, 2560], [2560, 1600], [1920, 1200], [2000, 1200]],
+  iPhone: [[1170, 2532], [1179, 2556], [1290, 2796], [1320, 2868]],
+  iPad: [[1668, 2388], [2048, 2732], [2732, 2048], [2360, 1640]]
+};
+const RESNAME = {
+  "1920x1080": "Full HD 1080p", "1920x1200": "Widescreen HD", "2560x1080": "21:9 UltraWide HD", "2560x1440": "2K | QHD", "2880x1800": "Retina Widescreen",
+  "3440x1440": "21:9 UltraWide QHD", "3840x1080": "Dual Monitor HD", "3840x2160": "4K UHD", "5120x2880": "5K",
+  "1080x1920": "Full HD portrait", "1080x2340": "FHD+ 19.5:9", "1080x2400": "FHD+ 20:9", "1440x2560": "QHD portrait", "1440x3200": "QHD+ 20:9",
+  "1600x2560": "WQXGA portrait", "2560x1600": "Widescreen QHD", "2000x1200": "WUXGA tablet",
+  "1170x2532": "iPhone 12, 13, 14", "1179x2556": "iPhone 15, 16", "1290x2796": "iPhone Pro Max", "1320x2868": "iPhone 16 Pro Max",
+  "1668x2388": "iPad Pro 11 in", "2048x2732": "iPad Pro 12.9 in", "2732x2048": "iPad Pro landscape", "2360x1640": "iPad Air landscape"
 };
 const hasFocus = it => !!(it.focus && Number.isFinite(it.focus.x) && Number.isFinite(it.focus.y));
 const focusOf = it => hasFocus(it) ? it.focus : { x: .5, y: it.height > it.width ? .35 : .5 };
@@ -788,6 +884,11 @@ const ICON = {
   rd: svg('<circle cx="12" cy="14" r="6"/><path d="M12 8l1-4 4 1"/><circle cx="9.7" cy="13" r=".6"/><circle cx="14.3" cy="13" r=".6"/><path d="M9.5 16.3c1.4 1 3.6 1 5 0"/>', 20),
   edit: svg('<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/>', 18),
   crop: svg('<circle cx="12" cy="12" r="3"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/>', 18),
+  monitor: svg('<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>', 18),
+  phone: svg('<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>', 18),
+  tablet: svg('<rect x="4.5" y="3" width="15" height="18" rx="2.5"/><path d="M11 18h2"/>', 18),
+  fb: svg('<path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8.5c0-.3.2-.5.5-.5z"/>', 22),
+  pin: svg('<circle cx="12" cy="12" r="9"/><path d="M10.6 20.2 12.2 13M9.3 10.8a3 3 0 1 1 3.4 3.2"/>', 22),
   flag: svg('<path d="M5 21V4m0 0h11l-2 4 2 4H5"/>', 16),
   home: svg('<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5h4v5"/>', 18),
   flame: svg('<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .3 1.5 1 2 2 2 0-3-.5-5 1-8z"/>', 18),
@@ -1170,14 +1271,15 @@ function related(it) {
   return state.items.filter(o => o.id !== it.id).map(o => [o, (o.category && o.category === it.category ? 2 : 0) + (o.tags || []).filter(t => mine.has(t)).length])
     .filter(x => x[1] > 0).sort((a, b) => b[1] - a[1] || (b[0].downloads || 0) - (a[0].downloads || 0)).slice(0, 6).map(x => x[0]);
 }
+const TABICON = { Desktop: "monitor", Mobiles: "phone", Tablets: "tablet", iPhone: "phone", iPad: "tablet" };
 function resPanel(it) {
   const tab = state.resTab || (it.height > it.width ? "Mobiles" : "Desktop");
   const list = RES[tab].map(([w, h]) => {
-    const up = coverScale(it, w, h) > 1;
-    return `<button class="ropt" data-res="${w}x${h}" aria-label="Download ${w} by ${h}${up ? ", upscaled from the original" : ""}"><span>${w} × ${h}<small class="${up ? "up" : ""}">${up ? "Upscaled from the original, may look softer" : "JPG, cropped to fit"}</small></span><span class="go">${ICON.dl}</span></button>`;
+    const up = coverScale(it, w, h) > 1, nm = RESNAME[w + "x" + h];
+    return `<button class="vp-ro" data-res="${w}x${h}" aria-label="Download ${w} by ${h}${up ? ", upscaled from the original" : ""}"${up ? ' title="Upscaled from the original, may look softer"' : ""}><b>${w}x${h}</b><span>${nm ? "(" + nm + ")" : "Custom"}${up ? " · upscaled" : ""}</span></button>`;
   }).join("");
-  return `<div class="rtabs" role="tablist" aria-label="Device">${Object.keys(RES).map(t => `<button class="rtab" role="tab" data-rtab="${t}" aria-selected="${t === tab}">${t}</button>`).join("")}</div>
-    <div class="rlist">${list}</div>`;
+  return `<div class="vp-rhead"><span class="vp-rlbl">More Resolutions:</span><div class="vp-rtabs" role="tablist" aria-label="Device">${Object.keys(RES).map(t => `<button class="vp-rtab" role="tab" data-rtab="${t}" aria-selected="${t === tab}">${ICON[TABICON[t]]}<span>${t}</span></button>`).join("")}</div></div>
+    <div class="vp-rlist">${list}</div>`;
 }
 function renderViewer() {
   const it = state.items.find(i => i.id === state.viewIds[state.viewIdx]);
@@ -1185,44 +1287,55 @@ function renderViewer() {
   const n = state.viewIds.length, res = resLabel(it), title = displayTitle(it), rel = related(it);
   const seenT = new Set([String(it.category || "").toLowerCase()]);
   const tags = (it.tags || []).filter(t => !seenT.has(t));
-  viewer.innerHTML = `<div class="sheet">
-    <div class="vtop">
-      <nav class="crumbs" aria-label="Breadcrumb"><ol><li><button data-home>Home</button></li>${it.category ? `<li><button data-cat="${esc(it.category)}">${esc(it.category)}</button></li>` : ""}<li aria-current="page">${esc(title)}</li></ol></nav>
-      <button class="close" data-close aria-label="Close preview">${ICON.x}</button>
-    </div>
-    <div class="vmain">
-      <div class="stage">
-        <span class="loader" id="spin" aria-hidden="true"></span>
-        <img id="vimg" src="${esc(cdn(it.url, "c_limit,w_1800,q_auto,f_auto"))}" alt="${esc(title)}">
-        <button class="step prev" data-step="-1" aria-label="Previous wallpaper" ${state.viewIdx === 0 ? "hidden" : ""}>${ICON.left}</button>
-        <button class="step next" data-step="1" aria-label="Next wallpaper" ${state.viewIdx === n - 1 ? "hidden" : ""}>${ICON.right}</button>
-      </div>
-      <aside class="panel">
-        <h2>${esc(title)}</h2>
-        <a class="btn primary block dl-orig" data-dl="${esc(it.id)}" href="${esc(dlUrl(it))}" download="${esc(slug(title))}" rel="noopener"><span class="l">${ICON.dl}Download original</span><small>${it.width} × ${it.height}${res ? " · " + res : ""}</small></a>
-        <section class="psec"><h3>Category</h3><div class="tags">${it.category ? `<button class="tag" data-cat="${esc(it.category)}">${esc(it.category)}</button>` : ""}${res ? `<button class="tag plain" data-dev="${it.width / it.height >= 2.1 ? "ultrawide" : longSide(it) >= 5120 ? "5k" : longSide(it) >= 3840 ? "4k" : it.height > it.width ? "phone" : "wide"}">${res}</button>` : ""}</div></section>
-        ${tags.length ? `<section class="psec"><h3>Tags</h3><div class="tags">${tags.map(t => `<button class="tag plain" data-tag="${esc(t)}">${esc(t)}</button>`).join("")}</div></section>` : ""}
-        <section class="psec"><h3>Details</h3><dl class="meta">
-          <dt>Resolution</dt><dd>${it.width} × ${it.height}</dd>
-          <dt>File size</dt><dd>${fmtBytes(it.bytes || 0)}</dd>
-          <dt>Format</dt><dd>${esc((it.format || "jpg").toUpperCase())}</dd>
-          <dt>Downloads</dt><dd>${fmtNum(it.downloads || 0)}</dd>
-          <dt>Added</dt><dd>${fmtDate(it.createdAt)}</dd>
-        </dl></section>
-        <section class="psec" id="resSec"><h3>More resolutions</h3>${resPanel(it)}</section>
-        <section class="psec"><h3>Share</h3><div class="sharebar">
-          <button class="sbtn" data-copy="${esc(it.id)}">${ICON.link}Copy link</button>
-          <a class="sbtn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(title + " " + wUrl(it.id))}">${ICON.wa}WhatsApp</a>
-          <a class="sbtn" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(title + " on Stillframe")}&url=${encodeURIComponent(wUrl(it.id))}">${ICON.xx}X</a>
-          <a class="sbtn" target="_blank" rel="noopener" href="https://www.reddit.com/submit?url=${encodeURIComponent(wUrl(it.id))}&title=${encodeURIComponent(title)}">${ICON.rd}Reddit</a>
-        </div></section>
-        <div class="pfoot">
-          <p class="note">Free for personal use.</p>
-          ${state.reportOpen ? `<div class="rform"><select id="rreason" aria-label="Reason"><option value="copyright">Copyright issue</option><option value="inappropriate">Inappropriate</option><option value="low-quality">Broken or low quality</option><option value="other">Something else</option></select><div class="rb"><button class="btn sm" data-report-toggle>Cancel</button><button class="btn sm danger" data-report-send="${esc(it.id)}">Send report</button></div></div>` : `<button class="linkbtn" data-report-toggle>${ICON.flag}Report image</button>`}
+  const ar = it.width / it.height, sar = ar >= 1.25 ? Math.min(ar, 2.4) : 1;
+  const long = Math.max(it.width, it.height), tall = it.height > it.width;
+  const hd = long >= 3840 ? [3840, 2160, "4K"] : long >= 1920 ? [1920, 1080, "Full HD"] : null;
+  const hdW = hd ? (tall ? hd[1] : hd[0]) : 0, hdH = hd ? (tall ? hd[0] : hd[1]) : 0;
+  const dev = ar >= 2.1 ? "ultrawide" : long >= 5120 ? "5k" : long >= 3840 ? "4k" : tall ? "phone" : "wide";
+  const shareUrl = encodeURIComponent(wUrl(it.id)), shareTitle = encodeURIComponent(title);
+  const chip = (attr, v, label) => `<button class="vp-chip" data-${attr}="${esc(v)}">${esc(label)}</button>`;
+  viewer.innerHTML = `<div class="vpage">
+    <header class="vp-top">
+      <button class="brand" data-close aria-label="Back to Stillframe">${MARK}<span class="wm">Stillframe</span></button>
+      <form class="search vp-search" data-vsearch role="search"><span class="sr">Search wallpapers</span><input id="vq" type="search" placeholder="Search wallpapers" autocomplete="off" enterkeyhint="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></form>
+      <button class="vp-close" data-close aria-label="Close wallpaper">${ICON.x}<span>Close</span></button>
+    </header>
+    <div class="vp-body">
+      <h1 class="vp-title"><nav class="crumbs" aria-label="Breadcrumb">${it.category ? `<button data-cat="${esc(it.category)}">${esc(it.category)}</button><i aria-hidden="true">/</i>` : ""}</nav><b>${esc(title)}</b></h1>
+      <p class="vp-desc">Get this ${esc(title)} wallpaper in ${it.width}x${it.height}${res ? " " + res : ""} resolution${it.category ? ` from ${esc(it.category)} category` : ""}. You can also download it for computer, mobile phones, iPhone and iPad from the resolutions below.</p>
+      <div class="vp-grid">
+        <div class="vp-stage" style="--ar:${sar}">
+          <img class="vp-bg" src="${esc(cdn(it.url, "c_limit,w_160,q_auto,f_auto"))}" alt="" aria-hidden="true">
+          <span class="loader" id="spin" aria-hidden="true"></span>
+          <img id="vimg" src="${esc(cdn(it.url, "c_limit,w_2000,q_auto,f_auto"))}" alt="${esc(title)}">
+          <button class="vp-step prev" data-step="-1" aria-label="Previous wallpaper" ${state.viewIdx === 0 ? "hidden" : ""}>${ICON.left}</button>
+          <button class="vp-step next" data-step="1" aria-label="Next wallpaper" ${state.viewIdx === n - 1 ? "hidden" : ""}>${ICON.right}</button>
         </div>
-      </aside>
+        <aside class="vp-side">
+          <div class="vp-dls">
+            ${hd ? `<button class="btn primary block vp-dl" data-res="${hdW}x${hdH}">${ICON.dl}<span>Download in ${hd[2]} (${hdW}x${hdH})</span></button>` : ""}
+            <a class="btn block vp-dl ${hd ? "ghost" : "primary"}" data-dl="${esc(it.id)}" href="${esc(dlUrl(it))}" download="${esc(slug(title))}" rel="noopener">${ICON.dl}<span>Download Original (${it.width}x${it.height})</span></a>
+          </div>
+          <p class="vp-meta">${fmtBytes(it.bytes || 0)} · ${esc((it.format || "jpg").toUpperCase())} · ${fmtNum(it.downloads || 0)} downloads · Added ${fmtDate(it.createdAt)}</p>
+          <section class="vp-sec"><h3>Categories</h3><div class="vp-chips">${it.category ? chip("cat", it.category, it.category) : ""}${res ? chip("dev", dev, res) : ""}</div></section>
+          ${tags.length ? `<section class="vp-sec"><h3>Tags</h3><div class="vp-chips">${tags.map(t => chip("tag", t, t)).join("")}</div></section>` : ""}
+          <section class="vp-sec"><h3>Share</h3><div class="vp-share">
+            <a class="vp-sb" target="_blank" rel="noopener" aria-label="Share on Pinterest" href="https://pinterest.com/pin/create/button/?url=${shareUrl}&media=${encodeURIComponent(cdn(it.url, "c_limit,w_1200,q_auto,f_jpg"))}&description=${shareTitle}">${ICON.pin}</a>
+            <a class="vp-sb" target="_blank" rel="noopener" aria-label="Share on Facebook" href="https://www.facebook.com/sharer/sharer.php?u=${shareUrl}">${ICON.fb}</a>
+            <a class="vp-sb" target="_blank" rel="noopener" aria-label="Share on X" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(title + " on Stillframe")}&url=${shareUrl}">${ICON.xx}</a>
+            <a class="vp-sb" target="_blank" rel="noopener" aria-label="Share on Reddit" href="https://www.reddit.com/submit?url=${shareUrl}&title=${shareTitle}">${ICON.rd}</a>
+            <a class="vp-sb" target="_blank" rel="noopener" aria-label="Share on WhatsApp" href="https://wa.me/?text=${encodeURIComponent(title + " " + wUrl(it.id))}">${ICON.wa}</a>
+            <button class="vp-sb" data-copy="${esc(it.id)}" aria-label="Copy link">${ICON.link}</button>
+          </div></section>
+          <div class="vp-foot">
+            ${state.reportOpen ? `<div class="rform"><select id="rreason" aria-label="Reason"><option value="copyright">Copyright issue</option><option value="inappropriate">Inappropriate</option><option value="low-quality">Broken or low quality</option><option value="other">Something else</option></select><div class="rb"><button class="btn sm" data-report-toggle>Cancel</button><button class="btn sm danger" data-report-send="${esc(it.id)}">Send report</button></div></div>` : `<button class="linkbtn" data-report-toggle>${ICON.flag}Report Image</button>`}
+          </div>
+        </aside>
+        <section class="vp-res" id="resSec" aria-label="More resolutions">${resPanel(it)}</section>
+      </div>
+      ${rel.length ? `<section class="vp-rel"><h2 class="st">More like this</h2><div class="grid">${rel.map((o, i) => cardHTML(o, i, { eager: false })).join("")}</div></section>` : ""}
+      <p class="vp-note">Free for personal use. Designed and built by Aman Singh.</p>
     </div>
-    ${rel.length ? `<section class="related"><h3 class="st">Related wallpapers</h3><div class="grid">${rel.map((o, i) => cardHTML(o, i, { eager: false })).join("")}</div></section>` : ""}
   </div>`;
   const img = $("#vimg"), done = () => { img.classList.add("on"); $("#spin")?.remove(); };
   img.complete && img.naturalWidth ? done() : (img.addEventListener("load", done, { once: true }), img.addEventListener("error", done, { once: true }));
@@ -1231,7 +1344,7 @@ function renderViewer() {
 }
 const step = d => {
   const i = state.viewIdx + d; if (i < 0 || i >= state.viewIds.length) return;
-  state.viewIdx = i; state.resTab = null; state.reportOpen = false; renderViewer();
+  state.viewIdx = i; state.resTab = null; state.reportOpen = false; renderViewer(); viewer.scrollTo({ top: 0 });
   history.replaceState(null, "", HASH + encodeURIComponent(state.viewIds[i]));
 };
 async function copyLink(id) {
@@ -1272,14 +1385,19 @@ async function sendReport(id, reason, btn) {
     state.reportOpen = false; renderViewer(); toast("Thanks, we will take a look");
   } catch (e) { btn.disabled = false; toast("Could not send the report. Try again later.", true); console.error(e); }
 }
+viewer.addEventListener("submit", e => {
+  const f = e.target.closest("[data-vsearch]"); if (!f) return;
+  e.preventDefault(); const v = $("#vq").value.trim(); viewer.close();
+  const q = $("#q"); q.value = v; q.dispatchEvent(new Event("input")); toTop();
+});
 viewer.addEventListener("click", e => {
   if (e.target.closest("[data-close]") || e.target === viewer) return viewer.close();
   const t = e.target;
   const s = t.closest("[data-step]"); if (s) return step(+s.dataset.step);
   if (t.closest("[data-home]")) { viewer.close(); return goHome(); }
-  const op = t.closest(".card-open"); if (op) return openViewer(op.dataset.id);
+  const op = t.closest(".card-open"); if (op) { openViewer(op.dataset.id); viewer.scrollTo({ top: 0 }); return; }
   const cur = state.items.find(i => i.id === state.viewIds[state.viewIdx]);
-  const rt = t.closest("[data-rtab]"); if (rt && cur) { state.resTab = rt.dataset.rtab; $("#resSec").innerHTML = `<h3>More resolutions</h3>${resPanel(cur)}`; return; }
+  const rt = t.closest("[data-rtab]"); if (rt && cur) { state.resTab = rt.dataset.rtab; $("#resSec").innerHTML = resPanel(cur); return; }
   const ro = t.closest("[data-res]"); if (ro && cur) { const [w, h] = ro.dataset.res.split("x").map(Number); return downloadRes(cur, w, h, ro); }
   const cp = t.closest("[data-copy]"); if (cp) return copyLink(cp.dataset.copy);
   if (t.closest("[data-report-toggle]")) { const b = reportBlock(cur.id); if (b && !state.reportOpen) return toast(b, true); state.reportOpen = !state.reportOpen; return renderViewer(); }
@@ -1293,7 +1411,7 @@ viewer.addEventListener("close", () => {
 viewer.addEventListener("keydown", e => { if (e.key === "ArrowLeft") step(-1); if (e.key === "ArrowRight") step(1); });
 let touchX = null;
 viewer.addEventListener("touchstart", e => { touchX = e.touches[0].clientX; }, { passive: true });
-viewer.addEventListener("touchend", e => { if (touchX == null) return; const dx = e.changedTouches[0].clientX - touchX; touchX = null; if (Math.abs(dx) > 60 && e.target.closest(".stage")) step(dx < 0 ? 1 : -1); }, { passive: true });
+viewer.addEventListener("touchend", e => { if (touchX == null) return; const dx = e.changedTouches[0].clientX - touchX; touchX = null; if (Math.abs(dx) > 60 && e.target.closest(".vp-stage")) step(dx < 0 ? 1 : -1); }, { passive: true });
 
 /* ---------- downloads counter ---------- */
 const counted = new Set();
