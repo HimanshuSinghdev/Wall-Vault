@@ -498,9 +498,9 @@ dl.meta dd{margin:0;text-align:right;color:var(--text);font-weight:600}
 .tstrip .card{flex:none;width:min(268px,74vw);scroll-snap-align:start}
 .rank{position:absolute;left:10px;bottom:8px;z-index:1;font:700 28px/1 var(--display);color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.7);pointer-events:none}
 .rank::first-letter{color:var(--accent)}
-.pager{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;padding:40px 0 4px}
+.pager{display:flex;justify-content:center;align-items:center;flex-wrap:nowrap;gap:8px;margin:44px auto 0;padding:0}
 .pager[hidden]{display:none}
-.pg{min-width:42px;height:42px;padding:0 14px;border-radius:var(--pill);border:1px solid var(--line-2);background:transparent;color:var(--text-2);font:600 14px/1 var(--display);transition:background .2s,color .2s,border-color .2s}
+.pg{flex:none;min-width:44px;height:44px;padding:0 16px;display:inline-grid;place-items:center;border-radius:var(--pill);border:1px solid var(--line-2);background:transparent;color:var(--text-2);font:600 14px/1 var(--display);transition:background .2s,color .2s,border-color .2s}
 .pg:hover{background:var(--surface-2);color:var(--text)}
 .pg[aria-current=page]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);pointer-events:none}
 .pg[disabled]{opacity:.4;pointer-events:none}
@@ -523,8 +523,8 @@ dl.meta dd{margin:0;text-align:right;color:var(--text);font-weight:600}
   .fbar{padding:12px 14px}
   .fbar .btn{margin-left:0;width:100%}
   .related .grid{grid-template-columns:repeat(2,1fr);gap:16px 12px}
-  .pager{gap:6px}
-  .pg{min-width:40px;height:40px;padding:0 12px}
+  .pager{gap:6px;margin-top:36px}
+  .pg{min-width:40px;height:40px;padding:0 10px;font-size:13px}
   .pg-hide{display:none}
 }
 
@@ -595,7 +595,7 @@ dl.meta dd{margin:0;text-align:right;color:var(--text);font-weight:600}
     <div class="sec" id="sec"></div>
     <div id="fbar"></div>
     <div id="out" aria-live="polite"></div>
-    <div id="pager"></div>
+    <nav id="pager" class="pager" aria-label="Pagination" hidden></nav>
     <div id="browse"></div>
     <div id="tagsBox"></div>
   </div>
@@ -1009,9 +1009,15 @@ function renderGrid(animate, quiet) {
   if (animate && !reduce && out.firstElementChild) out.firstElementChild.animate([{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], { duration: 320, easing: "cubic-bezier(.2,.7,.2,1)" });
 }
 function renderBrowse() {
-  const tiles = state.tab === "collections" ? [] : SCREEN_IDS.map(groupOf).map(g => ({ g, m: state.items.filter(g.test) })).filter(x => x.m.length);
-  $("#browse").innerHTML = !state.loading && state.items.length >= 6 && tiles.length ? `<section class="bsec"><h2 class="st">Browse by screen</h2><div class="tiles">${tiles.map(({ g, m }) =>
-    `<button class="tile" data-g="${g.id}"><img src="${esc(thumb(m[0].url, 520))}" alt="" loading="lazy"><span class="tile-t"><b>${esc(g.label)}</b><small>${pluralize(m.length, "wallpaper")}</small></span><span class="tile-go">${ICON.arrow}</span></button>`).join("")}</div></section>` : "";
+  const used = new Set();
+  const tiles = state.tab === "collections" ? [] : SCREEN_IDS.map(groupOf).map(g => {
+    const m = state.items.filter(g.test);
+    const pick = m.find(i => !used.has(i.id)) || m[0];
+    if (pick) used.add(pick.id);
+    return { g, m, pick };
+  }).filter(x => x.m.length);
+  $("#browse").innerHTML = !state.loading && state.items.length >= 6 && tiles.length ? `<section class="bsec"><h2 class="st">Browse by screen</h2><div class="tiles">${tiles.map(({ g, m, pick }) =>
+    `<button class="tile" data-g="${g.id}"><img src="${esc(thumb(pick.url, 520))}" alt="" loading="lazy"><span class="tile-t"><b>${esc(g.label)}</b><small>${pluralize(m.length, "wallpaper")}</small></span><span class="tile-go">${ICON.arrow}</span></button>`).join("")}</div></section>` : "";
 }
 function renderTags() {
   const count = new Map();
