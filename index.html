@@ -612,6 +612,11 @@ dl.meta dd{margin:0;text-align:right;color:var(--text);font-weight:600}
 .search:focus-within svg{color:var(--accent-text);transform:scale(1.1)}
 .search:hover input{border-color:var(--text-3)}
 .search input:focus{background:var(--field)}
+
+/* whole-image thumbnails for portrait, square and ultrawide wallpapers */
+.thumb.fit img:not(.bgimg){object-fit:contain;z-index:1}
+.thumb .bgimg{position:absolute;inset:-14%;width:128%;height:128%;max-width:none;object-fit:cover;filter:blur(22px) brightness(.55) saturate(1.2);opacity:1;z-index:0;transition:none}
+.card:hover .thumb.fit img:not(.bgimg){transform:scale(1.03)}
 </style>
 </head>
 <body>
@@ -1021,12 +1026,13 @@ function renderHead(list) {
 }
 function cardHTML(it, i, o = {}) {
   const res = resLabel(it), title = displayTitle(it);
+  const ar = it.width / it.height, fit = !o.portrait && !hasFocus(it) && (ar < 1.3 || ar > 2.1); /* show the whole image instead of a heavy crop */
   const seen = new Set(), links = [[it.category, "cat"], ...(it.tags || []).map(t => [t, "tag"])].filter(([v]) => { const k = String(v || "").toLowerCase(); if (!k || seen.has(k)) return false; seen.add(k); return true; }).slice(0, 4)
     .map(([v, k]) => `<button class="tg" data-${k}="${esc(v)}">${esc(v)}</button>`);
   const meta = (o.downloads ? [esc(fmtNum(it.downloads || 0) + " downloads")] : []).concat(links).join(", ");
   return `<article class="card${o.enter ? " enter" : ""}" style="--i:${i}">
-    <div class="thumb">
-      <img src="${esc(thumb(it.url, o.portrait ? 520 : 760))}" alt="${esc(title)}" width="${it.width}" height="${it.height}" style="object-position:${objPos(it, o.portrait ? 9 / 16 : 1.6)}" loading="${o.eager ? "eager" : "lazy"}" decoding="async">
+    <div class="thumb${fit ? " fit" : ""}">
+      ${fit ? `<img class="bgimg" src="${esc(thumb(it.url, 120))}" alt="" aria-hidden="true" decoding="async">` : ""}<img src="${esc(thumb(it.url, o.portrait ? 520 : fit ? 900 : 760))}" alt="${esc(title)}" width="${it.width}" height="${it.height}" ${fit ? "" : `style="object-position:${objPos(it, o.portrait ? 9 / 16 : 1.6)}"`} loading="${o.eager ? "eager" : "lazy"}" decoding="async">
       <button class="card-open" data-id="${esc(it.id)}" aria-label="Open ${esc(title)}"></button>
       ${res ? `<span class="badge">${res}</span>` : ""}${it.featured ? `<span class="badge star" title="Featured">${ICON.starFill}</span>` : ""}${o.rank ? `<span class="rank">#${o.rank}</span>` : ""}
       <a class="dl" data-dl="${esc(it.id)}" href="${esc(dlUrl(it))}" download="${esc(slug(title))}" aria-label="Download ${esc(title)}" rel="noopener"><span class="ic">${ICON.dl}</span><span class="ok">${ICON.ok}</span></a>
