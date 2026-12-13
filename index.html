@@ -231,6 +231,17 @@ dialog[open] .sheet{animation:pop .36s var(--ease)}
 .ad-body{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);min-height:0;overflow:hidden;flex:1}
 .ad-col{padding:20px;overflow-y:auto;display:flex;flex-direction:column;gap:16px;min-height:0}
 .ad-col + .ad-col{border-left:1px solid var(--line)}
+.ad-stats{flex:none;display:flex;align-items:stretch;gap:16px;padding:14px 20px;border-top:1px solid var(--line);background:var(--bg-2)}
+.ad-note{color:var(--text-3);font-size:13px;line-height:18px;padding:8px 0}
+.st-tiles{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.st-t{display:grid;gap:2px;padding:10px 14px;border-radius:var(--r-s);background:var(--surface);border:1px solid var(--line)}
+.st-t small{color:var(--text-3);font-size:12px;line-height:16px}
+.st-t b{font:600 22px/28px var(--display);color:var(--accent-text);letter-spacing:-.02em}
+.st-week{flex:none;width:170px;display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:1fr auto;gap:4px 5px;align-items:end}
+.st-week span{height:44px;display:flex;align-items:flex-end}
+.st-week i{display:block;width:100%;border-radius:4px 4px 2px 2px;background:var(--accent);opacity:.8}
+.st-week em{grid-column:1/-1;font-style:normal;color:var(--text-3);font-size:11px;line-height:14px;text-align:center}
+@media (max-width:700px){.ad-stats{padding:10px 14px}.st-week{display:none}.st-t{padding:8px 10px}.st-t b{font-size:18px;line-height:24px}}
 .ad-col h3{font:600 16px/22px var(--font)}
 .ad-col h3 span{color:var(--text-3);font-weight:500;margin-left:6px}
 .drop{display:grid;justify-items:center;gap:6px;padding:28px 16px;text-align:center;border:1.5px dashed var(--line-2);border-radius:var(--r-m);background:rgba(0,0,0,.14);transition:border-color .2s,background .2s,transform .25s var(--ease);cursor:pointer}
@@ -634,7 +645,7 @@ const CONFIG = {
     appId: "1:126592459762:web:b24cb37719fc2a0404816b"
   },
   cloudinary: { cloudName: "nq3cwpk3", uploadPreset: "wtl1thcd" },
-  categories: ["Abstract","Nature","Space","Dark","Minimal","City","Cars","Anime","Other"],
+  categories: ["Abstract","Nature","Space","Dark","Minimal","City","Cars","Anime","Games","Movies","TV Shows","Superheroes","Technology","Animals","Architecture","Sports","Music","Fantasy","Sci-Fi","Travel","Other"],
   maxMB: 10
 };
 
@@ -678,6 +689,8 @@ const resUrl = (it, w, h, attach) => cdn(it.url, `c_fill,${gravity(it)},w_${w},h
 const resFile = (it, w, h) => `stillframe-${slug(displayTitle(it))}-${w}x${h}`;
 const coverScale = (it, w, h) => Math.max(w / it.width, h / it.height);
 const pluralize = (n, w) => n + " " + w + (n === 1 ? "" : "s");
+const NEWCAT = "__new__";
+const dayKey = (t = Date.now()) => new Date(t + 19800000).toISOString().slice(0, 10); /* India date */
 const parseTags = s => [...new Set(String(s).split(",").map(t => t.trim().toLowerCase()).filter(Boolean))].slice(0, 8);
 const cleanName = n => (n.replace(/\.[^.]+$/, "").replace(/\b\d{5,}\b/g, " ").replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim().replace(/\b\w/g, c => c.toUpperCase()).slice(0, 80)) || "Untitled";
 const GROUPS = [
@@ -780,9 +793,51 @@ function onAuth(user) {
   state.user = user; state.isAdmin = isAdmin;
   renderActions();
   if (isAdmin && popupLogin) { popupLogin = false; openAdmin(); }
-  watchReports(isAdmin);
+  watchReports(isAdmin); watchStats(isAdmin);
   if (wasAdmin && !isAdmin && $("#admin").open) $("#admin").close();
   authSeen();
+}
+let unsubStats = null;
+function watchStats(on) {
+  if (!on) { unsubStats?.(); unsubStats = null; state.stats = null; return; }
+  if (unsubStats || !fb) return;
+  unsubStats = fb.F.onSnapshot(fb.F.collection(fb.db, "stats"), snap => {
+    const days = new Map(); let total = { people: 0, visits: 0 };
+    snap.forEach(d => { const v = d.data(); if (d.id === "total") total = { people: v.people || 0, visits: v.visits || 0 }; else days.set(d.id.slice(2), { people: v.people || 0, visits: v.visits || 0 }); });
+    state.stats = { total, days }; renderStats();
+  }, () => { state.stats = { error: true }; renderStats(); });
+}
+async function countVisit() {
+  if (demo || !configured) return;
+  try {
+    if (sessionStorage.getItem("sf-counted")) return;
+    await Promise.all([fbPromise, authReady]);
+    if (!fb || state.isAdmin) return;
+    sessionStorage.setItem("sf-counted", "1");
+    const today = dayKey(); let lastDay = "", known = false;
+    try { lastDay = localStorage.getItem("sf-vday") || ""; known = !!localStorage.getItem("sf-vid"); } catch {}
+    const { doc, setDoc, increment } = fb.F;
+    await Promise.all([
+      setDoc(doc(fb.db, "stats", "d-" + today), { people: increment(lastDay === today ? 0 : 1), visits: increment(1) }, { merge: true }),
+      setDoc(doc(fb.db, "stats", "total"), { people: increment(known ? 0 : 1), visits: increment(1) }, { merge: true })
+    ]);
+    try { localStorage.setItem("sf-vday", today); localStorage.setItem("sf-vid", "1"); } catch {}
+  } catch (e) { console.warn("visit not counted", e); }
+}
+function renderStats() {
+  const el = $("#adStats"); if (!el) return;
+  const s = state.stats;
+  if (!s) { el.innerHTML = `<p class="ad-note">Loading visitor stats…</p>`; return; }
+  if (s.error) { el.innerHTML = `<p class="ad-note">Visitor stats are unavailable. Publish the latest firestore.rules in Firebase.</p>`; return; }
+  const n = v => Number(v || 0).toLocaleString("en-IN");
+  const today = s.days.get(dayKey()) || { people: 0, visits: 0 };
+  const week = Array.from({ length: 7 }, (_, i) => { const t = Date.now() - (6 - i) * 864e5, k = dayKey(t); return { k, v: s.days.get(k)?.people || 0, d: new Date(t + 19800000).toISOString().slice(5, 10) }; });
+  const max = Math.max(1, ...week.map(w => w.v));
+  el.innerHTML = `<div class="st-tiles">
+    <div class="st-t"><small>Visitors today</small><b>${n(today.people)}</b></div>
+    <div class="st-t"><small>Visitors all time</small><b>${n(s.total.people)}</b></div>
+    <div class="st-t"><small>Total visits</small><b>${n(s.total.visits)}</b></div>
+  </div><div class="st-week" role="img" aria-label="Visitors in the last 7 days">${week.map(w => `<span title="${w.d}: ${w.v}"><i style="height:${Math.max(6, Math.round(w.v / max * 100))}%"></i></span>`).join("")}<em>Last 7 days</em></div>`;
 }
 let unsubReports = null;
 function watchReports(on) {
@@ -1198,6 +1253,23 @@ document.addEventListener("click", e => {
 
 /* ---------- admin ---------- */
 const adminDlg = $("#admin");
+const catList = extra => {
+  const used = [...new Set(state.items.map(i => i.category).filter(Boolean))];
+  const all = [...new Set([...CONFIG.categories, ...used, extra].filter(Boolean))].filter(c => c !== "Other");
+  return [...all, "Other"];
+};
+const catField = (id, cur, label = "Category") => `<div class="field"><label for="${id}">${label}</label><select id="${id}" data-catsel>${catList(cur).map(c => `<option${c === cur ? " selected" : ""}>${esc(c)}</option>`).join("")}<option value="${NEWCAT}">+ New category…</option></select><input id="${id}New" placeholder="Type the new category name" maxlength="30" autocomplete="off" hidden></div>`;
+const cleanCat = v => { v = String(v).trim().replace(/\s+/g, " ").slice(0, 30); return v ? v[0].toUpperCase() + v.slice(1) : ""; };
+function readCat(id) {
+  const sel = $("#" + id); if (sel.value !== NEWCAT) return sel.value;
+  const v = cleanCat($("#" + id + "New").value);
+  if (!v) { toast("Type a name for the new category.", true); $("#" + id + "New").focus(); return null; }
+  return catList().find(c => c.toLowerCase() === v.toLowerCase()) || v;
+}
+document.addEventListener("change", e => {
+  const sel = e.target.closest("[data-catsel]"); if (!sel) return;
+  const inp = $("#" + sel.id + "New"); inp.hidden = sel.value !== NEWCAT; if (!inp.hidden) inp.focus();
+});
 function openAdmin() { if (!state.isAdmin) return; if (!adminDlg.open) adminDlg.showModal(); renderAdmin(true); }
 function renderAdmin(full) {
   const u = state.user; if (!u) return;
@@ -1215,7 +1287,7 @@ function renderAdmin(full) {
             <input type="file" id="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple hidden>
           </label>
           <div class="fields">
-            <div class="field"><label for="cat">Category</label><select id="cat">${CONFIG.categories.map(c => `<option>${esc(c)}</option>`).join("")}</select></div>
+            ${catField("cat", "")}
             <div class="field"><label for="tags">Tags</label><input id="tags" placeholder="neon, city, night" autocomplete="off"></div>
           </div>
           <ul class="queue" id="queue"></ul>
@@ -1226,10 +1298,11 @@ function renderAdmin(full) {
           <ul class="lib" id="lib"></ul>
         </section>
       </div>
+      <footer class="ad-stats" id="adStats" aria-label="Visitors"></footer>
     </div>`;
     wireAdmin();
   }
-  renderQueue(); renderLib();
+  renderQueue(); renderLib(); renderStats();
 }
 function wireAdmin() {
   $("#out-btn").onclick = () => signOut();
@@ -1324,7 +1397,8 @@ function uploadToCloudinary(file, onProgress) {
   });
 }
 async function uploadAll() {
-  const category = $("#cat").value, tags = parseTags($("#tags").value);
+  const category = readCat("cat"); if (category == null) return;
+  const tags = parseTags($("#tags").value);
   const todo = state.queue.filter(q => q.status === "ready");
   if (!todo.length) return;
   state.uploading = true; renderQueue();
@@ -1347,7 +1421,7 @@ async function uploadAll() {
   state.queue.filter(q => q.status === "done").forEach(q => URL.revokeObjectURL(q.preview));
   setTimeout(() => { state.queue = state.queue.filter(q => q.status !== "done"); renderQueue(); }, 1400);
   renderQueue();
-  if (ok) { toast(pluralize(ok, "wallpaper") + " uploaded"); $("#tags").value = ""; }
+  if (ok) { toast(pluralize(ok, "wallpaper") + " uploaded"); $("#tags").value = ""; const cf = $("#cat")?.closest(".field"); if (cf) cf.outerHTML = catField("cat", category); }
   if (ok < todo.length) toast(pluralize(todo.length - ok, "upload") + " failed", true);
 }
 adminDlg.addEventListener("click", e => { if (e.target.closest("[data-close]") || e.target === adminDlg) adminDlg.close(); });
@@ -1368,12 +1442,11 @@ function openEdit(id) {
   const it = state.items.find(i => i.id === id); if (!it) return;
   const f = focusOf(it); fx = { id, it, x: f.x, y: f.y, reset: false };
   const a = it.width / it.height, src = esc(thumb(it.url, 900));
-  const cats = [...new Set([...CONFIG.categories, it.category].filter(Boolean))];
   fxDlg.innerHTML = `<div class="sheet fx-sheet"><button class="close" data-close aria-label="Close">${ICON.x}</button><div class="fx-body">
     <h2>Edit wallpaper</h2>
     <div class="field"><label for="edTitle">Title</label><input id="edTitle" value="${esc(it.title)}" maxlength="80" autocomplete="off"></div>
     <div class="fields">
-      <div class="field"><label for="edCat">Category</label><select id="edCat">${cats.map(c => `<option${c === it.category ? " selected" : ""}>${esc(c)}</option>`).join("")}</select></div>
+      ${catField("edCat", it.category)}
       <div class="field"><label for="edTags">Tags</label><input id="edTags" value="${esc((it.tags || []).join(", "))}" placeholder="neon, city, night" autocomplete="off"></div>
     </div>
     <label class="chk"><input type="checkbox" id="edFeat" ${it.featured ? "checked" : ""}><span>Featured on the home page</span></label>
@@ -1394,7 +1467,8 @@ async function saveEdit() {
   const it = state.items.find(i => i.id === fx.id); if (!it) return fxDlg.close();
   const title = $("#edTitle").value.trim().replace(/\s+/g, " ").slice(0, 80);
   if (!title) { toast("Give the wallpaper a title.", true); $("#edTitle").focus(); return; }
-  const data = { title, category: $("#edCat").value, tags: parseTags($("#edTags").value), featured: $("#edFeat").checked };
+  const category = readCat("edCat"); if (category == null) return;
+  const data = { title, category, tags: parseTags($("#edTags").value), featured: $("#edFeat").checked };
   const keep = hasFocus(it) || !fx.reset ? { x: +fx.x.toFixed(3), y: +fx.y.toFixed(3) } : null;
   const focus = fx.reset ? null : (Math.abs(fx.x - focusOf(it).x) > .0005 || Math.abs(fx.y - focusOf(it).y) > .0005 || hasFocus(it)) ? keep : null;
   const btn = $("[data-fx-save]"); btn.disabled = true;
@@ -1556,6 +1630,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) addEve
   if (p.get("w")) { state.openId = p.get("w"); history.replaceState(null, "", location.pathname + HASH + encodeURIComponent(p.get("w"))); }
   else if (hw) state.openId = hw;
 }
+countVisit();
 $("#yr").textContent = new Date().getFullYear();
 console.log("Stillframe, designed and built by Aman Singh");
 
@@ -1563,6 +1638,7 @@ console.log("Stillframe, designed and built by Aman Singh");
 renderActions();
 if (demo) { state.items = demoItems(); state.loading = false; if (state.openId) { const id = state.openId; state.openId = null; setTimeout(() => openViewer(id, true), 50); } }
 renderAll();
+if (demo) state.stats = (() => { const days = new Map(); [14, 22, 9, 31, 27, 18, 25].forEach((v, i) => days.set(dayKey(Date.now() - (6 - i) * 864e5), { people: v, visits: v + 6 })); return { total: { people: 1284, visits: 2310 }, days }; })();
 if (configured && !demo) fbPromise = initFirebase().catch(e => { state.loading = false; renderAll(); toast("Could not connect to Firebase.", true); console.error(e); });
 else { state.loading = false; renderAll(); }
 if (location.hash === "#admin") adminEntry();

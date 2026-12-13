@@ -43,3 +43,7 @@ Upload `index.html` to a GitHub repo and enable Pages, or drag the folder into N
 ## Reports
 
 Visitors can flag a wallpaper from its detail view. Reports are written to a `reports` collection in Firestore (publish the updated `firestore.rules` so this works). Admins see a report count next to each wallpaper in the admin Library, and can read or delete reports in the Firebase console.
+
+## Visitor stats
+
+The admin panel shows visitors today, visitors all time and total visits at the bottom. Each browser is counted once per day, and each browser session adds one visit. Admins are not counted. Counts live in the Firestore `stats` collection, which only admins can read. Publish the latest `firestore.rules` for this to work.
