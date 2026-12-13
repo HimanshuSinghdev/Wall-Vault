@@ -617,6 +617,11 @@ dl.meta dd{margin:0;text-align:right;color:var(--text);font-weight:600}
 .thumb.fit img:not(.bgimg){object-fit:contain;z-index:1}
 .thumb .bgimg{position:absolute;inset:-14%;width:128%;height:128%;max-width:none;object-fit:cover;filter:blur(22px) brightness(.55) saturate(1.2);opacity:1;z-index:0;transition:none}
 .card:hover .thumb.fit img:not(.bgimg){transform:scale(1.03)}
+
+/* header spans the full width: logo in the left corner, actions in the right corner */
+.top .bar{max-width:none;padding-inline:max(28px,env(safe-area-inset-left)) max(28px,env(safe-area-inset-right))}
+@media (min-width:1500px){:root{--max:1760px}.grid:not(.portrait){grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}}
+@media (max-width:720px){.top .bar{padding-inline:16px}}
 </style>
 </head>
 <body>
