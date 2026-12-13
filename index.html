@@ -968,7 +968,7 @@ function pickOfDay() {
 const categories = () => ["All", ...new Set(state.items.map(i => i.category).filter(Boolean))];
 function tabVisible(id) {
   const n = state.items.length;
-  return id === "new" || (id === "collections" && n >= 4) || (id === "popular" && n >= 4) || (id === "featured" && state.items.some(i => i.featured)) || (id === "random" && n >= 4);
+  return id === "new" || (id === "collections" && n >= 4) || (id === "popular" && n >= 4) || id === "featured" || (id === "random" && n >= 4);
 }
 function renderTabs() {
   const tabs = TABS.filter(t => tabVisible(t[0]));
