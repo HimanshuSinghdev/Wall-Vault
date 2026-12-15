@@ -831,6 +831,9 @@ svg{display:block}
 .rp-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .rp-row .btn{height:48px}
 .btn.danger.sure{background:var(--error);border-color:var(--error);color:#1a0508}
+
+/* admin text fields show capitals as you type (saved the same way) */
+#edTitle,#edCatNew,#catNew,.rn,.q input{text-transform:capitalize}
 </style>
 </head>
 <body>
@@ -965,6 +968,7 @@ const pluralize = (n, w) => n + " " + w + (n === 1 ? "" : "s");
 const NEWCAT = "__new__";
 const dayKey = (t = Date.now()) => new Date(t + 19800000).toISOString().slice(0, 10); /* India date */
 const parseTags = s => [...new Set(String(s).split(",").map(t => t.trim().toLowerCase()).filter(Boolean))].slice(0, 8);
+const caps = v => String(v || "").replace(/(^|[\s\-\/(])(\p{L})(?!\p{Lu})/gu, (m, a, b) => a + b.toUpperCase());
 const cleanName = n => (n.replace(/\.[^.]+$/, "").replace(/\b\d{5,}\b/g, " ").replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim().replace(/\b\w/g, c => c.toUpperCase()).slice(0, 80)) || "Untitled";
 const GROUPS = [
   { id: "phone", label: "Mobile / Vertical", test: it => it.height > it.width },
@@ -1060,7 +1064,7 @@ async function initFirebase() {
   const q = fb.F.query(fb.F.collection(fb.db, "wallpapers"), fb.F.orderBy("createdAt", "desc"));
   fb.F.onSnapshot(q, snap => {
     const first = state.loading;
-    state.items = snap.docs.map(d => { const v = d.data(); return { id: d.id, ...v, tags: v.tags || [], downloads: v.downloads || 0, featured: !!v.featured, createdAt: v.createdAt?.toMillis?.() ?? Date.now() }; });
+    state.items = snap.docs.map(d => { const v = d.data(); return { id: d.id, ...v, title: caps(v.title), category: caps(v.category), tags: v.tags || [], downloads: v.downloads || 0, featured: !!v.featured, createdAt: v.createdAt?.toMillis?.() ?? Date.now() }; });
     state.loading = false;
     renderAll(false, !first);
     if (state.openId) { const id = state.openId; state.openId = null; if (state.items.some(i => i.id === id)) openViewer(id, true); else { toast("That wallpaper is no longer available.", true); history.replaceState(null, "", location.pathname + location.search); } }
@@ -1562,7 +1566,7 @@ const catList = extra => {
   return [...all, "Other"];
 };
 const catField = (id, cur, label = "Category") => `<div class="field"><label for="${id}">${label}</label><select id="${id}" data-catsel>${catList(cur).map(c => `<option${c === cur ? " selected" : ""}>${esc(c)}</option>`).join("")}<option value="${NEWCAT}">+ New category…</option></select><input id="${id}New" placeholder="Type the new category name" maxlength="30" autocomplete="off" hidden></div>`;
-const cleanCat = v => { v = String(v).trim().replace(/\s+/g, " ").slice(0, 30); return v ? v[0].toUpperCase() + v.slice(1) : ""; };
+const cleanCat = v => caps(String(v).trim().replace(/\s+/g, " ").slice(0, 30));
 function readCat(id) {
   const sel = $("#" + id); if (sel.value !== NEWCAT) return sel.value;
   const v = cleanCat($("#" + id + "New").value);
@@ -1629,7 +1633,7 @@ function wireAdmin() {
   $("#lib").addEventListener("click", onLibClick);
   $("#lib").addEventListener("change", async e => {
     const inp = e.target.closest("[data-rename]"); if (!inp) return;
-    const it = state.items.find(i => i.id === inp.dataset.rename), v = inp.value.trim().slice(0, 80);
+    const it = state.items.find(i => i.id === inp.dataset.rename), v = caps(inp.value.trim().replace(/\s+/g, " ").slice(0, 80));
     if (!it) return;
     if (!v || v === it.title) { inp.value = it.title; return; }
     try { await fb.F.updateDoc(fb.F.doc(fb.db, "wallpapers", it.id), { title: v }); toast("Renamed"); }
@@ -1757,7 +1761,7 @@ async function uploadAll() {
       if (file.size > CONFIG.cloudMB * 1048576) { q.opt = true; renderQueue(); try { file = await fitForCloudinary(file); } catch (e) { if (e.message !== "SEND_ORIGINAL") throw e; } q.opt = false; renderQueue(); }
       const r = await uploadToCloudinary(file, p => { q.progress = p; const bar = document.querySelector(`[data-qid="${q.id}"] [data-bar]`); if (bar) bar.style.width = Math.round(p * 100) + "%"; });
       await fb.F.addDoc(fb.F.collection(fb.db, "wallpapers"), {
-        title: q.title.trim() || "Untitled", category, tags,
+        title: caps(q.title.trim().replace(/\s+/g, " ")) || "Untitled", category, tags,
         url: r.secure_url, publicId: r.public_id, width: r.width, height: r.height, bytes: r.bytes, format: r.format,
         featured: false, downloads: 0,
         createdAt: fb.F.serverTimestamp()
@@ -1814,7 +1818,7 @@ function openEdit(id) {
 async function saveEdit() {
   if (!fx) return;
   const it = state.items.find(i => i.id === fx.id); if (!it) return fxDlg.close();
-  const title = $("#edTitle").value.trim().replace(/\s+/g, " ").slice(0, 80);
+  const title = caps($("#edTitle").value.trim().replace(/\s+/g, " ").slice(0, 80));
   if (!title) { toast("Give the wallpaper a title.", true); $("#edTitle").focus(); return; }
   const category = readCat("edCat"); if (category == null) return;
   const data = { title, category, tags: parseTags($("#edTags").value), featured: $("#edFeat").checked };
