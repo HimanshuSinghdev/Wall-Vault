@@ -1716,25 +1716,32 @@ function uploadToCloudinary(file, onProgress) {
     x.send(fd);
   });
 }
+async function decodeImage(file) {
+  if (window.createImageBitmap) { try { return await createImageBitmap(file); } catch {} }
+  const url = URL.createObjectURL(file);
+  try {
+    return await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error("decode")); i.src = url; });
+  } finally { setTimeout(() => URL.revokeObjectURL(url), 3000); }
+}
 async function fitForCloudinary(file) {
   const limit = CONFIG.cloudMB * 1048576;
   if (file.size <= limit) return file;
-  const url = URL.createObjectURL(file);
-  try {
-    const im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error("Could not read this image")); i.src = url; });
-    let w = im.naturalWidth, h = im.naturalHeight;
-    const c = document.createElement("canvas"), x = c.getContext("2d");
-    const blobAt = (q) => new Promise(r => c.toBlob(r, "image/jpeg", q));
-    for (let pass = 0; pass < 4; pass++) {
-      c.width = w; c.height = h; x.fillStyle = "#000"; x.fillRect(0, 0, w, h); x.drawImage(im, 0, 0, w, h);
-      for (const q of [.95, .9, .85, .8, .72]) {
-        const b = await blobAt(q);
-        if (b && b.size <= limit) return new File([b], file.name.replace(/\.[^.]+$/, "") + ".jpg", { type: "image/jpeg" });
-      }
-      w = Math.round(w * .85); h = Math.round(h * .85);
+  let im;
+  try { im = await decodeImage(file); }
+  catch { throw new Error(file.size <= 10 * 1048576 ? "SEND_ORIGINAL" : "This browser could not open the image to shrink it. Export it as a JPG under 10 MB"); }
+  let w = im.width || im.naturalWidth, h = im.height || im.naturalHeight;
+  const MAXPX = 60e6; if (w * h > MAXPX) { const k = Math.sqrt(MAXPX / (w * h)); w = Math.floor(w * k); h = Math.floor(h * k); }
+  const c = document.createElement("canvas"), x = c.getContext("2d");
+  const blobAt = q => new Promise(r => c.toBlob(r, "image/jpeg", q));
+  for (let pass = 0; pass < 5; pass++) {
+    c.width = w; c.height = h; x.fillStyle = "#000"; x.fillRect(0, 0, w, h); x.drawImage(im, 0, 0, w, h);
+    for (const q of [.95, .9, .85, .8, .72]) {
+      const b = await blobAt(q);
+      if (b && b.size <= limit) { im.close?.(); return new File([b], file.name.replace(/\.[^.]+$/, "") + ".jpg", { type: "image/jpeg" }); }
     }
-    throw new Error("Could not shrink this image enough. Export it as JPG");
-  } finally { URL.revokeObjectURL(url); }
+    w = Math.round(w * .85); h = Math.round(h * .85);
+  }
+  throw new Error("Could not shrink this image enough. Export it as a JPG under 10 MB");
 }
 async function uploadAll() {
   const category = readCat("cat"); if (category == null) return;
@@ -1747,7 +1754,7 @@ async function uploadAll() {
     q.status = "uploading"; q.progress = 0; renderQueue();
     try {
       let file = q.file;
-      if (file.size > CONFIG.cloudMB * 1048576) { q.opt = true; renderQueue(); file = await fitForCloudinary(file); q.opt = false; renderQueue(); }
+      if (file.size > CONFIG.cloudMB * 1048576) { q.opt = true; renderQueue(); try { file = await fitForCloudinary(file); } catch (e) { if (e.message !== "SEND_ORIGINAL") throw e; } q.opt = false; renderQueue(); }
       const r = await uploadToCloudinary(file, p => { q.progress = p; const bar = document.querySelector(`[data-qid="${q.id}"] [data-bar]`); if (bar) bar.style.width = Math.round(p * 100) + "%"; });
       await fb.F.addDoc(fb.F.collection(fb.db, "wallpapers"), {
         title: q.title.trim() || "Untitled", category, tags,
