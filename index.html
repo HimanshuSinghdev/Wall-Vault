@@ -810,6 +810,27 @@ svg{display:block}
 .dl.done .ic{display:none}
 .dl .ok{display:none}
 .dl.done .ok{display:grid}
+
+/* reports review */
+.lib-sum button{border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left}
+.lib-sum .warn{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 12px;border-radius:var(--pill);background:rgba(255,209,102,.14);color:var(--warn);font-weight:600;transition:background .2s}
+.lib-sum .warn:hover,.lib-sum .warn.on{background:rgba(255,209,102,.26)}
+.lr-meta button.pill{border:0;font:inherit;font-weight:600;cursor:pointer;transition:background .2s,transform .2s var(--ease)}
+.lr-meta button.pill.bad:hover{background:rgba(255,104,120,.24);transform:translateY(-1px)}
+.rp-item{display:flex;align-items:center;gap:14px;padding:12px;border-radius:14px;background:var(--bg-2)}
+.rp-item img{width:88px;height:56px;border-radius:10px;object-fit:cover;flex:none}
+.rp-item div{min-width:0;display:grid;gap:2px}
+.rp-item b{font:600 15px/20px var(--display);overflow-wrap:anywhere}
+.rp-item small{color:var(--text-3);font-size:13px}
+.rp-list{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.rp-list li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-radius:12px;border:1px solid var(--line)}
+.rp-list time{color:var(--text-3);font-size:13px}
+.rp-list .pill{display:inline-flex;align-items:center;height:26px;padding:0 11px;border-radius:var(--pill);background:var(--error-soft);color:var(--error);font-size:13px;font-weight:600}
+.rp-help{font-size:14px;line-height:1.55}
+.rp-acts{display:grid;gap:10px}
+.rp-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rp-row .btn{height:48px}
+.btn.danger.sure{background:var(--error);border-color:var(--error);color:#1a0508}
 </style>
 </head>
 <body>
@@ -1107,8 +1128,9 @@ function watchReports(on) {
   if (!on) { unsubReports?.(); unsubReports = null; state.reports = new Map(); return; }
   if (unsubReports || !fb) return;
   unsubReports = fb.F.onSnapshot(fb.F.collection(fb.db, "reports"), snap => {
-    const m = new Map(); snap.forEach(d => { const id = d.data().wallpaperId; m.set(id, (m.get(id) || 0) + 1); });
-    state.reports = m; if ($("#lib")) renderLib();
+    const m = new Map(), docs = [];
+    snap.forEach(d => { const v = d.data(); m.set(v.wallpaperId, (m.get(v.wallpaperId) || 0) + 1); docs.push({ id: d.id, wid: v.wallpaperId, reason: v.reason, at: v.createdAt?.toDate?.() || null }); });
+    state.reports = m; state.reportDocs = docs; if ($("#lib")) renderLib();
   }, () => {});
 }
 async function signIn() {
@@ -1600,6 +1622,7 @@ function wireAdmin() {
   drop.addEventListener("drop", e => addFiles([...e.dataTransfer.files]));
   $("#go").onclick = uploadAll;
   adminDlg.querySelector(".ad-tabs").addEventListener("click", e => { const t = e.target.closest("[data-adtab]"); if (!t) return; state.adTab = t.dataset.adtab; $("#adminBody").dataset.tab = state.adTab; adminDlg.querySelectorAll("[data-adtab]").forEach(b => b.setAttribute("aria-selected", String(b === t))); $("#adminBody").scrollTop = 0; });
+  $("#libSum").addEventListener("click", e => { if (!e.target.closest("[data-only-reported]")) return; state.libOnly = state.libOnly === "reported" ? "" : "reported"; renderLib(); });
   $("#libQ").addEventListener("input", e => { state.libQ = e.target.value; renderLib(); });
   $("#queue").addEventListener("input", e => { const r = e.target.closest("[data-qid]"); if (r && e.target.matches("input")) { const q = state.queue.find(x => x.id === r.dataset.qid); if (q) q.title = e.target.value; } });
   $("#queue").addEventListener("click", e => { const b = e.target.closest("[data-rm]"); if (!b || state.uploading) return; const q = state.queue.find(x => x.id === b.dataset.rm); if (q) URL.revokeObjectURL(q.preview); state.queue = state.queue.filter(x => x.id !== b.dataset.rm); renderQueue(); });
@@ -1647,13 +1670,15 @@ function renderQueue() {
 function renderLib() {
   const ul = $("#lib"); if (!ul) return;
   const all = state.items, qv = (state.libQ || "").trim().toLowerCase();
-  const list = qv ? all.filter(it => [it.title, it.category, ...(it.tags || [])].some(v => String(v || "").toLowerCase().includes(qv))) : all;
+  if (state.libOnly === "reported" && !state.reports.size) state.libOnly = "";
+  const base = state.libOnly === "reported" ? all.filter(it => state.reports.get(it.id)) : all;
+  const list = qv ? base.filter(it => [it.title, it.category, ...(it.tags || [])].some(v => String(v || "").toLowerCase().includes(qv))) : base;
   $("#libN").textContent = all.length ? String(all.length) : ""; const n2 = $("#libN2"); if (n2) n2.textContent = all.length ? String(all.length) : "";
   const feat = all.filter(i => i.featured).length, rep = [...state.reports.values()].reduce((a, b) => a + b, 0);
-  $("#libSum").innerHTML = all.length ? `<span>${pluralize(all.length, "wallpaper")}</span><span>${feat} featured</span>${rep ? `<span class="warn">${pluralize(rep, "report")}</span>` : ""}` : "";
+  $("#libSum").innerHTML = all.length ? `<span>${pluralize(all.length, "wallpaper")}</span><span>${feat} featured</span>${rep ? `<button class="warn${state.libOnly === "reported" ? " on" : ""}" data-only-reported aria-pressed="${state.libOnly === "reported"}">${pluralize(rep, "report")}${state.libOnly === "reported" ? ", tap to show all" : ", review"}</button>` : ""}` : "";
   ul.innerHTML = list.length ? list.map(it => `<li class="lr">
     <img src="${esc(thumb(it.url, 240))}" alt="" loading="lazy">
-    <div class="lr-info"><input class="rn" data-rename="${esc(it.id)}" value="${esc(it.title)}" maxlength="80" aria-label="Wallpaper title"><div class="lr-meta"><span class="pill">${esc(it.category || "Uncategorised")}</span><span>${fmtNum(it.downloads || 0)} downloads</span>${it.featured ? `<span class="pill on">Featured</span>` : ""}${state.reports.get(it.id) ? `<span class="pill bad">${pluralize(state.reports.get(it.id), "report")}</span>` : ""}</div></div>
+    <div class="lr-info"><input class="rn" data-rename="${esc(it.id)}" value="${esc(it.title)}" maxlength="80" aria-label="Wallpaper title"><div class="lr-meta"><span class="pill">${esc(it.category || "Uncategorised")}</span><span>${fmtNum(it.downloads || 0)} downloads</span>${it.featured ? `<span class="pill on">Featured</span>` : ""}${state.reports.get(it.id) ? `<button class="pill bad" data-reports="${esc(it.id)}" aria-label="Review ${pluralize(state.reports.get(it.id), "report")}">${pluralize(state.reports.get(it.id), "report")}, review</button>` : ""}</div></div>
     <div class="acts">
       <button class="ab" data-edit="${esc(it.id)}" aria-label="Edit ${esc(it.title)}" title="Edit">${ICON.edit}</button>
       <button class="ab" data-star="${esc(it.id)}" aria-pressed="${!!it.featured}" aria-label="${it.featured ? "Remove from featured" : "Feature this wallpaper"}" title="${it.featured ? "Featured" : "Feature"}">${it.featured ? ICON.starFill : ICON.star}</button>
@@ -1663,6 +1688,7 @@ function renderLib() {
 }
 let confirmTimer;
 async function onLibClick(e) {
+  const rp = e.target.closest("[data-reports]"); if (rp) return openReports(rp.dataset.reports);
   const ed = e.target.closest("[data-edit]"); if (ed) return openEdit(ed.dataset.edit);
   const s = e.target.closest("[data-star]");
   if (s) {
@@ -1756,7 +1782,7 @@ function fxUpdate() {
 }
 function openEdit(id) {
   const it = state.items.find(i => i.id === id); if (!it) return;
-  const f = focusOf(it); fx = { id, it, x: f.x, y: f.y, reset: false };
+  rpId = null; const f = focusOf(it); fx = { id, it, x: f.x, y: f.y, reset: false };
   const a = it.width / it.height, src = esc(thumb(it.url, 900));
   fxDlg.innerHTML = `<div class="sheet fx-sheet"><button class="close" data-close aria-label="Close">${ICON.x}</button><div class="fx-body">
     <h2>Edit wallpaper</h2>
@@ -1795,7 +1821,45 @@ async function saveEdit() {
     fxDlg.close();
   } catch (e) { btn.disabled = false; toast("Could not save. Check your Firestore rules.", true); console.error(e); }
 }
+const REASON = { copyright: "Copyright issue", inappropriate: "Inappropriate", "low-quality": "Broken or low quality", other: "Something else" };
+const ago = d => { if (!d) return "just now"; const m = Math.max(1, Math.round((Date.now() - d) / 6e4)); return m < 60 ? m + " min ago" : m < 1440 ? Math.round(m / 60) + " h ago" : Math.round(m / 1440) + " d ago"; };
+let rpId = null, rpSure = false;
+function openReports(id) {
+  const it = state.items.find(i => i.id === id); if (!it) return;
+  rpId = id; rpSure = false; fx = null;
+  const list = (state.reportDocs || []).filter(r => r.wid === id).sort((a, b) => (b.at || 0) - (a.at || 0));
+  fxDlg.innerHTML = `<div class="sheet fx-sheet"><button class="close" data-close aria-label="Close">${ICON.x}</button><div class="fx-body">
+    <h2>Reports</h2>
+    <div class="rp-item"><img src="${esc(thumb(it.url, 240))}" alt=""><div><b>${esc(it.title)}</b><small>${esc(it.category || "")}, ${pluralize(list.length, "report")}</small></div></div>
+    <ul class="rp-list">${list.map(r => `<li><span class="pill bad">${esc(REASON[r.reason] || r.reason || "Other")}</span><time>${ago(r.at)}</time></li>`).join("") || `<li class="note-empty">No open reports.</li>`}</ul>
+    <p class="rp-help">Look at the wallpaper. If it is fine, dismiss the reports and it stays up. If it is a problem, remove it, or edit it and then dismiss.</p>
+    <div class="rp-acts">
+      <button class="btn primary block" data-rp-dismiss ${list.length ? "" : "disabled"}>Keep it, dismiss reports</button>
+      <div class="rp-row"><button class="btn" data-rp-edit>Edit wallpaper</button><button class="btn danger" data-rp-del>Remove it</button></div>
+    </div></div></div>`;
+  if (!fxDlg.open) fxDlg.showModal();
+}
+async function dismissReports(id) {
+  const docs = (state.reportDocs || []).filter(r => r.wid === id);
+  if (demo) { state.reportDocs = (state.reportDocs || []).filter(r => r.wid !== id); state.reports.delete(id); renderLib(); return; }
+  await Promise.all(docs.map(r => fb.F.deleteDoc(fb.F.doc(fb.db, "reports", r.id))));
+}
+async function onReportAction(e) {
+  if (e.target.closest("[data-rp-edit]")) { const id = rpId; fxDlg.close(); return openEdit(id); }
+  if (e.target.closest("[data-rp-dismiss]")) {
+    try { await dismissReports(rpId); toast("Reports dismissed"); fxDlg.close(); } catch (err) { toast("Could not dismiss. Check your Firestore rules.", true); console.error(err); }
+    return;
+  }
+  const d = e.target.closest("[data-rp-del]"); if (!d) return;
+  if (!rpSure) { rpSure = true; d.textContent = "Tap to confirm"; d.classList.add("sure"); return; }
+  try {
+    if (demo) { state.items = state.items.filter(i => i.id !== rpId); await dismissReports(rpId); renderAll(false, true); }
+    else { await fb.F.deleteDoc(fb.F.doc(fb.db, "wallpapers", rpId)); await dismissReports(rpId).catch(() => {}); }
+    toast("Wallpaper removed"); fxDlg.close();
+  } catch (err) { toast("Could not remove. Check your Firestore rules.", true); console.error(err); }
+}
 fxDlg.addEventListener("click", e => {
+  if (rpId && !fx) return e.target.closest("[data-close]") || e.target === fxDlg ? fxDlg.close() : onReportAction(e);
   if (e.target.closest("[data-close]") || e.target === fxDlg) return fxDlg.close();
   const p = e.target.closest("[data-fxp]"); if (p) { const [x, y] = p.dataset.fxp.split(",").map(Number); fx.x = x; fx.y = y; return fxUpdate(); }
   if (e.target.closest("[data-fx-save]")) return saveEdit();
@@ -1952,7 +2016,7 @@ console.log("Stillframe, designed and built by Aman Singh");
 
 /* ---------- boot ---------- */
 renderActions();
-if (demo) { state.items = demoItems(); state.loading = false; if (state.openId) { const id = state.openId; state.openId = null; setTimeout(() => openViewer(id, true), 50); } }
+if (demo) { state.items = demoItems(); state.loading = false; { const it = state.items; const mk = (i, reason, ago) => ({ id: "r" + Math.random(), wid: it[i].id, reason, at: new Date(Date.now() - ago * 36e5) }); state.reportDocs = [mk(3, "copyright", 5), mk(3, "low-quality", 30), mk(5, "other", 70)]; state.reports = new Map([[it[3].id, 2], [it[5].id, 1]]); } if (state.openId) { const id = state.openId; state.openId = null; setTimeout(() => openViewer(id, true), 50); } }
 renderAll();
 if (demo) state.stats = (() => { const days = new Map(); [14, 22, 9, 31, 27, 18, 25].forEach((v, i) => days.set(dayKey(Date.now() - (6 - i) * 864e5), { people: v, visits: v + 6 })); return { total: { people: 1284, visits: 2310 }, days }; })();
 if (configured && !demo) fbPromise = initFirebase().catch(e => { state.loading = false; renderAll(); toast("Could not connect to Firebase.", true); console.error(e); });
