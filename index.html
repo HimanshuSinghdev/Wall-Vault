@@ -1482,19 +1482,44 @@ async function copyLink(id) {
   try { await navigator.clipboard.writeText(url); toast("Link copied"); }
   catch { try { if (navigator.share) await navigator.share({ url }); else prompt("Copy this link", url); } catch {} }
 }
+function saveBlob(blob, name) {
+  const href = URL.createObjectURL(blob);
+  const a = document.createElement("a"); a.href = href; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(href), 8000);
+}
+/* cut the size in the browser when Cloudinary cannot (or will not) do it */
+async function renderLocal(it, w, h) {
+  const im = await new Promise((res, rej) => { const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => res(i); i.onerror = () => rej(new Error("original did not load")); i.src = it.url; });
+  const iw = im.naturalWidth, ih = im.naturalHeight, f = focusOf(it);
+  const k = Math.max(w / iw, h / ih), cw = w / k, ch = h / k;
+  const sx = Math.min(Math.max(f.x * iw - cw / 2, 0), iw - cw), sy = Math.min(Math.max(f.y * ih - ch / 2, 0), ih - ch);
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  const x = c.getContext("2d"); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high";
+  x.drawImage(im, sx, sy, cw, ch, 0, 0, w, h);
+  const blob = await new Promise(r => c.toBlob(r, "image/jpeg", .95));
+  if (!blob) throw new Error("could not encode");
+  return blob;
+}
 async function downloadRes(it, w, h, btn) {
   btn.classList.add("busy");
-  const name = resFile(it, w, h);
+  const name = resFile(it, w, h) + ".jpg";
+  toast(`Preparing ${w} × ${h}…`);
+  let blob = null;
   try {
     const r = await fetch(resUrl(it, w, h), { mode: "cors" });
-    if (!r.ok) throw new Error("HTTP " + r.status);
-    const href = URL.createObjectURL(await r.blob());
-    const a = document.createElement("a"); a.href = href; a.download = name + ".jpg"; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(href), 5000);
+    if (!r.ok) throw new Error("Cloudinary " + r.status + " " + (r.headers.get("x-cld-error") || ""));
+    const b = await r.blob();
+    if (!b.size || !b.type.startsWith("image/")) throw new Error("Cloudinary sent " + (b.type || "no image"));
+    blob = b;
   } catch (e) {
-    const a = document.createElement("a"); a.href = resUrl(it, w, h, name); a.download = name + ".jpg"; a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove();
+    console.warn("Cloudinary resize failed, resizing in the browser:", e.message);
+    try { blob = await renderLocal(it, w, h); } catch (e2) { console.warn("Local resize failed:", e2.message); }
   }
-  toast(`Downloading ${w} × ${h}`);
+  if (blob) { saveBlob(blob, name); toast(`Downloaded ${w} × ${h}`); }
+  else {
+    const a = document.createElement("a"); a.href = dlUrl(it); a.download = ""; a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove();
+    toast("Could not make that size, so the original is downloading instead", true);
+  }
   countDownload(it.id);
   btn.classList.remove("busy");
 }
