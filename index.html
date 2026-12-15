@@ -833,7 +833,7 @@ svg{display:block}
 .btn.danger.sure{background:var(--error);border-color:var(--error);color:#1a0508}
 
 /* admin text fields show capitals as you type (saved the same way) */
-#edTitle,#edCatNew,#catNew,.rn,.q input{text-transform:capitalize}
+#edTitle,#edCatNew,#catNew,#edTags,#tags,.rn,.q input{text-transform:capitalize}
 </style>
 </head>
 <body>
@@ -967,8 +967,9 @@ const coverScale = (it, w, h) => Math.max(w / it.width, h / it.height);
 const pluralize = (n, w) => n + " " + w + (n === 1 ? "" : "s");
 const NEWCAT = "__new__";
 const dayKey = (t = Date.now()) => new Date(t + 19800000).toISOString().slice(0, 10); /* India date */
-const parseTags = s => [...new Set(String(s).split(",").map(t => t.trim().toLowerCase()).filter(Boolean))].slice(0, 8);
 const caps = v => String(v || "").replace(/(^|[\s\-\/(])(\p{L})(?!\p{Lu})/gu, (m, a, b) => a + b.toUpperCase());
+const uniqCI = a => { const seen = new Set(); return a.filter(t => { const k = t.toLowerCase(); return seen.has(k) ? false : (seen.add(k), true); }); };
+const parseTags = s => uniqCI(String(s).split(",").map(t => caps(t.trim().replace(/\s+/g, " "))).filter(Boolean)).slice(0, 8);
 const cleanName = n => (n.replace(/\.[^.]+$/, "").replace(/\b\d{5,}\b/g, " ").replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim().replace(/\b\w/g, c => c.toUpperCase()).slice(0, 80)) || "Untitled";
 const GROUPS = [
   { id: "phone", label: "Mobile / Vertical", test: it => it.height > it.width },
@@ -1036,7 +1037,7 @@ const demoItems = () => {
   return names.map(([title, category], i) => {
     const portrait = i % 4 === 3, wide = i === 5, w = portrait ? 1440 : wide ? 5120 : i === 8 ? 7680 : 3840, h = portrait ? 3120 : wide ? 1440 : i === 8 ? 4320 : 2160, h1 = (i * 47 + 90) % 360, h2 = (h1 + 70) % 360;
     const s = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${w} ${h}'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='hsl(${h1} 60% 16%)'/><stop offset='1' stop-color='hsl(${h2} 65% 36%)'/></linearGradient><radialGradient id='r' cx='.7' cy='.3' r='.6'><stop offset='0' stop-color='hsl(${h2} 85% 62%)' stop-opacity='.7'/><stop offset='1' stop-color='hsl(${h2} 85% 62%)' stop-opacity='0'/></radialGradient></defs><rect width='100%' height='100%' fill='url(#g)'/><rect width='100%' height='100%' fill='url(#r)'/></svg>`;
-    return { id: "d" + i, title, category, tags: [category.toLowerCase(), i % 2 ? "minimal" : "neon", "demo"], url: "data:image/svg+xml;utf8," + encodeURIComponent(s), width: w, height: h, bytes: 1800000 + i * 210000, format: "jpg", featured: i % 5 === 0, downloads: (i * 137) % 1900, createdAt: Date.now() - i * 86400000 };
+    return { id: "d" + i, title, category, tags: [category.toLowerCase(), i % 2 ? "minimal" : "neon", "demo"].map(caps), url: "data:image/svg+xml;utf8," + encodeURIComponent(s), width: w, height: h, bytes: 1800000 + i * 210000, format: "jpg", featured: i % 5 === 0, downloads: (i * 137) % 1900, createdAt: Date.now() - i * 86400000 };
   });
 };
 
@@ -1064,7 +1065,7 @@ async function initFirebase() {
   const q = fb.F.query(fb.F.collection(fb.db, "wallpapers"), fb.F.orderBy("createdAt", "desc"));
   fb.F.onSnapshot(q, snap => {
     const first = state.loading;
-    state.items = snap.docs.map(d => { const v = d.data(); return { id: d.id, ...v, title: caps(v.title), category: caps(v.category), tags: v.tags || [], downloads: v.downloads || 0, featured: !!v.featured, createdAt: v.createdAt?.toMillis?.() ?? Date.now() }; });
+    state.items = snap.docs.map(d => { const v = d.data(); return { id: d.id, ...v, title: caps(v.title), category: caps(v.category), tags: uniqCI((v.tags || []).map(caps).filter(Boolean)), downloads: v.downloads || 0, featured: !!v.featured, createdAt: v.createdAt?.toMillis?.() ?? Date.now() }; });
     state.loading = false;
     renderAll(false, !first);
     if (state.openId) { const id = state.openId; state.openId = null; if (state.items.some(i => i.id === id)) openViewer(id, true); else { toast("That wallpaper is no longer available.", true); history.replaceState(null, "", location.pathname + location.search); } }
