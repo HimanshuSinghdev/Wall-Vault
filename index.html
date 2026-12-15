@@ -889,7 +889,8 @@ const CONFIG = {
   },
   cloudinary: { cloudName: "nq3cwpk3", uploadPreset: "wtl1thcd" },
   categories: ["Abstract","Nature","Space","Dark","Minimal","City","Cars","Anime","Games","Movies","TV Shows","Superheroes","Technology","Animals","Architecture","Sports","Music","Fantasy","Sci-Fi","Travel","Other"],
-  maxMB: 10
+  maxMB: 20,
+  cloudMB: 9.5 /* Cloudinary free plan rejects files over 10 MB, so bigger ones are re-encoded first */
 };
 
 const configured = !Object.values({a:CONFIG.firebase.apiKey,b:CONFIG.cloudinary.cloudName,c:CONFIG.adminEmails[0]}).some(v => v.startsWith("YOUR"));
@@ -1633,7 +1634,7 @@ function renderQueue() {
     <img src="${q.preview}" alt="">
     <div style="min-width:0">
       <input value="${esc(q.title)}" aria-label="Title" maxlength="80" ${q.status === "ready" ? "" : "disabled"}>
-      <div class="st ${q.status === "error" ? "err" : q.status === "done" ? "ok" : q.status === "ready" && q.w && Math.max(q.w, q.h) < 1920 ? "warn" : ""}">${q.status === "error" ? esc(q.error) : q.status === "done" ? "Uploaded" : q.status === "uploading" ? "Uploading" : q.w ? (Math.max(q.w, q.h) < 1920 ? `Low resolution, ${q.w} × ${q.h}. HD or larger looks best.` : `${q.w} × ${q.h}, ${fmtBytes(q.file.size)}`) : fmtBytes(q.file.size)}</div>
+      <div class="st ${q.status === "error" ? "err" : q.status === "done" ? "ok" : q.status === "ready" && q.w && Math.max(q.w, q.h) < 1920 ? "warn" : ""}">${q.status === "error" ? esc(q.error) : q.status === "done" ? "Uploaded" : q.status === "uploading" ? (q.opt ? "Optimising to fit, then uploading" : "Uploading") : q.w ? (Math.max(q.w, q.h) < 1920 ? `Low resolution, ${q.w} × ${q.h}. HD or larger looks best.` : `${q.w} × ${q.h}, ${fmtBytes(q.file.size)}`) : fmtBytes(q.file.size)}</div>
       ${q.status === "uploading" ? `<div class="bar-p"><i data-bar style="width:${Math.round(q.progress * 100)}%"></i></div>` : ""}
     </div>
     <button class="x" data-rm="${q.id}" aria-label="Remove" ${state.uploading ? "disabled" : ""}>${ICON.x}</button>
@@ -1689,6 +1690,26 @@ function uploadToCloudinary(file, onProgress) {
     x.send(fd);
   });
 }
+async function fitForCloudinary(file) {
+  const limit = CONFIG.cloudMB * 1048576;
+  if (file.size <= limit) return file;
+  const url = URL.createObjectURL(file);
+  try {
+    const im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error("Could not read this image")); i.src = url; });
+    let w = im.naturalWidth, h = im.naturalHeight;
+    const c = document.createElement("canvas"), x = c.getContext("2d");
+    const blobAt = (q) => new Promise(r => c.toBlob(r, "image/jpeg", q));
+    for (let pass = 0; pass < 4; pass++) {
+      c.width = w; c.height = h; x.fillStyle = "#000"; x.fillRect(0, 0, w, h); x.drawImage(im, 0, 0, w, h);
+      for (const q of [.95, .9, .85, .8, .72]) {
+        const b = await blobAt(q);
+        if (b && b.size <= limit) return new File([b], file.name.replace(/\.[^.]+$/, "") + ".jpg", { type: "image/jpeg" });
+      }
+      w = Math.round(w * .85); h = Math.round(h * .85);
+    }
+    throw new Error("Could not shrink this image enough. Export it as JPG");
+  } finally { URL.revokeObjectURL(url); }
+}
 async function uploadAll() {
   const category = readCat("cat"); if (category == null) return;
   const tags = parseTags($("#tags").value);
@@ -1699,7 +1720,9 @@ async function uploadAll() {
   for (const q of todo) {
     q.status = "uploading"; q.progress = 0; renderQueue();
     try {
-      const r = await uploadToCloudinary(q.file, p => { q.progress = p; const bar = document.querySelector(`[data-qid="${q.id}"] [data-bar]`); if (bar) bar.style.width = Math.round(p * 100) + "%"; });
+      let file = q.file;
+      if (file.size > CONFIG.cloudMB * 1048576) { q.opt = true; renderQueue(); file = await fitForCloudinary(file); q.opt = false; renderQueue(); }
+      const r = await uploadToCloudinary(file, p => { q.progress = p; const bar = document.querySelector(`[data-qid="${q.id}"] [data-bar]`); if (bar) bar.style.width = Math.round(p * 100) + "%"; });
       await fb.F.addDoc(fb.F.collection(fb.db, "wallpapers"), {
         title: q.title.trim() || "Untitled", category, tags,
         url: r.secure_url, publicId: r.public_id, width: r.width, height: r.height, bytes: r.bytes, format: r.format,
