@@ -834,6 +834,12 @@ svg{display:block}
 
 /* admin text fields show capitals as you type (saved the same way) */
 #edTitle,#edCatNew,#catNew,#edTags,#tags,.rn,.q input{text-transform:capitalize}
+
+/* magnetic buttons */
+.btn,.dl,.icon-btn,.vp-sb,.vp-close,.vp-rtab,.vp-chip,.pg,.tab{translate:var(--mx,0) var(--my,0);transition-property:translate,background-color,color,border-color,box-shadow,transform,opacity;transition-duration:.55s,.2s,.2s,.2s,.2s,.3s,.2s;transition-timing-function:cubic-bezier(.34,1.56,.64,1),ease,ease,ease,ease,var(--ease),ease}
+.mag-on{transition-duration:.12s,.2s,.2s,.2s,.2s,.3s,.2s!important;transition-timing-function:linear,ease,ease,ease,ease,var(--ease),ease!important}
+.mag-on:not(.vp-chip):not(.pg):not(.tab){box-shadow:0 10px 24px -10px var(--accent-glow)}
+@media (prefers-reduced-motion:reduce){.btn,.dl,.icon-btn,.vp-sb,.vp-close,.vp-rtab,.vp-chip,.pg,.tab{translate:none}}
 </style>
 </head>
 <body>
@@ -2047,6 +2053,30 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) addEve
   if (p.get("w")) { state.openId = p.get("w"); history.replaceState(null, "", location.pathname + HASH + encodeURIComponent(p.get("w"))); }
   else if (hw) state.openId = hw;
 }
+/* magnetic buttons: they lean toward the cursor on mouse devices */
+function initMagnet() {
+  if (!matchMedia("(hover:hover) and (pointer:fine)").matches || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  const SEL = ".btn:not(:disabled),.dl,.icon-btn,.vp-sb,.vp-close,.vp-rtab,.vp-chip,.pg,.tab", REACH = 36, PULL = .32, MAX = 9;
+  let cur = null, raf = 0, px = 0, py = 0;
+  const reset = el => { if (!el) return; el.style.setProperty("--mx", "0px"); el.style.setProperty("--my", "0px"); el.classList.remove("mag-on"); };
+  const frame = () => {
+    raf = 0;
+    const t = document.elementFromPoint(px, py)?.closest?.(SEL) || null;
+    let el = t;
+    if (!el && cur) { const r = cur.getBoundingClientRect(); if (px > r.left - REACH && px < r.right + REACH && py > r.top - REACH && py < r.bottom + REACH) el = cur; }
+    if (el !== cur) { reset(cur); cur = el; }
+    if (!cur) return;
+    const r = cur.getBoundingClientRect(), dx = px - (r.left + r.width / 2), dy = py - (r.top + r.height / 2);
+    const k = Math.min(1, Math.max(r.width, r.height) > 120 ? .5 : 1);
+    cur.classList.add("mag-on");
+    cur.style.setProperty("--mx", Math.max(-MAX, Math.min(MAX, dx * PULL * k)).toFixed(1) + "px");
+    cur.style.setProperty("--my", Math.max(-MAX, Math.min(MAX, dy * PULL * k)).toFixed(1) + "px");
+  };
+  document.addEventListener("pointermove", e => { if (e.pointerType !== "mouse") return; px = e.clientX; py = e.clientY; if (!raf) raf = requestAnimationFrame(frame); }, { passive: true });
+  document.addEventListener("pointerleave", () => { reset(cur); cur = null; }, true);
+  window.addEventListener("blur", () => { reset(cur); cur = null; });
+}
+initMagnet();
 countVisit();
 $("#yr").textContent = new Date().getFullYear();
 console.log("Stillframe, designed and built by Aman Singh");
