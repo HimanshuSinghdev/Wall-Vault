@@ -1086,6 +1086,7 @@ function onAuth(user) {
   const isAdmin = !!user && user.emailVerified && CONFIG.adminEmails.some(e => e.toLowerCase() === user.email.toLowerCase());
   if (user && !isAdmin) { authSeen(); toast("That account is not an admin.", true); fb.A.signOut(fb.auth); return; }
   state.user = user; state.isAdmin = isAdmin;
+  if (isAdmin) { try { localStorage.setItem("sf-admin", "1"); } catch {} }
   renderActions();
   if (isAdmin && popupLogin) { popupLogin = false; openAdmin(); }
   watchReports(isAdmin); watchStats(isAdmin);
@@ -1106,6 +1107,8 @@ async function countVisit() {
   if (demo || !configured) return;
   try {
     if (sessionStorage.getItem("sf-counted")) return;
+    /* never count the owner: known admin device, admin link, or a local/preview copy */
+    if (localStorage.getItem("sf-admin") || location.hash === "#admin" || /^(localhost|127\.|0\.0\.0\.0)/.test(location.hostname) || location.protocol === "file:") return;
     await Promise.all([fbPromise, authReady]);
     if (!fb || state.isAdmin) return;
     sessionStorage.setItem("sf-counted", "1");

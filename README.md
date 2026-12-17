@@ -47,3 +47,12 @@ Visitors can flag a wallpaper from its detail view. Reports are written to a `re
 ## Visitor stats
 
 The admin panel shows visitors today, visitors all time and total visits at the bottom. Each browser is counted once per day, and each browser session adds one visit. Admins are not counted. Counts live in the Firestore `stats` collection, which only admins can read. Publish the latest `firestore.rules` for this to work.
+
+## Auto-publish Firestore rules
+
+Every push that changes `firestore.rules` is published by GitHub Actions. One-time setup:
+1. Google Cloud Console → IAM → Service Accounts → create one, give it the **Firebase Rules Admin** role (project `wall-vault-a8b86`), then Keys → Add key → JSON.
+2. GitHub repo → Settings → Secrets and variables → Actions → New secret named `FIREBASE_SERVICE_ACCOUNT`, paste the whole JSON.
+3. Run the workflow once from the Actions tab (or push any rules change).
+
+Your own visits are not counted: once you sign in as admin on a device it is remembered, and `#admin` links and localhost are ignored.
