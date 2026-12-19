@@ -880,6 +880,13 @@ svg{display:block}
 .fx-body{grid-template-columns:minmax(0,1fr)}.fx-sheet{overflow-x:hidden}
 .mu-now{min-width:0}.mu-now div{flex:1;min-width:0}
 .mu-audio{min-width:0;max-width:100%}
+.mu-loop{display:grid;gap:14px;padding-top:4px}
+.mu-loop h3{font:700 11.5px/16px var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--text-3)}
+.mu-loop p{font-size:14px;line-height:21px}
+.mu-sl{display:grid;gap:8px}
+.mu-sh{display:flex;align-items:center;gap:10px}.mu-sh label{font-weight:600;font-size:14px}.mu-sh b{color:var(--accent-text);font-variant-numeric:tabular-nums;font-size:14px;margin-right:auto}
+.mu-sh .btn{height:34px;padding:0 14px;font-size:13px}
+.mu-sl input{width:100%;accent-color:var(--accent);height:24px}
 </style>
 </head>
 <body>
@@ -2126,7 +2133,14 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) addEve
 /* ---------- background music ---------- */
 /* plays quietly in the background for everyone: no button, no title, no volume control */
 const musicDlg = $("#musicDlg");
-const MUSIC = { el: null, on: false, hold: false, fadeT: 0 };
+const MUSIC = { el: null, on: false, hold: false, fadeT: 0, loopT: 0 };
+const loopOf = () => { const m = state.music, s = Math.max(0, +m?.start || 0), e = +m?.end || 0; return { s, e: e > s + 1 ? e : 0 }; };
+function applyLoop(a) {
+  const { s, e } = loopOf(); clearInterval(MUSIC.loopT);
+  a.loop = !s && !e;
+  if (a.loop) return;
+  MUSIC.loopT = setInterval(() => { if (a.paused) return; const end = e || a.duration; if (end && a.currentTime >= end - 0.12) a.currentTime = s; }, 100);
+}
 const saveData = () => !!navigator.connection?.saveData;
 function fadeTo(a, to, ms, done) {
   clearInterval(MUSIC.fadeT);
@@ -2140,18 +2154,21 @@ function musicAudio() {
   if (MUSIC.el) return MUSIC.el;
   const a = new Audio(); a.loop = true; a.preload = "none"; a.volume = 0;
   a.addEventListener("error", () => { MUSIC.on = false; });
+  a.addEventListener("ended", () => { if (!a.loop) { a.currentTime = loopOf().s; a.play().catch(() => {}); } });
   return (MUSIC.el = a);
 }
 async function musicStart() {
   if (!state.music || MUSIC.hold || MUSIC.on || saveData()) return;
   const a = musicAudio();
-  if (a.dataset.src !== state.music.url) { a.src = state.music.url; a.dataset.src = state.music.url; }
+  if (a.dataset.src !== state.music.url) { a.src = state.music.url; a.dataset.src = state.music.url; try { a.currentTime = loopOf().s; } catch {} }
+  applyLoop(a);
   try { a.volume = 0; await a.play(); MUSIC.on = true; fadeTo(a, 1, 700); } catch { MUSIC.on = false; }
 }
 function applyMusic() {
   const a = MUSIC.el;
-  if (!state.music) { if (a) { clearInterval(MUSIC.fadeT); a.pause(); delete a.dataset.src; a.removeAttribute("src"); a.load(); } MUSIC.on = false; return; }
+  if (!state.music) { if (a) { clearInterval(MUSIC.fadeT); clearInterval(MUSIC.loopT); a.pause(); delete a.dataset.src; a.removeAttribute("src"); a.load(); } MUSIC.on = false; return; }
   if (a && a.dataset.src && a.dataset.src !== state.music.url) { a.pause(); delete a.dataset.src; a.removeAttribute("src"); MUSIC.on = false; }
+  if (a && a.dataset.src === state.music.url) { applyLoop(a); const { s, e } = loopOf(); if (MUSIC.on && (a.currentTime < s || (e && a.currentTime > e))) a.currentTime = s; }
   musicStart(); /* works at once if the browser allows it, otherwise on the first tap below */
 }
 /* browsers only allow sound after a tap or key press, so retry on the first one */
@@ -2166,6 +2183,7 @@ document.addEventListener("visibilitychange", () => {
   if (document.hidden) a.pause(); else a.play().catch(() => {});
 });
 /* admin: choose the song */
+const fmtT = t => Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0");
 const fmtMB = b => (b / 1048576).toFixed(1) + " MB";
 function renderMusic(prog, err) {
   const d = state.musicDoc, on = d && d.enabled !== false;
@@ -2173,7 +2191,12 @@ function renderMusic(prog, err) {
     <h2>Background music</h2>
     <p>One song plays on a loop for every visitor at full volume. Visitors cannot see or change it. Browsers only allow sound after the first tap or key press, so it starts then.</p>
     ${d ? `<div class="mu-now"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg></span><div><b>${esc(d.name || "Background music")}</b><small>${d.bytes ? fmtMB(d.bytes) + " · " : ""}${on ? "Playing for visitors" : "Turned off"}</small></div></div>
-    <audio class="mu-audio" controls preload="none" src="${esc(d.url)}"></audio>` : `<div class="mu-now"><div><b>No song yet</b><small>Pick an MP3, M4A, OGG or WAV up to ${CONFIG.musicMB} MB.</small></div></div>`}
+    <audio class="mu-audio" id="muAudio" controls preload="metadata" src="${esc(d.url)}"></audio>
+    <div class="mu-loop"><h3>Loop section</h3>
+      <p>Choose which part of the song repeats. Move the sliders, or play the song above and tap "Use current time".</p>
+      ${["start", "end"].map(k => `<div class="mu-sl"><div class="mu-sh"><label for="mu-${k}">${k === "start" ? "Start" : "End"}</label><b id="mu-${k}-t">${k === "start" ? fmtT(d.start || 0) : d.end ? fmtT(d.end) : "Song end"}</b><button class="btn sm" data-mu-now="${k}">Use current time</button></div><input type="range" id="mu-${k}" data-mu-sl="${k}" min="0" max="${Math.max(60, d.end || 0, d.start || 0)}" step="0.5" value="${k === "start" ? d.start || 0 : d.end || 0}"></div>`).join("")}
+      <div class="mu-row"><button class="btn" data-mu-prev>Preview loop</button><button class="btn primary" data-mu-save>Save loop</button></div>
+    </div>` : `<div class="mu-now"><div><b>No song yet</b><small>Pick an MP3, M4A, OGG or WAV up to ${CONFIG.musicMB} MB.</small></div></div>`}
     ${prog != null ? `<div class="mu-bar"><i id="muBar" style="width:${Math.round(prog * 100)}%"></i></div>` : ""}
     ${err ? `<p class="mu-err" role="alert">${esc(err)}</p>` : ""}
     <div class="mu-acts">
@@ -2187,11 +2210,49 @@ function openMusic() {
   MUSIC.hold = true; if (MUSIC.on) MUSIC.el?.pause();
   renderMusic(); if (!musicDlg.open) musicDlg.showModal();
 }
-musicDlg.addEventListener("close", () => { MUSIC.hold = false; if (MUSIC.on) MUSIC.el?.play().catch(() => {}); else musicStart(); });
-let muSure = false;
+musicDlg.addEventListener("close", () => { clearInterval(muPrevT); MUSIC.hold = false; if (MUSIC.on) MUSIC.el?.play().catch(() => {}); else musicStart(); });
+let muSure = false, muPrevT = 0;
+function muRange() {
+  const au = $("#muAudio"), dur = au && isFinite(au.duration) ? au.duration : +$("#mu-end").max;
+  let a = +$("#mu-start").value, b = +$("#mu-end").value;
+  if (!b || b > dur) b = dur;
+  return { a, b, dur };
+}
+musicDlg.addEventListener("loadedmetadata", e => {
+  if (e.target.id !== "muAudio") return;
+  const dur = Math.floor(e.target.duration * 2) / 2, d = state.musicDoc || {};
+  ["start", "end"].forEach(k => { const sl = $("#mu-" + k); sl.max = dur; sl.value = k === "start" ? Math.min(d.start || 0, dur) : (d.end && d.end < dur ? d.end : dur); });
+  muLabels();
+}, true);
+musicDlg.addEventListener("input", e => {
+  const k = e.target.dataset?.muSl; if (!k) return;
+  const st = $("#mu-start"), en = $("#mu-end");
+  if (k === "start" && +st.value > +en.value - 1 && +en.value) en.value = Math.min(+en.max, +st.value + 1);
+  if (k === "end" && +en.value < +st.value + 1) st.value = Math.max(0, +en.value - 1);
+  muLabels();
+});
+function muLabels() {
+  const st = $("#mu-start"), en = $("#mu-end"); if (!st || !en) return;
+  $("#mu-start-t").textContent = fmtT(+st.value);
+  $("#mu-end-t").textContent = +en.value >= +en.max - 0.5 || !+en.value ? "Song end" : fmtT(+en.value);
+}
 musicDlg.addEventListener("click", async e => {
   if (e.target.closest("[data-close]") || e.target === musicDlg) return musicDlg.close();
   if (e.target.closest("[data-mu-pick]")) return $("#musicFile").click();
+  const now = e.target.closest("[data-mu-now]");
+  if (now) { const au = $("#muAudio"), sl = $("#mu-" + now.dataset.muNow); if (au && sl) { sl.value = Math.min(+sl.max, Math.round(au.currentTime * 2) / 2); sl.dispatchEvent(new Event("input", { bubbles: true })); } return; }
+  if (e.target.closest("[data-mu-prev]")) {
+    const au = $("#muAudio"); if (!au) return; const { a, b } = muRange();
+    clearInterval(muPrevT); au.currentTime = a; au.play().catch(() => {});
+    muPrevT = setInterval(() => { if (!au.isConnected) return clearInterval(muPrevT); if (au.paused) return; if (au.currentTime >= b - 0.1) au.currentTime = a; }, 100);
+    return;
+  }
+  if (e.target.closest("[data-mu-save]")) {
+    const { a, b, dur } = muRange(), full = !b || b >= dur - 0.5;
+    try { await fb.F.setDoc(fb.F.doc(fb.db, "settings", "music"), { start: a, end: full ? 0 : b, updatedAt: fb.F.serverTimestamp() }, { merge: true }); toast("Loop section saved"); }
+    catch (err) { toast("Could not save. Publish the latest firestore.rules.", true); console.error(err); }
+    return;
+  }
   const ref = () => fb.F.doc(fb.db, "settings", "music");
   if (e.target.closest("[data-mu-toggle]")) {
     try { await fb.F.setDoc(ref(), { enabled: state.musicDoc.enabled === false }, { merge: true }); } catch (err) { toast("Could not update. Publish the latest firestore.rules.", true); console.error(err); }
