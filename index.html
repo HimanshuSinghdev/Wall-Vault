@@ -304,7 +304,7 @@ footer{margin-top:72px;border-top:1px solid var(--line);background:var(--bg-2);p
 .ltxt h2{font:600 22px/28px var(--display);letter-spacing:-.2px;padding-right:40px}
 .ltxt p{color:var(--text-2)}
 .legal-sheet{width:min(520px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow-y:auto}
-#toasts{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));translate:-50% 0;z-index:100;display:grid;gap:10px;justify-items:center;pointer-events:none;width:max-content;max-width:calc(100vw - 32px)}
+#toasts{margin:0;padding:0;border:0;background:none;overflow:visible;inset:auto;position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));translate:-50% 0;z-index:100;display:grid;gap:10px;justify-items:center;pointer-events:none;width:max-content;max-width:calc(100vw - 32px)}
 .toast{padding:12px 18px;border-radius:var(--pill);background:var(--pop);color:var(--text);border:1px solid var(--line-2);box-shadow:0 14px 34px -14px rgba(0,0,0,.6);font:500 14px/20px var(--font);animation:toast-in .4s var(--ease) both}
 .toast.err{border-color:rgba(255,180,184,.5);color:var(--error)}
 .toast.out{animation:toast-out .3s var(--ease) both}
@@ -868,6 +868,7 @@ svg{display:block}
 .mu-row{display:flex;gap:10px}.mu-row .btn{flex:1;padding:0 14px}
 .mu-bar{height:6px;border-radius:6px;background:var(--bg-2);overflow:hidden}.mu-bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
 @media (max-width:480px){.ad-head{gap:10px;padding-left:16px}.ad-head .avatar{display:none}.ad-head h2{white-space:nowrap}}
+.mu-err{padding:12px 14px;border-radius:var(--r-m);background:var(--error-soft);color:var(--error);font-size:14px;line-height:20px;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -936,7 +937,7 @@ svg{display:block}
   <button class="x" id="installNo" aria-label="Dismiss"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
 </div>
 <button class="mfab" id="mfab" aria-label="Play background music" aria-pressed="false" hidden><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><svg class="mn" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg></button>
-<div id="toasts" role="status" aria-live="polite"></div>
+<div id="toasts" popover="manual" role="status" aria-live="polite"></div>
 
 <script type="module">
 const CONFIG = {
@@ -1083,7 +1084,8 @@ function toast(msg, err = false) {
   const t = document.createElement("div");
   t.className = "toast" + (err ? " err" : "");
   t.textContent = msg;
-  $("#toasts").appendChild(t);
+  const box = $("#toasts"); box.appendChild(t);
+  try { box.hidePopover(); box.showPopover(); } catch {}
   setTimeout(() => { t.classList.add("out"); setTimeout(() => t.remove(), 320); }, err ? 4600 : 2800);
 }
 
@@ -2165,17 +2167,18 @@ document.addEventListener("visibilitychange", () => {
 });
 /* admin: choose the song */
 const fmtMB = b => (b / 1048576).toFixed(1) + " MB";
-function renderMusic(prog) {
+function renderMusic(prog, err) {
   const d = state.musicDoc, on = d && d.enabled !== false;
   musicDlg.innerHTML = `<div class="sheet fx-sheet"><button class="close" data-close aria-label="Close">${ICON.x}</button><div class="fx-body">
     <h2>Background music</h2>
     <p>One song plays softly, on a loop, across the whole site. Visitors hear it after their first tap and can mute it with the speaker button.</p>
     ${d ? `<div class="mu-now"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg></span><div><b>${esc(d.name || "Background music")}</b><small>${d.bytes ? fmtMB(d.bytes) + " · " : ""}${on ? "Playing for visitors" : "Turned off"}</small></div></div>
     <audio class="mu-audio" controls preload="none" src="${esc(d.url)}"></audio>` : `<div class="mu-now"><div><b>No song yet</b><small>Pick an MP3, M4A, OGG or WAV up to ${CONFIG.musicMB} MB.</small></div></div>`}
-    ${prog != null ? `<div class="mu-bar"><i style="width:${Math.round(prog * 100)}%"></i></div>` : ""}
+    ${prog != null ? `<div class="mu-bar"><i id="muBar" style="width:${Math.round(prog * 100)}%"></i></div>` : ""}
+    ${err ? `<p class="mu-err" role="alert">${esc(err)}</p>` : ""}
     <div class="mu-acts">
       <input type="file" id="musicFile" accept="audio/*,.mp3,.m4a,.ogg,.wav" hidden>
-      <button class="btn primary block" data-mu-pick ${prog != null ? "disabled" : ""}>${prog != null ? "Uploading " + Math.round(prog * 100) + "%" : d ? "Replace song" : "Upload song"}</button>
+      <button class="btn primary block" id="muPick" data-mu-pick ${prog != null ? "disabled" : ""}>${prog != null ? "Uploading 0%" : d ? "Replace song" : "Upload song"}</button>
       ${d ? `<div class="mu-row"><button class="btn" data-mu-toggle>${on ? "Turn off" : "Turn on"}</button><button class="btn danger" data-mu-del>Remove</button></div>` : ""}
     </div></div></div>`;
 }
@@ -2207,11 +2210,15 @@ musicDlg.addEventListener("change", async e => {
   if (f.size > CONFIG.musicMB * 1048576) return toast(`That song is ${fmtMB(f.size)}. Keep it under ${CONFIG.musicMB} MB (an MP3 around 128 kbps is plenty).`, true);
   try {
     renderMusic(0);
-    const r = await uploadToCloudinary(f, p => renderMusic(p), "video");
+    const r = await uploadToCloudinary(f, p => {
+      const bar = $("#muBar"), btn = $("#muPick");
+      if (bar) bar.style.width = Math.round(p * 100) + "%";
+      if (btn) btn.textContent = p >= 1 ? "Processing, please wait…" : "Uploading " + Math.round(p * 100) + "%";
+    }, "video");
     await fb.F.setDoc(fb.F.doc(fb.db, "settings", "music"), { url: r.secure_url, name: caps(f.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ")).slice(0, 80), bytes: r.bytes || f.size, enabled: true, updatedAt: fb.F.serverTimestamp() });
     toast("Background music updated");
-  } catch (err) { toast("Music upload failed: " + (err.message || "unknown error"), true); console.error(err); }
-  renderMusic();
+    renderMusic();
+  } catch (err) { console.error(err); renderMusic(undefined, "Upload failed: " + (err.message || "unknown error") + (/permission|insufficient/i.test(err.message || "") ? ". Publish the latest firestore.rules." : "")); }
 });
 
 /* magnetic buttons: they lean toward the cursor on mouse devices */
