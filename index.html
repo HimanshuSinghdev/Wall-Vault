@@ -1270,7 +1270,7 @@ function renderQuick() {
   const parts = [
     devs.map(g => b("dev", g.id, g.label, state.group === g.id)),
     cats.map(c => b("cat", c, c, state.cat === c)).concat(moreCats ? [`<button data-more aria-haspopup="true">More ▾</button>`] : []),
-    tags.map(t => b("tag", t, t, state.tag === t))
+    moreCats ? [] : tags.map(t => b("tag", t, t, state.tag === t))
   ].filter(p => p.length).map(p => p.join(""));
   el.hidden = !parts.length;
   el.innerHTML = parts.join('<i class="qsep" aria-hidden="true"></i>');
