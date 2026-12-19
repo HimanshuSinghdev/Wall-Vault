@@ -887,6 +887,35 @@ svg{display:block}
 .mu-sh{display:flex;align-items:center;gap:10px}.mu-sh label{font-weight:600;font-size:14px}.mu-sh b{color:var(--accent-text);font-variant-numeric:tabular-nums;font-size:14px;margin-right:auto}
 .mu-sh .btn{height:34px;padding:0 14px;font-size:13px}
 .mu-sl input{width:100%;accent-color:var(--accent);height:24px}
+
+/* design round 1: typography and spacing */
+body{font:400 15px/1.6 var(--font);text-rendering:optimizeLegibility;font-feature-settings:"kern","liga"}
+h1,h2,h3{text-wrap:balance}
+p{text-wrap:pretty}
+h2.st{font:600 clamp(22px,2.4vw,28px)/1.2 var(--display);letter-spacing:-.025em}
+h2.st::before{height:.95em}
+.sec{padding:44px 0 22px}
+.trend{padding-top:36px}
+.bsec{padding-top:64px}
+.grid{gap:30px 22px}
+.count,.pager .pg{font-variant-numeric:tabular-nums}
+.cap{display:grid;gap:3px;margin:13px 4px 0;white-space:normal;font:inherit}
+.cap b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 15px/22px var(--font);letter-spacing:-.005em;color:var(--text)}
+.cap span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 13px/18px var(--font);color:var(--text-3)}
+@media (hover:hover){.card:hover .cap b{color:var(--accent-text)}}
+.quick button{font-size:15px}
+.tabs button,.sortbar button{font-size:15px;letter-spacing:.005em}
+.btn{letter-spacing:.005em}
+footer .copy,footer .by{font-size:13.5px;line-height:20px}
+@media (max-width:620px){
+  .sec{padding:32px 0 18px}
+  .trend{padding-top:28px}
+  .bsec{padding-top:48px}
+  h2.st{font-size:21px}
+  .grid{gap:26px 16px}
+  .cap b{font-size:14.5px}
+  .tabs button,.sortbar button{font-size:14px;letter-spacing:0}
+}
 </style>
 </head>
 <body>
@@ -1346,7 +1375,7 @@ function cardHTML(it, i, o = {}) {
       ${res ? `<span class="badge">${res}</span>` : ""}${it.featured ? `<span class="badge star" title="Featured">${ICON.starFill}</span>` : ""}${o.rank ? `<span class="rank">#${o.rank}</span>` : ""}
       <a class="dl" data-dl="${esc(it.id)}" href="${esc(dlUrl(it))}" download="${esc(slug(title))}" aria-label="Download ${esc(title)}" rel="noopener"><span class="ic">${ICON.dl}</span><span class="ok">${ICON.ok}</span></a>
     </div>
-    <p class="cap"><b>${esc(title)}</b>${meta ? ", " + meta : ""}</p>
+    <p class="cap"><b>${esc(title)}</b>${meta ? `<span>${meta}</span>` : ""}</p>
   </article>`;
 }
 function armImages(root) {
