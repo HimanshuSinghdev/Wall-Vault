@@ -1157,11 +1157,17 @@ async function countVisit() {
   if (demo || !configured) return;
   try {
     if (sessionStorage.getItem("sf-counted")) return;
+    /* not real visitors: bots, automation, deploy previews and the GitHub Pages copy */
+    if (navigator.webdriver || /bot|crawl|spider|headless|lighthouse|preview|facebookexternalhit|slurp|monitor/i.test(navigator.userAgent)) return;
+    if (/^wall-vault-[a-z0-9]+-[a-z0-9-]+\.vercel\.app$/i.test(location.hostname) || /\.github\.io$/i.test(location.hostname)) return;
+    /* one visit per browser per 30 minutes, so reopening tabs or refreshing does not inflate it */
+    try { const last = +localStorage.getItem("sf-vlast") || 0; if (Date.now() - last < 30 * 60 * 1000) return; } catch {}
     /* never count the owner: known admin device, admin link, or a local/preview copy */
     if (localStorage.getItem("sf-admin") || location.hash === "#admin" || /^(localhost|127\.|0\.0\.0\.0)/.test(location.hostname) || location.protocol === "file:") return;
     await Promise.all([fbPromise, authReady]);
     if (!fb || state.isAdmin) return;
     sessionStorage.setItem("sf-counted", "1");
+    try { localStorage.setItem("sf-vlast", String(Date.now())); } catch {}
     const today = dayKey(); let lastDay = "", known = false;
     try { lastDay = localStorage.getItem("sf-vday") || ""; known = !!localStorage.getItem("sf-vid"); } catch {}
     const { doc, setDoc, increment } = fb.F;
