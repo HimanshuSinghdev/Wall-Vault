@@ -1,5 +1,7 @@
 # Stillframe design program
 
+**Rule: design and theme only. We do not add features.**
+
 Goal: make the theme and design better so visitors stay and browse longer. One small change at a time, each one saved in git so we can go back.
 
 ## How we work
@@ -20,13 +22,15 @@ Goal: make the theme and design better so visitors stay and browse longer. One s
 |---|---|---|
 | design-v0 (commit 85ed60b) | Baseline before the design program: 4kwallpapers-style layout, wallpaper page, admin tools, background music | Starting point |
 
-## Backlog
-- Endless scrolling instead of page numbers
-- "More like this" strip at the end of the wallpaper page
-- Favourites (heart) saved on the device, with a Favourites tab
-- Skeleton loading cards and smoother image fade-in
-- Browse by colour
-- Wallpaper of the day as a large hero
-- Page and card transitions that feel smoother
-- Light theme polish
-- Speed: faster first load on phones
+## Backlog (design and theme only)
+- Typography: clearer sizes, weights and spacing rhythm across all pages
+- Colour: refine the dark palette, contrast and the green accent; polish the light theme
+- Cards: hover and press feel, corner radius, shadows, badge styling
+- Loading: skeleton cards and smoother image fade-in
+- Motion: smoother page, card and dialog transitions; consistent easing
+- Wallpaper page: spacing, button hierarchy, image presentation
+- Header and tabs: alignment, sizes and small visual details
+- Empty, error and loading states styled to match the theme
+- Icons: one consistent style and size
+- Mobile: touch target sizes, spacing and thumb reach
+- Opening splash screen polish
