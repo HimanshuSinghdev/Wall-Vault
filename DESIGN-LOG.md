@@ -6,7 +6,7 @@ Goal: make the theme and design better so visitors stay and browse longer. One s
 1. **Pick one idea** from the backlog (or a new one).
 2. **Try it on a branch**: `git switch -c design/<short-name>`. Pushing a branch gives a free Vercel preview link, so we can look at it without touching the live site.
 3. **Check it** on a phone and a desktop. Keep it only if it is clearly better.
-4. **Merge to main** (this publishes it), then tag it: `git tag design-v<N> -m "<what changed>"` and `git push --tags`.
+4. **Merge to main** (this publishes it), then mark it as a restore point: on GitHub go to Releases, Draft a new release, create the tag `design-v<N>` on main and publish.
 5. **Write one line** in the log below: what changed and what we learned.
 
 ## Going back
@@ -18,7 +18,7 @@ Goal: make the theme and design better so visitors stay and browse longer. One s
 ## Log
 | Version | What changed | What we learned |
 |---|---|---|
-| design-v0 | Baseline before the design program: 4kwallpapers-style layout, wallpaper page, admin tools, background music | Starting point |
+| design-v0 (commit 85ed60b) | Baseline before the design program: 4kwallpapers-style layout, wallpaper page, admin tools, background music | Starting point |
 
 ## Backlog
 - Endless scrolling instead of page numbers
