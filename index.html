@@ -846,10 +846,11 @@ svg{display:block}
 .mc-q{width:calc(100% - 20px);margin:0 10px 8px;height:38px;padding:0 14px;border-radius:var(--pill);border:1px solid var(--line-2);background:var(--field);color:var(--text);font:500 14px/1 var(--font)}
 .mc-q:focus{outline:2px solid var(--accent-line);outline-offset:1px}
 .quick button[data-more]{color:var(--accent-text)}
-.mfab{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:55;width:46px;height:46px;border-radius:50%;border:1px solid var(--line-2);background:var(--pop,var(--surface));color:var(--text-2);display:grid;place-items:center;box-shadow:0 14px 30px -12px rgba(0,0,0,.6);transition:background .2s,color .2s,border-color .2s,bottom .3s var(--ease)}
-.mfab[hidden]{display:none}
+.mwrap{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:55;display:flex;align-items:center;gap:8px;transition:bottom .3s var(--ease)}
+.mwrap[hidden]{display:none}
+.mfab{position:relative;flex:none;width:46px;height:46px;border-radius:50%;border:1px solid var(--line-2);background:var(--pop,var(--surface));color:var(--text-2);display:grid;place-items:center;box-shadow:0 14px 30px -12px rgba(0,0,0,.6);transition:background .2s,color .2s,border-color .2s}
 .mfab svg,.mfab .eq{grid-area:1/1}
-.mfab .eq{display:none;align-items:flex-end;gap:3px;height:16px}
+.mfab .eq{display:none;align-items:flex-end;justify-self:center;gap:3px;height:16px}
 .mfab .eq i{width:3px;border-radius:2px;background:currentColor;height:30%;animation:eq 1s ease-in-out infinite}
 .mfab .eq i:nth-child(2){animation-delay:.25s}.mfab .eq i:nth-child(3){animation-delay:.5s}
 @keyframes eq{0%,100%{height:25%}50%{height:100%}}
@@ -857,7 +858,14 @@ svg{display:block}
 .mfab.on .eq{display:flex}.mfab.on .mn{display:none}
 .mfab:not(.on)::after{content:"";position:absolute;width:24px;height:2px;border-radius:2px;background:currentColor;rotate:-45deg;opacity:.8}
 @media (hover:hover){.mfab:hover{border-color:var(--accent-line);color:var(--accent-text)}}
-.install:not([hidden]) ~ .mfab{bottom:calc(96px + env(safe-area-inset-bottom))}
+.install:not([hidden]) ~ .mwrap{bottom:calc(96px + env(safe-area-inset-bottom))}
+.mpanel{order:2;display:flex;align-items:center;gap:12px;max-width:0;opacity:0;overflow:hidden;white-space:nowrap;height:46px;padding:0;border-radius:var(--pill);border:1px solid transparent;background:var(--pop,var(--surface));box-shadow:0 14px 30px -12px rgba(0,0,0,.6);transition:max-width .35s var(--ease),opacity .25s,padding .35s var(--ease),border-color .25s;pointer-events:none}
+.mwrap.open .mpanel,.mwrap:focus-within .mpanel{max-width:min(290px,calc(100vw - 96px));opacity:1;padding:0 16px;border-color:var(--line-2);pointer-events:auto}
+@media (hover:hover){.mwrap:hover .mpanel{max-width:min(290px,calc(100vw - 96px));opacity:1;padding:0 16px;border-color:var(--line-2);pointer-events:auto}}
+.mpanel b{min-width:0;max-width:150px;overflow:hidden;text-overflow:ellipsis;font:600 13px/1 var(--font);color:var(--text)}
+.mvol{display:flex;align-items:center}.mvol input{width:84px;accent-color:var(--accent);height:20px}
+.mfab.wait svg,.mfab.wait .eq{opacity:.45;animation:mpulse 1s ease-in-out infinite}
+@keyframes mpulse{50%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.mfab .eq i{animation:none;height:70%}}
 .ad-music{width:40px;height:40px;flex:none}
 .mu-now{display:flex;align-items:center;gap:14px;padding:14px;border-radius:var(--r-m);background:var(--bg-2);border:1px solid var(--line)}
@@ -936,7 +944,7 @@ svg{display:block}
   <button class="btn sm primary" id="installGo">Install</button>
   <button class="x" id="installNo" aria-label="Dismiss"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
 </div>
-<button class="mfab" id="mfab" aria-label="Play background music" aria-pressed="false" hidden><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><svg class="mn" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg></button>
+<div class="mwrap" id="mwrap" hidden><div class="mpanel" id="mpanel"><b id="mname"></b><label class="mvol"><span class="sr">Music volume</span><input type="range" id="mvol" min="0" max="100" step="1" value="35"></label></div><button class="mfab" id="mfab" aria-label="Play background music" aria-pressed="false"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><svg class="mn" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg></button></div>
 <div id="toasts" popover="manual" role="status" aria-live="polite"></div>
 
 <script type="module">
@@ -2108,11 +2116,20 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) addEve
 }
 /* ---------- background music ---------- */
 const musicDlg = $("#musicDlg"), mfab = $("#mfab");
-const MUSIC = { el: null, on: false, armed: false, hold: false, fadeT: 0 };
+const MUSIC = { el: null, on: false, armed: false, hold: false, fadeT: 0, vol: .35, openT: 0 };
+try { const v = parseFloat(localStorage.getItem("sf-vol")); if (v >= 0 && v <= 1) MUSIC.vol = v; } catch {}
+const mwrap = $("#mwrap"), mvol = $("#mvol");
+mvol.value = Math.round(MUSIC.vol * 100);
+mvol.addEventListener("input", () => {
+  MUSIC.vol = mvol.value / 100; try { localStorage.setItem("sf-vol", String(MUSIC.vol)); } catch {}
+  if (MUSIC.el && MUSIC.on) { clearInterval(MUSIC.fadeT); MUSIC.el.volume = MUSIC.vol; }
+});
+function peekPanel() { mwrap.classList.add("open"); clearTimeout(MUSIC.openT); MUSIC.openT = setTimeout(() => mwrap.classList.remove("open"), 4500); }
 const musicPref = () => { try { return localStorage.getItem("sf-music") !== "off"; } catch { return true; } };
 const saveData = () => !!navigator.connection?.saveData;
 function setMusicBtn() {
-  mfab.hidden = !state.music;
+  mwrap.hidden = !state.music;
+  $("#mname").textContent = state.music?.name || "";
   mfab.classList.toggle("on", MUSIC.on);
   mfab.setAttribute("aria-pressed", String(MUSIC.on));
   mfab.setAttribute("aria-label", MUSIC.on ? "Mute background music" : "Play background music");
@@ -2127,15 +2144,27 @@ function fadeTo(a, to, ms, done) {
 }
 function musicAudio() {
   if (MUSIC.el) return MUSIC.el;
-  const a = new Audio(); a.loop = true; a.preload = "none"; a.volume = 0; a.addEventListener("error", () => { MUSIC.on = false; setMusicBtn(); });
+  const a = new Audio(); a.loop = true; a.preload = "none"; a.volume = 0; a.addEventListener("error", () => { MUSIC.on = false; mfab.classList.remove("wait"); setMusicBtn(); if (a.src && a.dataset.src) toast("Could not load the background music.", true); });
+  a.addEventListener("waiting", () => mfab.classList.add("wait"));
+  ["playing", "canplay", "pause"].forEach(ev => a.addEventListener(ev, () => mfab.classList.remove("wait")));
   return (MUSIC.el = a);
 }
 async function musicStart() {
   if (!state.music || MUSIC.hold) return;
   const a = musicAudio();
   if (a.dataset.src !== state.music.url) { a.src = state.music.url; a.dataset.src = state.music.url; }
-  try { a.volume = 0; await a.play(); MUSIC.on = true; fadeTo(a, .35, 900); } catch { MUSIC.on = false; }
+  mfab.classList.add("wait");
+  try { a.volume = 0; await a.play(); MUSIC.on = true; fadeTo(a, MUSIC.vol, 900); peekPanel(); mediaSession(); }
+  catch (err) { MUSIC.on = false; mfab.classList.remove("wait"); if (err?.name === "NotAllowedError") toast("Tap the music button to start the sound.", true); }
   setMusicBtn();
+}
+function mediaSession() {
+  if (!("mediaSession" in navigator) || !state.music) return;
+  try {
+    navigator.mediaSession.metadata = new MediaMetadata({ title: state.music.name || "Background music", artist: "Stillframe" });
+    navigator.mediaSession.setActionHandler("play", () => { try { localStorage.removeItem("sf-music"); } catch {} musicStart(); });
+    navigator.mediaSession.setActionHandler("pause", () => { try { localStorage.setItem("sf-music", "off"); } catch {} musicStop(); });
+  } catch {}
 }
 function musicStop() {
   const a = MUSIC.el; MUSIC.on = false; setMusicBtn();
