@@ -947,7 +947,7 @@ svg{display:block}
   <button class="btn sm primary" id="installGo">Install</button>
   <button class="x" id="installNo" aria-label="Dismiss"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
 </div>
-<div class="mwrap" id="mwrap" hidden><div class="mpanel" id="mpanel"><b id="mname"></b><label class="mvol"><span class="sr">Music volume</span><input type="range" id="mvol" min="0" max="100" step="1" value="35"></label></div><button class="mfab" id="mfab" aria-label="Play background music" aria-pressed="false"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><svg class="mn" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg></button></div>
+
 <div id="toasts" popover="manual" role="status" aria-live="polite"></div>
 
 <script type="module">
@@ -2118,25 +2118,10 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) addEve
   else if (hw) state.openId = hw;
 }
 /* ---------- background music ---------- */
-const musicDlg = $("#musicDlg"), mfab = $("#mfab");
-const MUSIC = { el: null, on: false, armed: false, hold: false, fadeT: 0, vol: .35, openT: 0 };
-try { const v = parseFloat(localStorage.getItem("sf-vol")); if (v >= 0 && v <= 1) MUSIC.vol = v; } catch {}
-const mwrap = $("#mwrap"), mvol = $("#mvol");
-mvol.value = Math.round(MUSIC.vol * 100);
-mvol.addEventListener("input", () => {
-  MUSIC.vol = mvol.value / 100; try { localStorage.setItem("sf-vol", String(MUSIC.vol)); } catch {}
-  if (MUSIC.el && MUSIC.on) { clearInterval(MUSIC.fadeT); MUSIC.el.volume = MUSIC.vol; }
-});
-function peekPanel() { mwrap.classList.add("open"); clearTimeout(MUSIC.openT); MUSIC.openT = setTimeout(() => mwrap.classList.remove("open"), 4500); }
-const musicPref = () => { try { return localStorage.getItem("sf-music") !== "off"; } catch { return true; } };
+/* plays quietly in the background for everyone: no button, no title, no volume control */
+const musicDlg = $("#musicDlg");
+const MUSIC = { el: null, on: false, hold: false, fadeT: 0 };
 const saveData = () => !!navigator.connection?.saveData;
-function setMusicBtn() {
-  mwrap.hidden = !state.music;
-  $("#mname").textContent = state.music?.name || "";
-  mfab.classList.toggle("on", MUSIC.on);
-  mfab.setAttribute("aria-pressed", String(MUSIC.on));
-  mfab.setAttribute("aria-label", MUSIC.on ? "Mute background music" : "Play background music");
-}
 function fadeTo(a, to, ms, done) {
   clearInterval(MUSIC.fadeT);
   const from = a.volume, steps = Math.max(1, Math.round(ms / 40)); let n = 0;
@@ -2147,50 +2132,27 @@ function fadeTo(a, to, ms, done) {
 }
 function musicAudio() {
   if (MUSIC.el) return MUSIC.el;
-  const a = new Audio(); a.loop = true; a.preload = "none"; a.volume = 0; a.addEventListener("error", () => { MUSIC.on = false; mfab.classList.remove("wait"); setMusicBtn(); if (a.src && a.dataset.src) toast("Could not load the background music.", true); });
-  a.addEventListener("waiting", () => mfab.classList.add("wait"));
-  ["playing", "canplay", "pause"].forEach(ev => a.addEventListener(ev, () => mfab.classList.remove("wait")));
+  const a = new Audio(); a.loop = true; a.preload = "none"; a.volume = 0;
+  a.addEventListener("error", () => { MUSIC.on = false; });
   return (MUSIC.el = a);
 }
 async function musicStart() {
-  if (!state.music || MUSIC.hold) return;
+  if (!state.music || MUSIC.hold || MUSIC.on || saveData()) return;
   const a = musicAudio();
   if (a.dataset.src !== state.music.url) { a.src = state.music.url; a.dataset.src = state.music.url; }
-  mfab.classList.add("wait");
-  try { a.volume = 0; await a.play(); MUSIC.on = true; fadeTo(a, MUSIC.vol, 900); peekPanel(); mediaSession(); }
-  catch (err) { MUSIC.on = false; mfab.classList.remove("wait"); if (err?.name === "NotAllowedError") toast("Tap the music button to start the sound.", true); }
-  setMusicBtn();
-}
-function mediaSession() {
-  if (!("mediaSession" in navigator) || !state.music) return;
-  try {
-    navigator.mediaSession.metadata = new MediaMetadata({ title: state.music.name || "Background music", artist: "Stillframe" });
-    navigator.mediaSession.setActionHandler("play", () => { try { localStorage.removeItem("sf-music"); } catch {} musicStart(); });
-    navigator.mediaSession.setActionHandler("pause", () => { try { localStorage.setItem("sf-music", "off"); } catch {} musicStop(); });
-  } catch {}
-}
-function musicStop() {
-  const a = MUSIC.el; MUSIC.on = false; setMusicBtn();
-  if (a) fadeTo(a, 0, 350, () => a.pause());
+  try { a.volume = 0; await a.play(); MUSIC.on = true; fadeTo(a, 1, 700); } catch { MUSIC.on = false; }
 }
 function applyMusic() {
   const a = MUSIC.el;
-  if (!state.music) { if (a) { clearInterval(MUSIC.fadeT); a.pause(); a.removeAttribute("src"); delete a.dataset.src; a.load(); } MUSIC.on = false; setMusicBtn(); return; }
-  if (a && a.dataset.src && a.dataset.src !== state.music.url) { a.pause(); delete a.dataset.src; a.removeAttribute("src"); MUSIC.on = false; if (MUSIC.armed && musicPref()) musicStart(); }
-  else if (MUSIC.armed && musicPref() && !MUSIC.on) musicStart();
-  setMusicBtn();
+  if (!state.music) { if (a) { clearInterval(MUSIC.fadeT); a.pause(); delete a.dataset.src; a.removeAttribute("src"); a.load(); } MUSIC.on = false; return; }
+  if (a && a.dataset.src && a.dataset.src !== state.music.url) { a.pause(); delete a.dataset.src; a.removeAttribute("src"); MUSIC.on = false; }
+  musicStart(); /* works at once if the browser allows it, otherwise on the first tap below */
 }
-mfab.addEventListener("click", e => {
-  e.stopPropagation(); MUSIC.armed = true;
-  if (MUSIC.on) { try { localStorage.setItem("sf-music", "off"); } catch {} musicStop(); }
-  else { try { localStorage.removeItem("sf-music"); } catch {} musicStart(); }
-});
-/* browsers only allow sound after a tap, so start on the first one (unless the visitor muted it or is saving data) */
-const armMusic = e => {
-  if (e.target?.closest?.("#mfab")) return;
-  ["click", "keydown", "touchend"].forEach(ev => removeEventListener(ev, armMusic, true));
-  MUSIC.armed = true;
-  if (state.music && musicPref() && !saveData()) musicStart();
+/* browsers only allow sound after a tap or key press, so retry on the first one */
+const armMusic = () => {
+  if (MUSIC.on) { ["click", "keydown", "touchend"].forEach(ev => removeEventListener(ev, armMusic, true)); return; }
+  musicStart();
+  if (state.music && !saveData()) ["click", "keydown", "touchend"].forEach(ev => removeEventListener(ev, armMusic, true));
 };
 ["click", "keydown", "touchend"].forEach(ev => addEventListener(ev, armMusic, true));
 document.addEventListener("visibilitychange", () => {
@@ -2203,7 +2165,7 @@ function renderMusic(prog, err) {
   const d = state.musicDoc, on = d && d.enabled !== false;
   musicDlg.innerHTML = `<div class="sheet fx-sheet"><button class="close" data-close aria-label="Close">${ICON.x}</button><div class="fx-body">
     <h2>Background music</h2>
-    <p>One song plays softly, on a loop, across the whole site. Visitors hear it after their first tap and can mute it with the speaker button.</p>
+    <p>One song plays on a loop for every visitor at full volume. Visitors cannot see or change it. Browsers only allow sound after the first tap or key press, so it starts then.</p>
     ${d ? `<div class="mu-now"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg></span><div><b>${esc(d.name || "Background music")}</b><small>${d.bytes ? fmtMB(d.bytes) + " · " : ""}${on ? "Playing for visitors" : "Turned off"}</small></div></div>
     <audio class="mu-audio" controls preload="none" src="${esc(d.url)}"></audio>` : `<div class="mu-now"><div><b>No song yet</b><small>Pick an MP3, M4A, OGG or WAV up to ${CONFIG.musicMB} MB.</small></div></div>`}
     ${prog != null ? `<div class="mu-bar"><i id="muBar" style="width:${Math.round(prog * 100)}%"></i></div>` : ""}
@@ -2219,7 +2181,7 @@ function openMusic() {
   MUSIC.hold = true; if (MUSIC.on) MUSIC.el?.pause();
   renderMusic(); if (!musicDlg.open) musicDlg.showModal();
 }
-musicDlg.addEventListener("close", () => { MUSIC.hold = false; if (MUSIC.on) MUSIC.el?.play().catch(() => {}); else if (state.music && MUSIC.armed && musicPref()) musicStart(); });
+musicDlg.addEventListener("close", () => { MUSIC.hold = false; if (MUSIC.on) MUSIC.el?.play().catch(() => {}); else musicStart(); });
 let muSure = false;
 musicDlg.addEventListener("click", async e => {
   if (e.target.closest("[data-close]") || e.target === musicDlg) return musicDlg.close();
