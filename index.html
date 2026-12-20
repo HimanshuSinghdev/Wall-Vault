@@ -1124,6 +1124,24 @@ html{scrollbar-color:rgba(255,255,255,.26) transparent}
   .mc-col h3{flex:none}
 }
 @media (prefers-reduced-motion:reduce){.menu-card,.menu .mc-list button{animation:none!important}}
+
+/* design round 8: screen tiles show the whole wallpaper */
+.tiles{grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+.tile,.tile.big{height:auto;aspect-ratio:4/3;display:block;padding:0;box-shadow:var(--shadow)}
+.tile img{z-index:0}
+.tile.fit img:not(.bgimg){object-fit:contain;z-index:1;padding:10px}
+.tile .bgimg{position:absolute;inset:-14%;width:128%;height:128%;max-width:none;object-fit:cover;filter:blur(22px) brightness(.55) saturate(1.2);z-index:0;transition:none}
+.tile::after{z-index:2;background:linear-gradient(180deg,rgba(18,20,24,0) 48%,rgba(18,20,24,.88))}
+.tile-t{position:absolute;left:16px;right:60px;bottom:14px;z-index:3;display:grid;gap:1px}
+.tile b,.tile.big b{font-size:18px;line-height:24px}
+.tile-go{position:absolute;right:12px;bottom:12px;z-index:3;width:36px;height:36px;background:rgba(18,20,24,.45);backdrop-filter:blur(6px)}
+@media (max-width:620px){
+  .tiles{grid-template-columns:repeat(2,1fr);gap:12px}
+  .tile,.tile.big{aspect-ratio:3/4}
+  .tile-t{left:12px;right:12px;bottom:12px}
+  .tile-go{right:10px;top:10px;bottom:auto;width:32px;height:32px}
+  .tile b,.tile.big b{font-size:16px;line-height:22px}
+}
 </style>
 </head>
 <body>
@@ -1688,7 +1706,7 @@ function renderBrowse() {
     return { g, m, pick };
   }).filter(x => x.m.length);
   $("#browse").innerHTML = !state.loading && state.items.length >= 6 && tiles.length ? `<section class="bsec"><h2 class="st">Browse by screen</h2><div class="tiles">${tiles.map(({ g, m, pick }) =>
-    `<button class="tile" data-g="${g.id}"><img src="${esc(thumb(pick.url, 520))}" alt="" loading="lazy"><span class="tile-t"><b>${esc(g.label)}</b><small>${pluralize(m.length, "wallpaper")}</small></span><span class="tile-go">${ICON.arrow}</span></button>`).join("")}</div></section>` : "";
+    `<button class="tile${g.id === "phone" || g.id === "ultrawide" ? " fit" : ""}" data-g="${g.id}">${g.id === "phone" || g.id === "ultrawide" ? `<img class="bgimg" src="${esc(thumb(pick.url, 120))}" alt="">` : ""}<img src="${esc(thumb(pick.url, 640))}" alt="" loading="lazy"><span class="tile-t"><b>${esc(g.label)}</b><small>${pluralize(m.length, "wallpaper")}</small></span><span class="tile-go">${ICON.arrow}</span></button>`).join("")}</div></section>` : "";
 }
 function renderTags() {
   const count = new Map();
