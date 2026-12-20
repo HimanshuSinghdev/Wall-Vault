@@ -1063,6 +1063,26 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
   .quick button{height:42px;padding:0 15px;font-size:14.5px}
   .quick button::after{left:15px;right:15px}
 }
+
+/* design round 6: loading, empty states and the opening screen */
+.sk{display:grid;gap:10px;min-width:0;animation:rise .5s var(--ease) backwards}
+.sk:nth-child(2){animation-delay:.05s}.sk:nth-child(3){animation-delay:.1s}.sk:nth-child(4){animation-delay:.15s}.sk:nth-child(n+5){animation-delay:.2s}
+.sk-l{display:block;height:13px;width:62%;margin-left:4px;border-radius:7px;background:linear-gradient(100deg,var(--surface) 30%,var(--surface-2) 50%,var(--surface) 70%);background-size:200% 100%;animation:shimmer 1.6s linear infinite}
+.sk-l.s{height:11px;width:38%}
+.skel,.thumb::before{animation-duration:1.7s}
+.thumb img{filter:blur(14px);scale:1.06;transition:opacity .55s var(--ease),filter .7s var(--ease),scale .8s var(--ease),transform .8s var(--ease)}
+.thumb img.on{filter:none;scale:1}
+.empty{position:relative;gap:12px;padding:76px 20px 84px;border:1px dashed var(--line-2);border-radius:22px;background:radial-gradient(420px 200px at 50% 0,var(--accent-soft),transparent 70%)}
+.empty h2{font-size:22px;line-height:30px}
+.empty-ic{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;color:var(--accent-text);background:var(--accent-soft);border:1px solid var(--accent-line);box-shadow:0 0 0 8px var(--accent-soft),0 14px 34px -14px var(--accent-glow)}
+.empty-ic svg{width:26px;height:26px}
+.empty .mark.lg{filter:drop-shadow(0 12px 24px var(--accent-glow))}
+#splash{background:radial-gradient(520px 360px at 50% 44%,rgba(144,255,0,.14),transparent 70%),var(--bg-2)}
+:root[data-theme=light] #splash{background:radial-gradient(520px 360px at 50% 44%,rgba(110,200,0,.2),transparent 70%),var(--bg-2)}
+.sp-core::after{content:"";width:min(150px,40vw);height:3px;margin-top:6px;border-radius:3px;background:linear-gradient(90deg,var(--accent) 0 0) left/0 100% no-repeat,var(--line-2);animation:spbar 1.6s var(--ease) .2s forwards}
+@keyframes spbar{to{background-size:100% 100%}}
+.sp-frame .mark{filter:drop-shadow(0 14px 30px var(--accent-glow))}
+@media (prefers-reduced-motion:reduce){.sk,.sk-l,.skel{animation:none}.thumb img{filter:none;scale:1}}
 </style>
 </head>
 <body>
@@ -1583,7 +1603,7 @@ function renderGrid(animate, quiet) {
   renderTrend();
   const total = state.items.length;
   $("#pager").hidden = true;
-  if (state.loading) { out.innerHTML = `<div class="grid ${portrait ? "portrait" : ""}">${'<div class="skel"></div>'.repeat(portrait ? 8 : 6)}</div>`; return; }
+  if (state.loading) { out.innerHTML = `<div class="grid ${portrait ? "portrait" : ""}">${'<div class="sk"><div class="skel"></div><i class="sk-l"></i><i class="sk-l s"></i></div>'.repeat(portrait ? 8 : 6)}</div>`; return; }
   if (!configured && !demo) {
     out.innerHTML = `<div class="setup"><h2>Connect your backend</h2><p>Stillframe needs a Firebase project and a Cloudinary account before it can show wallpapers.</p><ol><li>Open <code>index.html</code> and fill in the <code>CONFIG</code> block.</li><li>Follow <code>README.md</code> to create Firebase and Cloudinary.</li><li>Reload this page and sign in as admin.</li></ol><a class="btn primary" href="?demo=1">Preview with sample wallpapers</a></div>`;
     return;
@@ -1599,7 +1619,7 @@ function renderGrid(animate, quiet) {
   }
   if (!list.length) {
     const msg = state.tab === "featured" && !hasFilter() ? "Nothing is featured yet. Check back soon." : state.q ? `Nothing matches “${esc(state.q)}”. Try another search or clear the filters.` : "Nothing here yet. Try another category or clear the filters.";
-    out.innerHTML = `<div class="empty"><h2>No wallpapers found</h2><p>${msg}</p><button class="btn" data-clear="all">Clear filter</button></div>`;
+    out.innerHTML = `<div class="empty"><span class="empty-ic" aria-hidden="true">${ICON.search}</span><h2>No wallpapers found</h2><p>${msg}</p><button class="btn" data-clear="all">Clear filter</button></div>`;
     return;
   }
   const first = state.firstPaint; state.firstPaint = false;
