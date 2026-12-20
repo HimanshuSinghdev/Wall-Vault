@@ -1147,6 +1147,9 @@ html{scrollbar-color:rgba(255,255,255,.26) transparent}
 .vp-share{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:12px}
 .vp-sb,.vp-sb{flex:none;width:48px;height:48px;max-width:none;min-width:0;aspect-ratio:1;border-radius:50%}
 @media (max-width:620px){.vp-share{justify-content:space-between;gap:8px}.vp-sb{width:48px;height:48px;max-width:none}}
+
+.st-t em{font-style:normal;color:var(--text-3);font-size:11px;line-height:15px}
+@media (max-width:700px){.st-t em{display:none}}
 </style>
 </head>
 <body>
@@ -1455,10 +1458,10 @@ function renderStats() {
   const week = Array.from({ length: 7 }, (_, i) => { const t = Date.now() - (6 - i) * 864e5, k = dayKey(t); return { k, v: s.days.get(k)?.people || 0, d: new Date(t + 19800000).toISOString().slice(5, 10) }; });
   const max = Math.max(1, ...week.map(w => w.v));
   el.innerHTML = `<div class="st-tiles">
-    <div class="st-t"><small>Visitors today</small><b>${n(today.people)}</b></div>
-    <div class="st-t"><small>Visitors all time</small><b>${n(s.total.people)}</b></div>
-    <div class="st-t"><small>Total visits</small><b>${n(s.total.visits)}</b></div>
-  </div><div class="st-week" role="img" aria-label="Visitors in the last 7 days">${week.map(w => `<span title="${w.d}: ${w.v}"><i style="height:${Math.max(6, Math.round(w.v / max * 100))}%"></i></span>`).join("")}<em>Last 7 days</em></div>`;
+    <div class="st-t"><small>People today</small><b>${n(today.people)}</b><em>Each person counted once a day</em></div>
+    <div class="st-t"><small>People so far</small><b>${n(s.total.people)}</b><em>Each person counted only once, ever</em></div>
+    <div class="st-t"><small>Times opened</small><b>${n(s.total.visits)}</b><em>Every visit, even from the same person</em></div>
+  </div><div class="st-week" role="img" aria-label="People in the last 7 days">${week.map(w => `<span title="${w.d}: ${w.v}"><i style="height:${Math.max(6, Math.round(w.v / max * 100))}%"></i></span>`).join("")}<em>Last 7 days</em></div>`;
 }
 let unsubReports = null;
 function watchReports(on) {
