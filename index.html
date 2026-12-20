@@ -1083,6 +1083,25 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 @keyframes spbar{to{background-size:100% 100%}}
 .sp-frame .mark{filter:drop-shadow(0 14px 30px var(--accent-glow))}
 @media (prefers-reduced-motion:reduce){.sk,.sk-l,.skel{animation:none}.thumb img{filter:none;scale:1}}
+
+/* design round 7: small details and light theme */
+svg[fill=none][stroke=currentColor]{stroke-width:2.2}
+::selection{background:var(--accent);color:var(--accent-ink)}
+*{scrollbar-width:thin}
+html{scrollbar-color:rgba(255,255,255,.26) transparent}
+:root[data-theme=light]{scrollbar-color:rgba(20,28,40,.3) transparent}
+.catbtn[aria-expanded=true] svg{transform:none}
+/* labels in sentence case, easier to read than tracked capitals */
+.mc-col h3,.psec h3,.fx-prev h3,.vp-sec h3,.mu-loop h3{font:600 13.5px/20px var(--display);letter-spacing:.01em;text-transform:none;color:var(--text-2)}
+.flinks button{font:500 14px/1 var(--font);letter-spacing:0;text-transform:none;color:var(--text-2)}
+.flinks button + button::before{opacity:.6}
+.pg[aria-current=page]{box-shadow:0 6px 16px -8px var(--accent-glow)}
+:root[data-theme=light] .pg[aria-current=page]{box-shadow:0 4px 10px -6px rgba(70,140,0,.5)}
+:root[data-theme=light] h2.st::before{background:linear-gradient(180deg,#8be000,#4fa000)}
+:root[data-theme=light] .drop{background:rgba(20,28,40,.035);border-color:rgba(20,28,40,.22)}
+:root[data-theme=light] .drop:hover,:root[data-theme=light] .drop.over{background:var(--accent-soft);border-color:var(--accent-line)}
+:root[data-theme=light] .card:hover .thumb{box-shadow:0 22px 44px -22px rgba(20,28,40,.5),0 0 0 1px var(--accent-line)}
+:root[data-theme=light] .tagbox{background:var(--bg-2)}
 </style>
 </head>
 <body>
