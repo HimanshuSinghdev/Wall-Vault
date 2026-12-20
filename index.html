@@ -1102,6 +1102,28 @@ html{scrollbar-color:rgba(255,255,255,.26) transparent}
 :root[data-theme=light] .drop:hover,:root[data-theme=light] .drop.over{background:var(--accent-soft);border-color:var(--accent-line)}
 :root[data-theme=light] .card:hover .thumb{box-shadow:0 22px 44px -22px rgba(20,28,40,.5),0 0 0 1px var(--accent-line)}
 :root[data-theme=light] .tagbox{background:var(--bg-2)}
+
+/* category menu: always fits the screen, scrolls inside, opens smoothly */
+.menu-card{max-height:var(--menu-h,calc(100dvh - 96px));transform-origin:88% 0;animation:menuIn .32s var(--ease) both}
+.menu.closing .menu-card{animation:menuOut .17s ease-in both}
+@keyframes menuIn{from{opacity:0;transform:translateY(-10px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes menuOut{to{opacity:0;transform:translateY(-8px) scale(.98)}}
+.menu:not(.closing) .mc-list button{animation:mcIn .38s var(--ease) both;animation-delay:calc(var(--i,0) * 22ms + 60ms)}
+@keyframes mcIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+@media (max-width:620px){
+  .menu{padding:8px 10px 0}
+  .menu-card{display:flex;flex-direction:column;gap:12px;width:100%;padding:16px 14px 14px;overflow:hidden;transform-origin:50% 0}
+  .mc-col:first-child{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+  .mc-col:first-child .mc-list.scroll{flex:1 1 auto;max-height:none;min-height:0;padding-right:0;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  .mc-col:last-child{flex:none;padding-top:12px;border-top:1px solid var(--line)}
+  .mc-col:last-child .mc-list.scroll{display:flex;flex-wrap:wrap;gap:8px;max-height:none;overflow:visible}
+  .mc-col:last-child .mc-list button{min-height:38px;padding:0 14px;border:1px solid var(--line-2);border-radius:var(--pill);gap:8px;font-size:14px}
+  .mc-col:last-child .mc-list button small{font-size:12px}
+  .mc-list button{min-height:44px}
+  .mc-q{flex:none;height:42px;font-size:16px}
+  .mc-col h3{flex:none}
+}
+@media (prefers-reduced-motion:reduce){.menu-card,.menu .mc-list button{animation:none!important}}
 </style>
 </head>
 <body>
@@ -1539,6 +1561,7 @@ function renderCatMenu() {
   const cnt = c => state.items.filter(i => i.category === c).length;
   const gs = SCREEN_IDS.map(groupOf).map(g => [g, state.items.filter(g.test).length]).filter(x => x[1]);
   $("#catMenu .menu-card").innerHTML = `<div class="mc-col"><h3>Categories</h3>${cats.length > 10 ? `<input class="mc-q" type="search" data-mcq placeholder="Find a category" aria-label="Find a category" autocomplete="off">` : ""}<div class="mc-list scroll"><button data-mc="all" aria-pressed="${state.cat === "All" && !state.group && !state.tag}">All wallpapers<small>${state.items.length}</small></button>${cats.map(c => `<button data-mc="c:${esc(c)}" aria-pressed="${c === state.cat}">${esc(c)}<small>${cnt(c)}</small></button>`).join("")}</div></div>${gs.length ? `<div class="mc-col"><h3>Screens</h3><div class="mc-list scroll">${gs.map(([g, n]) => `<button data-mc="g:${g.id}" aria-pressed="${state.group === g.id}">${esc(g.label)}<small>${n}</small></button>`).join("")}</div></div>` : ""}`;
+  $("#catMenu").querySelectorAll(".mc-list button").forEach((b, n) => b.style.setProperty("--i", Math.min(n, 14)));
 }
 const best = m => [...m].sort((a, b) => (b.downloads || 0) - (a.downloads || 0) || b.createdAt - a.createdAt)[0];
 function collections() {
@@ -2240,8 +2263,16 @@ $("#fbar").addEventListener("click", e => {
 
 /* category menu, quick links, theme, legal, back to top */
 const menu = $("#catMenu"), catBtn = $("#catBtn");
-function closeMenu() { if (menu.hidden) return; menu.hidden = true; catBtn.setAttribute("aria-expanded", "false"); }
-catBtn.addEventListener("click", e => { e.stopPropagation(); const open = menu.hidden; menu.hidden = !open; catBtn.setAttribute("aria-expanded", String(open)); });
+let menuT = 0;
+function sizeMenu() { const h = Math.floor(innerHeight - document.querySelector(".top").getBoundingClientRect().bottom - 18); menu.style.setProperty("--menu-h", Math.max(220, h) + "px"); }
+function openMenu() { clearTimeout(menuT); menu.classList.remove("closing"); sizeMenu(); menu.hidden = false; catBtn.setAttribute("aria-expanded", "true"); }
+function closeMenu() {
+  if (menu.hidden || menu.classList.contains("closing")) return;
+  catBtn.setAttribute("aria-expanded", "false"); menu.classList.add("closing");
+  menuT = setTimeout(() => { menu.hidden = true; menu.classList.remove("closing"); }, 170);
+}
+addEventListener("resize", () => { if (!menu.hidden) sizeMenu(); });
+catBtn.addEventListener("click", e => { e.stopPropagation(); if (menu.hidden || menu.classList.contains("closing")) openMenu(); else closeMenu(); });
 document.addEventListener("click", e => { if (!menu.hidden && !e.target.closest(".menu-card")) closeMenu(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeMenu(); });
 menu.addEventListener("input", e => {
@@ -2251,7 +2282,7 @@ menu.addEventListener("input", e => {
 });
 $("#quick").addEventListener("click", e => {
   if (!e.target.closest("[data-more]")) return;
-  e.stopPropagation(); toTop(); menu.hidden = false; catBtn.setAttribute("aria-expanded", "true");
+  e.stopPropagation(); toTop(); openMenu();
 });
 menu.addEventListener("click", e => {
   const b = e.target.closest("[data-mc]"); if (!b) return;
