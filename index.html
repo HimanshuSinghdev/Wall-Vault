@@ -1031,6 +1031,38 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
   .vp-ro{padding:14px}
   .vp-step{width:48px;height:48px}
 }
+
+/* design round 5: header and quick links */
+.top{border-bottom-color:transparent}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;pointer-events:none;background:linear-gradient(90deg,transparent,var(--line-2) 18%,var(--accent-line) 50%,var(--line-2) 82%,transparent);opacity:.55;transition:opacity .3s}
+.top.scrolled::after{opacity:1}
+.brand .mark{transition:rotate .5s var(--ease),scale .4s var(--ease)}
+@media (hover:hover){.brand:hover .mark{rotate:-8deg;scale:1.07}}
+.brand:active .mark{scale:.94}
+.search{transition:max-width .35s var(--ease)}
+.search:focus-within{max-width:720px}
+.search svg{transition:color .2s}
+.search:focus-within svg{color:var(--accent-text)}
+.search input{font-size:15px}
+.catbtn svg{transition:transform .4s var(--ease)}
+.catbtn[aria-expanded=true] svg{transform:rotate(90deg)}
+.catbtn,.admin-pill,.icon-btn{height:44px}
+.icon-btn{width:44px}
+.bar{gap:22px}
+.sortbar{margin-top:26px}
+.quick{margin-top:16px;max-width:1180px}
+.quick button{height:40px;padding:0 20px;font-size:15px;color:var(--text-2)}
+.quick button::after{left:20px;right:20px;bottom:5px}
+.quick button + button::before{height:16px;background:var(--line-2)}
+.quick button[data-more]{font-weight:600}
+@media (max-width:620px){
+  .bar{gap:12px}
+  .search input{height:44px}
+  .sortbar{margin-top:18px}
+  .quick{margin-top:10px;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 34px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 34px),transparent 100%)}
+  .quick button{height:42px;padding:0 15px;font-size:14.5px}
+  .quick button::after{left:15px;right:15px}
+}
 </style>
 </head>
 <body>
