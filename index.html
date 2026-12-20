@@ -1142,6 +1142,11 @@ html{scrollbar-color:rgba(255,255,255,.26) transparent}
   .tile-go{right:10px;top:10px;bottom:auto;width:32px;height:32px}
   .tile b,.tile.big b{font-size:16px;line-height:22px}
 }
+
+/* share buttons: always true circles */
+.vp-share{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:12px}
+.vp-sb,.vp-sb{flex:none;width:48px;height:48px;max-width:none;min-width:0;aspect-ratio:1;border-radius:50%}
+@media (max-width:620px){.vp-share{justify-content:space-between;gap:8px}.vp-sb{width:48px;height:48px;max-width:none}}
 </style>
 </head>
 <body>
