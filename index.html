@@ -945,6 +945,49 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 }
 .skel{border-radius:14px}
 .dl{box-shadow:0 8px 20px -8px rgba(0,0,0,.6)}
+
+/* design round 3: tabs, buttons and the download arrow */
+.sortbar{display:flex;justify-content:center;width:max-content;max-width:100%;margin-inline:auto;padding:5px;border-radius:var(--pill);border:1px solid var(--line);background:var(--bg-2)}
+.tabs{position:relative;gap:2px;max-width:100%}
+.tab{height:42px;padding:0 22px;border-radius:var(--pill);gap:9px;background:transparent!important;z-index:1;font-size:15px}
+.tab svg{transition:color .25s,transform .35s var(--ease)}
+.tab[aria-pressed=true]{color:var(--text)}
+.tab[aria-pressed=true] svg{color:var(--accent-text)}
+.tab[aria-pressed=true]::before{display:none}
+@media (hover:hover){.tab:hover svg{transform:scale(1.12) rotate(-6deg)}}
+.tab-ind{position:absolute;left:0;top:0;height:100%;border-radius:var(--pill);z-index:0;pointer-events:none;background:linear-gradient(180deg,var(--accent-soft),transparent 120%),var(--surface-2);box-shadow:inset 0 0 0 1px var(--accent-line),0 6px 18px -8px var(--accent-glow);opacity:0}
+.tab-ind.ready{transition:transform .45s var(--ease),width .45s var(--ease),opacity .2s}
+.tab:active{scale:.96}
+@media (max-width:620px){
+  .sortbar{width:auto;margin-inline:0;padding:4px}
+  .tabs{width:100%}
+  .tabs{scroll-snap-type:x proximity}
+  .tab{height:40px;padding:0 15px;flex:none;justify-content:center;font-size:14.5px;scroll-snap-align:center}
+}
+/* buttons */
+.btn{position:relative;overflow:hidden;isolation:isolate}
+.btn:active{filter:brightness(.94)}
+.btn.primary{background:linear-gradient(180deg,var(--accent-2),var(--accent));box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 8px 22px -12px var(--accent-glow)}
+.btn.primary::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.5) 50%,transparent 65%);translate:-130% 0;transition:translate .8s var(--ease)}
+@media (hover:hover){.btn.primary:hover::after{translate:130% 0}.btn:not(.primary):hover{border-color:var(--line-2);background:var(--surface-2)}}
+.btn.primary:hover{background:linear-gradient(180deg,var(--accent-2),var(--accent-2))}
+@media (hover:none){
+  .btn{min-height:48px}.btn.sm{min-height:40px}
+  .icon-btn{width:46px;height:46px}
+  .btn:not(.primary):hover{background:transparent}
+  .btn.primary:hover{background:linear-gradient(180deg,var(--accent-2),var(--accent));box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 8px 22px -12px var(--accent-glow)}
+  .btn:active,.icon-btn:active,.dl:active{scale:.95}
+}
+/* download arrow */
+.dl-arrow{transform-box:fill-box;transform-origin:center}
+@keyframes dl-bob{0%,100%{transform:translateY(-1.5px)}50%{transform:translateY(3px)}}
+@keyframes dl-drop{0%{transform:translateY(-7px);opacity:0}35%{opacity:1}100%{transform:translateY(5px);opacity:0}}
+@media (hover:hover){.dl:hover .dl-arrow,.btn:hover .dl-arrow{animation:dl-bob .9s ease-in-out infinite}}
+.dl:active .dl-arrow{animation:dl-drop .5s ease-in infinite}
+.btn.busy .dl-arrow,.vp-dl.busy .dl-arrow{animation:dl-drop .85s ease-in infinite}
+.btn.busy{pointer-events:none}
+.btn.busy::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.28) 50%,transparent 70%);background-size:200% 100%;animation:shimmer 1.2s linear infinite}
+@media (prefers-reduced-motion:reduce){.dl-arrow,.tab-ind.ready{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -978,7 +1021,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 <main>
   <div class="wrap">
     <h1 class="sr">Stillframe wallpapers</h1>
-    <div class="sortbar" id="sortbar"><div class="tabs" id="tabs" role="group" aria-label="Sort wallpapers"></div></div>
+    <div class="sortbar" id="sortbar"><div class="tabs" id="tabs" role="group" aria-label="Sort wallpapers"><i class="tab-ind" id="tabInd" aria-hidden="true"></i></div></div>
     <div class="quick" id="quick" role="group" aria-label="Quick links" hidden></div>
     <div id="trend"></div>
     <div class="sec" id="sec"></div>
@@ -1105,7 +1148,7 @@ const applyFilters = (items, { q, cat, tag, group }) => {
 };
 const svg = (d, w = 18, extra = "") => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${d}</svg>`;
 const ICON = {
-  dl: svg('<path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/>'),
+  dl: svg('<g class="dl-arrow"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5"/></g><path d="M5 20h14"/>'),
   ok: svg('<path d="m5 12.5 4.5 4.5L19 7.5"/>'),
   x: svg('<path d="M6 6l12 12M18 6 6 18"/>'),
   left: svg('<path d="m15 5-7 7 7 7"/>', 20),
@@ -1335,8 +1378,22 @@ function renderTabs() {
   const tabs = TABS.filter(t => tabVisible(t[0]));
   if (!tabs.some(t => t[0] === state.tab)) state.tab = "new";
   $("#sortbar").hidden = tabs.length < 2;
-  $("#tabs").innerHTML = tabs.map(([id, label, ic]) => `<button class="tab" data-t="${id}" aria-pressed="${id === state.tab}">${ICON[ic]}<span>${label}</span></button>`).join("");
+  const box = $("#tabs");
+  box.querySelectorAll(".tab").forEach(t => t.remove());
+  box.insertAdjacentHTML("afterbegin", tabs.map(([id, label, ic]) => `<button class="tab" data-t="${id}" aria-pressed="${id === state.tab}">${ICON[ic]}<span>${label}</span></button>`).join(""));
+  moveInd();
 }
+/* the highlight slides from tab to tab */
+function moveInd() {
+  const box = $("#tabs"), ind = $("#tabInd"), on = box.querySelector('.tab[aria-pressed="true"]');
+  if (!on) { ind.style.opacity = 0; return; }
+  ind.style.cssText = `opacity:1;width:${on.offsetWidth}px;transform:translateX(${on.offsetLeft}px)`;
+  requestAnimationFrame(() => ind.classList.add("ready"));
+  const left = on.offsetLeft - (box.clientWidth - on.offsetWidth) / 2;
+  if (box.scrollWidth > box.clientWidth + 2) box.scrollTo({ left, behavior: ind.classList.contains("ready") ? "smooth" : "auto" });
+}
+addEventListener("resize", () => moveInd());
+document.fonts?.ready.then(() => moveInd());
 const hasFilter = () => !!(state.q.trim() || state.cat !== "All" || state.tag || state.group);
 const topCounts = (key, n, skip = new Set()) => {
   const c = new Map();
