@@ -1150,6 +1150,14 @@ html{scrollbar-color:rgba(255,255,255,.26) transparent}
 
 .st-t em{font-style:normal;color:var(--text-3);font-size:11px;line-height:15px}
 @media (max-width:700px){.st-t em{display:none}}
+
+/* rotate button on the wallpaper stage */
+.vp-rot{position:absolute;left:14px;bottom:14px;z-index:4;height:42px;padding:0 16px 0 12px;border-radius:999px;display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.2);background:rgba(14,16,20,.6);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;font:600 14px/1 var(--font);transition:background .2s,color .2s,border-color .2s}
+.vp-rot svg{flex:none;transition:transform .4s var(--ease)}
+.vp-rot:active svg{transform:rotate(90deg)}
+.vp-rot.on{border-color:var(--accent-line);color:var(--accent-text)}
+@media (hover:hover){.vp-rot:hover{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.vp-rot:hover svg{transform:rotate(90deg)}}
+@media (max-width:620px){.vp-rot{left:10px;bottom:10px;height:44px}}
 </style>
 </head>
 <body>
@@ -1313,6 +1321,7 @@ const ICON = {
   dl: svg('<g class="dl-arrow"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5"/></g><path d="M5 20h14"/>'),
   ok: svg('<path d="m5 12.5 4.5 4.5L19 7.5"/>'),
   x: svg('<path d="M6 6l12 12M18 6 6 18"/>'),
+  rot: svg('<path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v4.5h-4.5"/>', 20),
   left: svg('<path d="m15 5-7 7 7 7"/>', 20),
   right: svg('<path d="m9 5 7 7-7 7"/>', 20),
   user: svg('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>', 18),
@@ -1737,7 +1746,7 @@ const HASH = "#wallpaper/";
 let hashPushed = false;
 const wUrl = id => location.origin + location.pathname + HASH + encodeURIComponent(id);
 function openViewer(id, fromHash) {
-  state.viewIdx = state.viewIds.indexOf(id);
+  state.viewIdx = state.viewIds.indexOf(id); state.rot = 0;
   if (state.viewIdx < 0) { state.viewIds = [id]; state.viewIdx = 0; }
   state.resTab = null; state.reportOpen = false;
   if (!viewer.open) viewer.showModal();
@@ -1768,10 +1777,10 @@ function renderViewer() {
   const n = state.viewIds.length, res = resLabel(it), title = displayTitle(it), rel = related(it);
   const seenT = new Set([String(it.category || "").toLowerCase()]);
   const tags = (it.tags || []).filter(t => !seenT.has(t));
-  const ar = it.width / it.height, sar = ar >= 1.25 ? Math.min(ar, 2.4) : 1;
+  const ar = it.width / it.height, rot = state.rot || 0, rw = rot % 2 ? it.height : it.width, rh = rot % 2 ? it.width : it.height, rar = rw / rh, sar = rar >= 1.25 ? Math.min(rar, 2.4) : 1;
   const long = Math.max(it.width, it.height), tall = it.height > it.width;
   const hd = long >= 3840 ? [3840, 2160, "4K"] : long >= 1920 ? [1920, 1080, "Full HD"] : null;
-  const hdW = hd ? (tall ? hd[1] : hd[0]) : 0, hdH = hd ? (tall ? hd[0] : hd[1]) : 0;
+  const rtall = rh > rw, hdW = hd ? (rtall ? hd[1] : hd[0]) : 0, hdH = hd ? (rtall ? hd[0] : hd[1]) : 0;
   const dev = ar >= 2.1 ? "ultrawide" : long >= 5120 ? "5k" : long >= 3840 ? "4k" : tall ? "phone" : "wide";
   const shareUrl = encodeURIComponent(wUrl(it.id)), shareTitle = encodeURIComponent(title);
   const chip = (attr, v, label) => `<button class="vp-chip" data-${attr}="${esc(v)}">${esc(label)}</button>`;
@@ -1788,14 +1797,15 @@ function renderViewer() {
         <div class="vp-stage" style="--ar:${sar}">
           <img class="vp-bg" src="${esc(cdn(it.url, "c_limit,w_160,q_auto,f_auto"))}" alt="" aria-hidden="true">
           <span class="loader" id="spin" aria-hidden="true"></span>
-          <img id="vimg" src="${esc(cdn(it.url, "c_limit,w_2000,q_auto,f_auto"))}" alt="${esc(title)}">
+          <img id="vimg" ${rot ? "" : `src="${esc(cdn(it.url, "c_limit,w_2000,q_auto,f_auto"))}"`} alt="${esc(title)}">
+          <button class="vp-rot${rot ? " on" : ""}" data-rot aria-label="Rotate wallpaper" title="Rotate">${ICON.rot}<span>Rotate</span></button>
           <button class="vp-step prev" data-step="-1" aria-label="Previous wallpaper" ${state.viewIdx === 0 ? "hidden" : ""}>${ICON.left}</button>
           <button class="vp-step next" data-step="1" aria-label="Next wallpaper" ${state.viewIdx === n - 1 ? "hidden" : ""}>${ICON.right}</button>
         </div>
         <aside class="vp-side">
           <div class="vp-dls">
             ${hd ? `<button class="btn primary block vp-dl" data-res="${hdW}x${hdH}">${ICON.dl}<span>Download in ${hd[2]} (${hdW}x${hdH})</span></button>` : ""}
-            <a class="btn block vp-dl ${hd ? "ghost" : "primary"}" data-dl="${esc(it.id)}" href="${esc(dlUrl(it))}" download="${esc(slug(title))}" rel="noopener">${ICON.dl}<span>Download Original (${it.width}x${it.height})</span></a>
+            <a class="btn block vp-dl ${hd ? "ghost" : "primary"}" data-dl="${esc(it.id)}" href="${esc(dlUrl(it))}" download="${esc(slug(title))}" rel="noopener">${ICON.dl}<span>Download Original (${rw}x${rh})</span></a>
           </div>
           <p class="vp-meta">${fmtBytes(it.bytes || 0)} · ${esc((it.format || "jpg").toUpperCase())} · ${fmtNum(it.downloads || 0)} downloads · Added ${fmtDate(it.createdAt)}</p>
           <section class="vp-sec"><h3>Categories</h3><div class="vp-chips">${it.category ? chip("cat", it.category, it.category) : ""}${res ? chip("dev", dev, res) : ""}</div></section>
@@ -1819,13 +1829,22 @@ function renderViewer() {
     </div>
   </div>`;
   const img = $("#vimg"), done = () => { img.classList.add("on"); $("#spin")?.remove(); };
-  img.complete && img.naturalWidth ? done() : (img.addEventListener("load", done, { once: true }), img.addEventListener("error", done, { once: true }));
+  if (rot) {
+    const idx = state.viewIdx;
+    loadImg(cdn(it.url, "c_limit,w_2000,q_auto,f_jpg")).then(im => {
+      const c = drawRot(im, rot, 2000);
+      return new Promise(r => c.toBlob(r, "image/jpeg", .9));
+    }).then(b => {
+      if (!b || state.viewIdx !== idx || state.rot !== rot || !img.isConnected) return;
+      img.addEventListener("load", done, { once: true }); img.src = URL.createObjectURL(b);
+    }).catch(() => { toast("Could not rotate this wallpaper", true); state.rot = 0; if (state.viewIdx === idx) renderViewer(); });
+  } else img.complete && img.naturalWidth ? done() : (img.addEventListener("load", done, { once: true }), img.addEventListener("error", done, { once: true }));
   armImages(viewer);
   [state.viewIdx - 1, state.viewIdx + 1].forEach(i => { const o = state.items.find(x => x.id === state.viewIds[i]); if (o) new Image().src = cdn(o.url, "c_limit,w_1800,q_auto,f_auto"); });
 }
 const step = d => {
   const i = state.viewIdx + d; if (i < 0 || i >= state.viewIds.length) return;
-  state.viewIdx = i; state.resTab = null; state.reportOpen = false; renderViewer(); viewer.scrollTo({ top: 0 });
+  state.viewIdx = i; state.rot = 0; state.resTab = null; state.reportOpen = false; renderViewer(); viewer.scrollTo({ top: 0 });
   history.replaceState(null, "", HASH + encodeURIComponent(state.viewIds[i]));
 };
 async function copyLink(id) {
@@ -1839,9 +1858,21 @@ function saveBlob(blob, name) {
   setTimeout(() => URL.revokeObjectURL(href), 8000);
 }
 /* cut the size in the browser when Cloudinary cannot (or will not) do it */
-async function renderLocal(it, w, h) {
-  const im = await new Promise((res, rej) => { const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => res(i); i.onerror = () => rej(new Error("original did not load")); i.src = it.url; });
-  const iw = im.naturalWidth, ih = im.naturalHeight, f = focusOf(it);
+const loadImg = url => new Promise((res, rej) => { const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => res(i); i.onerror = () => rej(new Error("image did not load")); i.src = url; });
+/* turn an image by rot x 90 degrees clockwise (long side capped so phones can draw it) */
+function drawRot(im, rot, maxLong) {
+  const iw = im.naturalWidth, ih = im.naturalHeight, sw = rot % 2 ? ih : iw, sh = rot % 2 ? iw : ih;
+  const k = Math.min(1, maxLong / Math.max(sw, sh)), c = document.createElement("canvas");
+  c.width = Math.round(sw * k); c.height = Math.round(sh * k);
+  const x = c.getContext("2d"); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high";
+  x.translate(c.width / 2, c.height / 2); x.rotate(rot * Math.PI / 2);
+  x.drawImage(im, -iw * k / 2, -ih * k / 2, iw * k, ih * k);
+  return c;
+}
+async function renderLocal(it, w, h, rot = 0) {
+  let im = await loadImg(it.url);
+  if (rot) im = Object.assign(drawRot(im, rot, 6144), { }), im.naturalWidth = im.width, im.naturalHeight = im.height;
+  const iw = im.naturalWidth, ih = im.naturalHeight, f = rot ? { x: .5, y: .5 } : focusOf(it);
   const k = Math.max(w / iw, h / ih), cw = w / k, ch = h / k;
   const sx = Math.min(Math.max(f.x * iw - cw / 2, 0), iw - cw), sy = Math.min(Math.max(f.y * ih - ch / 2, 0), ih - ch);
   const c = document.createElement("canvas"); c.width = w; c.height = h;
@@ -1853,10 +1884,11 @@ async function renderLocal(it, w, h) {
 }
 async function downloadRes(it, w, h, btn) {
   btn.classList.add("busy");
-  const name = resFile(it, w, h) + ".jpg";
+  const rot = state.rot || 0, name = resFile(it, w, h) + (rot ? "-rotated" : "") + ".jpg";
   toast(`Preparing ${w} × ${h}…`);
   let blob = null;
   try {
+    if (rot) throw new Error("rotated, so made in the browser");
     const r = await fetch(resUrl(it, w, h), { mode: "cors" });
     if (!r.ok) throw new Error("Cloudinary " + r.status + " " + (r.headers.get("x-cld-error") || ""));
     const b = await r.blob();
@@ -1864,7 +1896,7 @@ async function downloadRes(it, w, h, btn) {
     blob = b;
   } catch (e) {
     console.warn("Cloudinary resize failed, resizing in the browser:", e.message);
-    try { blob = await renderLocal(it, w, h); } catch (e2) { console.warn("Local resize failed:", e2.message); }
+    try { blob = await renderLocal(it, w, h, rot); } catch (e2) { console.warn("Local resize failed:", e2.message); }
   }
   if (blob) { saveBlob(blob, name); toast(`Downloaded ${w} × ${h}`); }
   else {
@@ -1896,9 +1928,22 @@ viewer.addEventListener("submit", e => {
   e.preventDefault(); const v = $("#vq").value.trim(); viewer.close();
   const q = $("#q"); q.value = v; q.dispatchEvent(new Event("input")); toTop();
 });
+async function downloadRotated(it, a) {
+  a.classList.add("busy"); toast("Preparing rotated wallpaper…");
+  try {
+    const c = drawRot(await loadImg(it.url), state.rot, 6144);
+    const blob = await new Promise(r => c.toBlob(r, "image/jpeg", .95));
+    if (!blob) throw new Error("could not encode");
+    saveBlob(blob, slug(displayTitle(it)) + "-rotated.jpg"); toast(`Downloaded ${c.width} × ${c.height}`); countDownload(it.id);
+  } catch (e) { console.warn(e); toast("Could not rotate the original. Try a smaller size.", true); }
+  a.classList.remove("busy");
+}
 viewer.addEventListener("click", e => {
   if (e.target.closest("[data-close]") || e.target === viewer) return viewer.close();
   const t = e.target;
+  if (t.closest("[data-rot]")) { state.rot = ((state.rot || 0) + 1) % 4; const y = viewer.scrollTop; renderViewer(); viewer.scrollTo({ top: y }); return; }
+  const od = t.closest("a[data-dl]");
+  if (od && state.rot && od.closest(".vp-dls")) { e.preventDefault(); e.stopPropagation(); return downloadRotated(state.items.find(i => i.id === state.viewIds[state.viewIdx]), od); }
   const s = t.closest("[data-step]"); if (s) return step(+s.dataset.step);
   if (t.closest("[data-home]")) { viewer.close(); return goHome(); }
   const op = t.closest(".card-open"); if (op) { openViewer(op.dataset.id); viewer.scrollTo({ top: 0 }); return; }
