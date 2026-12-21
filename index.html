@@ -1158,6 +1158,9 @@ html{scrollbar-color:rgba(255,255,255,.26) transparent}
 .vp-rot.on{border-color:var(--accent-line);color:var(--accent-text)}
 @media (hover:hover){.vp-rot:hover{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.vp-rot:hover svg{transform:rotate(90deg)}}
 @media (max-width:620px){.vp-rot{left:10px;bottom:10px;height:44px}}
+.vp-stage #vimg.rot-in.on{animation:rotIn .5s var(--ease) both}
+@keyframes rotIn{from{transform:rotate(-70deg) scale(.7);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.vp-stage #vimg.rot-in.on{animation:none}}
 </style>
 </head>
 <body>
@@ -1928,6 +1931,7 @@ viewer.addEventListener("submit", e => {
   e.preventDefault(); const v = $("#vq").value.trim(); viewer.close();
   const q = $("#q"); q.value = v; q.dispatchEvent(new Event("input")); toTop();
 });
+let rotBusy = false;
 async function downloadRotated(it, a) {
   a.classList.add("busy"); toast("Preparing rotated wallpaper…");
   try {
@@ -1941,7 +1945,14 @@ async function downloadRotated(it, a) {
 viewer.addEventListener("click", e => {
   if (e.target.closest("[data-close]") || e.target === viewer) return viewer.close();
   const t = e.target;
-  if (t.closest("[data-rot]")) { state.rot = ((state.rot || 0) + 1) % 4; const y = viewer.scrollTop; renderViewer(); viewer.scrollTo({ top: y }); return; }
+  if (t.closest("[data-rot]")) {
+    if (rotBusy) return; rotBusy = true;
+    const old = $("#vimg"), go = () => { state.rot = ((state.rot || 0) + 1) % 4; const y = viewer.scrollTop; renderViewer(); viewer.scrollTo({ top: y }); $("#vimg")?.classList.add("rot-in"); rotBusy = false; };
+    if (old && old.classList.contains("on") && !matchMedia("(prefers-reduced-motion:reduce)").matches) {
+      old.animate([{ transform: "rotate(0) scale(1)", opacity: 1 }, { transform: "rotate(90deg) scale(.72)", opacity: 0 }], { duration: 240, easing: "cubic-bezier(.4,0,.8,.4)", fill: "forwards" }).onfinish = go;
+    } else go();
+    return;
+  }
   const od = t.closest("a[data-dl]");
   if (od && state.rot && od.closest(".vp-dls")) { e.preventDefault(); e.stopPropagation(); return downloadRotated(state.items.find(i => i.id === state.viewIds[state.viewIdx]), od); }
   const s = t.closest("[data-step]"); if (s) return step(+s.dataset.step);
