@@ -1161,6 +1161,17 @@ html{scrollbar-color:rgba(255,255,255,.26) transparent}
 .vp-stage #vimg.rot-in.on{animation:rotIn .5s var(--ease) both}
 @keyframes rotIn{from{transform:rotate(-70deg) scale(.7);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.vp-stage #vimg.rot-in.on{animation:none}}
+
+/* admin on short or zoomed windows: nothing may scroll the sheet, and the stats strip stays slim */
+#admin .sheet{overflow:clip}
+#admin .ad-head{flex:none}
+@media (max-width:1000px),(max-height:700px){
+  .st-t em{display:none}
+  .ad-stats{padding:8px 14px;gap:10px}
+  .st-t{padding:6px 12px}
+  .st-t b{font-size:18px;line-height:22px}
+  .st-week{display:none}
+}
 </style>
 </head>
 <body>
