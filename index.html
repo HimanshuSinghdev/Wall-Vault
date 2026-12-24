@@ -1285,6 +1285,24 @@ footer::after{content:"";position:absolute;left:50%;top:-120px;width:620px;heigh
 .mu-loop{padding:18px;border:1px solid var(--line);border-radius:var(--r-m);background:var(--bg-2)}
 .mu-sl input{height:28px}
 @media (max-width:620px){#admin .sheet.login{height:auto;min-height:0;max-height:none;margin:auto}#admin:has(.login){display:grid;place-items:center}}
+/* design round 11: colour refresh "midnight ink" */
+:root{
+  --bg:#1e2229; --bg-2:#161a1f; --surface:#212630; --surface-2:#2c323d;
+  --line:rgba(190,205,230,.08); --line-2:rgba(190,205,230,.15); --card-line:rgba(190,205,230,.10);
+  --text:#f0f3f8; --text-2:#c9d0db; --text-3:#98a2b1;
+  --header-bg:rgba(22,26,31,.8); --overlay:rgba(22,26,31,.86); --pop:#12151a;
+  --teal:rgba(40,200,170,.10);
+}
+:root[data-theme=light]{
+  --bg:#f5f3ee; --bg-2:#eae7df; --surface:#ffffff; --surface-2:#dfdbd1;
+  --line:rgba(40,34,20,.09); --line-2:rgba(40,34,20,.17); --card-line:rgba(40,34,20,.12);
+  --text:#1b1d20; --text-2:#3a3f46; --text-3:#5c626b;
+  --header-bg:rgba(255,255,255,.82); --overlay:rgba(250,248,243,.9); --pop:#ffffff;
+  --teal:rgba(30,170,150,.10);
+}
+body::before{background:radial-gradient(900px 420px at 50% -120px,rgba(144,255,0,.07),transparent 70%),radial-gradient(700px 520px at 105% 32%,var(--teal),transparent 70%),radial-gradient(700px 520px at -10% 78%,rgba(90,110,255,.07),transparent 70%)}
+:root[data-theme=light] body::before{background:radial-gradient(900px 420px at 50% -120px,rgba(110,200,0,.11),transparent 70%),radial-gradient(700px 520px at 105% 32%,var(--teal),transparent 70%)}
+footer{background:var(--bg-2)}
 </style>
 </head>
 <body>
