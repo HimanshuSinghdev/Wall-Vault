@@ -1172,6 +1172,29 @@ html{scrollbar-color:rgba(255,255,255,.26) transparent}
   .st-t b{font-size:18px;line-height:22px}
   .st-week{display:none}
 }
+
+/* design round 9: footer and admin */
+.foot{display:block;text-align:left;padding-block:40px 28px}
+.f-top,.f-bot{width:100%;box-sizing:border-box}
+.f-top{display:flex;align-items:center;justify-content:space-between;gap:20px 32px;flex-wrap:wrap;padding-bottom:26px;border-bottom:1px solid var(--line)}
+.f-brand{display:grid;gap:4px}
+.f-brand b{font:700 22px/28px var(--display);letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+.f-brand b::before{content:"";width:10px;height:22px;border-radius:3px;background:var(--accent)}
+.f-brand span{color:var(--text-3);font-size:14px;line-height:20px}
+.foot .flinks{display:flex;flex-wrap:wrap;gap:6px 8px;justify-content:flex-start}
+.foot .flinks button{height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--text-2);font-size:14px;transition:background .2s,color .2s,border-color .2s}
+@media (hover:hover){.foot .flinks button:hover{background:var(--surface);border-color:var(--accent-line);color:var(--accent-text)}}
+.f-bot{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:22px}
+.f-txt{display:grid;gap:2px;text-align:left}
+.f-bot .totop{margin:0;flex:none;width:44px;height:44px}
+@media (max-width:620px){
+  .foot{padding-block:32px 24px}
+  .f-brand b{font-size:20px}
+  .foot .flinks button{height:44px}
+}
+@media (min-width:1001px){
+  #admin .ad-up .drop{flex:1 1 auto;min-height:170px;align-content:center;margin-bottom:6px}
+}
 </style>
 </head>
 <body>
@@ -1219,12 +1242,16 @@ html{scrollbar-color:rgba(255,255,255,.26) transparent}
 
 <footer>
   <div class="wrap foot">
-    <nav class="flinks" aria-label="Footer">
+    <div class="f-top">
+      <div class="f-brand"><b>Stillframe</b><span>Free high-resolution wallpapers for every screen.</span></div>
+      <nav class="flinks" aria-label="Footer">
       <button data-legal="privacy">Privacy</button><button data-legal="terms">Terms</button><button data-legal="copyright">Copyright</button><button id="footInstall" hidden>Install app</button>
     </nav>
-    <p class="copy">&copy; <span id="yr">2026</span> Stillframe. All rights reserved.</p>
-    <p class="by">Designed and built by <b>Aman Singh</b></p>
-    <button class="totop" id="toTopBtn" aria-label="Back to top"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V6m0 0-5.5 5.5M12 6l5.5 5.5"/></svg></button>
+    </div>
+    <div class="f-bot">
+      <div class="f-txt"><p class="copy">&copy; <span id="yr">2026</span> Stillframe. All rights reserved.</p><p class="by">Designed and built by <b>Aman Singh</b></p></div>
+      <button class="totop" id="toTopBtn" aria-label="Back to top"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V6m0 0-5.5 5.5M12 6l5.5 5.5"/></svg></button>
+    </div>
   </div>
 </footer>
 
