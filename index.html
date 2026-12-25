@@ -1303,6 +1303,36 @@ footer::after{content:"";position:absolute;left:50%;top:-120px;width:620px;heigh
 body::before{background:radial-gradient(900px 420px at 50% -120px,rgba(144,255,0,.07),transparent 70%),radial-gradient(700px 520px at 105% 32%,var(--teal),transparent 70%),radial-gradient(700px 520px at -10% 78%,rgba(90,110,255,.07),transparent 70%)}
 :root[data-theme=light] body::before{background:radial-gradient(900px 420px at 50% -120px,rgba(110,200,0,.11),transparent 70%),radial-gradient(700px 520px at 105% 32%,var(--teal),transparent 70%)}
 footer{background:var(--bg-2)}
+
+/* tone versions */
+.badge.tn{top:41px;gap:5px;padding:0 9px}
+.badge.tn svg{flex:none}
+.vp-tones{position:absolute;left:50%;bottom:14px;translate:-50% 0;z-index:4;display:flex;align-items:center;gap:4px;padding:5px;border-radius:999px;background:rgba(14,16,20,.62);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.tn-a{width:36px;height:36px;border-radius:50%;border:0;background:transparent;color:#fff;display:grid;place-items:center;flex:none;transition:background .2s,opacity .2s}
+.tn-a svg{width:18px;height:18px}
+.tn-a:disabled{opacity:.3}
+@media (hover:hover){.tn-a:not(:disabled):hover{background:rgba(255,255,255,.16)}}
+.tn-dots{display:flex;align-items:center;gap:2px}
+.tn-d{width:36px;height:36px;border:0;background:transparent;padding:0;display:grid;place-items:center;position:relative}
+.tn-d::before{content:"";width:22px;height:22px;border-radius:50%;background:var(--tc,#8a8f98);border:2px solid rgba(255,255,255,.55);transition:transform .25s var(--ease),border-color .2s,box-shadow .25s}
+.tn-d.on::before{transform:scale(1.18);border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.22)}
+.tn-count{position:absolute;right:14px;top:14px;z-index:4;height:30px;padding:0 12px;display:inline-flex;align-items:center;border-radius:999px;background:rgba(14,16,20,.62);border:1px solid rgba(255,255,255,.18);color:#fff;font:600 12.5px/1 var(--display);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.vp-stage #vimg.tone-in.on{animation:toneIn .45s var(--ease) both}
+@keyframes toneIn{from{transform:translateX(calc(var(--dir,1) * 6%));opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.vp-stage #vimg.tone-in.on{animation:none}}
+@media (max-width:620px){.vp-tones{bottom:10px}.tn-count{right:10px;top:10px}.vp-stage.has-tones .vp-rot{bottom:66px}}
+.tone-ed{display:flex;flex-wrap:wrap;gap:10px}
+.te{position:relative;width:96px;height:72px;border-radius:12px;overflow:hidden;border:1px solid var(--line-2);background:var(--bg-2)}
+.te img{width:100%;height:100%;object-fit:cover;display:block}
+.te span{position:absolute;left:6px;bottom:6px;height:20px;padding:0 8px;border-radius:999px;background:rgba(14,16,20,.72);color:#fff;font:600 11px/20px var(--display)}
+.te.main{border-color:var(--accent-line)}
+.te .x{position:absolute;right:4px;top:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(14,16,20,.78);color:#fff;display:grid;place-items:center}
+.te .x svg{width:14px;height:14px}
+.te.add{display:grid;place-items:center;align-content:center;gap:4px;border-style:dashed;background:transparent;color:var(--accent-text);font:600 12.5px/16px var(--display);cursor:pointer}
+.te.add svg{width:20px;height:20px}
+.te.add span{position:static;height:auto;padding:0;background:none;color:inherit;font:inherit}
+.te.add .loader{position:static;width:22px;height:22px}
+.tones-hint{color:var(--text-3);font-size:13.5px;line-height:19px;margin:-4px 2px 0}
 </style>
 </head>
 <body>
@@ -1412,6 +1442,19 @@ const longSide = it => Math.max(it.width, it.height);
 const resLabel = it => { const l = longSide(it); return l >= 7680 ? "8K" : l >= 5120 ? "5K" : l >= 3840 ? "4K" : l >= 2560 ? "2K" : l >= 1920 ? "HD" : ""; };
 const cdn = (url, t) => url.includes("/image/upload/") ? url.replace("/image/upload/", "/image/upload/" + t + "/") : url;
 const thumb = (u, w) => cdn(u, `c_limit,w_${w},q_auto,f_auto`);
+/* tone versions: the wallpaper itself is tone 1, extra tones live in it.variants */
+const tonesOf = it => [{ url: it.url, publicId: it.publicId, width: it.width, height: it.height, bytes: it.bytes, format: it.format }, ...(Array.isArray(it.variants) ? it.variants.filter(v => v && v.url) : [])];
+const withTone = (it, i) => { const t = tonesOf(it); return i > 0 && t[i] ? { ...it, ...t[i] } : it; };
+const curItem = () => { const b = state.items.find(i => i.id === state.viewIds[state.viewIdx]); return b ? withTone(b, state.tone || 0) : null; };
+const toneColors = new Map();
+function toneColor(url) {
+  if (!toneColors.has(url)) toneColors.set(url, new Promise(res => {
+    const i = new Image(); i.crossOrigin = "anonymous";
+    i.onload = () => { try { const c = document.createElement("canvas"); c.width = c.height = 1; const x = c.getContext("2d"); x.drawImage(i, 0, 0, 1, 1); const [r, g, b] = x.getImageData(0, 0, 1, 1).data; res(`rgb(${r},${g},${b})`); } catch { res(""); } };
+    i.onerror = () => res(""); i.src = cdn(url, "c_fill,w_32,h_32,q_auto,f_jpg");
+  }));
+  return toneColors.get(url);
+}
 const dlUrl = it => cdn(it.url, "fl_attachment:" + slug(displayTitle(it)));
 const RES = {
   Desktop: [[1920, 1080], [1920, 1200], [2560, 1080], [2560, 1440], [2880, 1800], [3440, 1440], [3840, 1080], [3840, 2160], [5120, 2880]],
@@ -1474,6 +1517,7 @@ const ICON = {
   rot: svg('<path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v4.5h-4.5"/>', 20),
   key: svg('<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M16 7l3 3M14 9l2 2"/>', 20),
   lock: svg('<rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', 16),
+  tone: svg('<circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/>', 14),
   left: svg('<path d="m15 5-7 7 7 7"/>', 20),
   right: svg('<path d="m9 5 7 7-7 7"/>', 20),
   user: svg('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>', 18),
@@ -1782,7 +1826,7 @@ function cardHTML(it, i, o = {}) {
     <div class="thumb${fit ? " fit" : ""}">
       ${fit ? `<img class="bgimg" src="${esc(thumb(it.url, 120))}" alt="" aria-hidden="true" decoding="async">` : ""}<img src="${esc(thumb(it.url, o.portrait ? 520 : fit ? 900 : 760))}" alt="${esc(title)}" width="${it.width}" height="${it.height}" ${fit ? "" : `style="object-position:${objPos(it, o.portrait ? 9 / 16 : 1.6)}"`} loading="${o.eager ? "eager" : "lazy"}" decoding="async">
       <button class="card-open" data-id="${esc(it.id)}" aria-label="Open ${esc(title)}"></button>
-      ${res ? `<span class="badge">${res}</span>` : ""}${it.featured ? `<span class="badge star" title="Featured">${ICON.starFill}</span>` : ""}${o.rank ? `<span class="rank">#${o.rank}</span>` : ""}
+      ${res ? `<span class="badge">${res}</span>` : ""}${tonesOf(it).length > 1 ? `<span class="badge tn" title="Several tones to choose from">${ICON.tone}${tonesOf(it).length}</span>` : ""}${it.featured ? `<span class="badge star" title="Featured">${ICON.starFill}</span>` : ""}${o.rank ? `<span class="rank">#${o.rank}</span>` : ""}
       <a class="dl" data-dl="${esc(it.id)}" href="${esc(dlUrl(it))}" download="${esc(slug(title))}" aria-label="Download ${esc(title)}" rel="noopener"><span class="ic">${ICON.dl}</span><span class="ok">${ICON.ok}</span></a>
     </div>
     <p class="cap"><b>${esc(title)}</b>${meta ? `<span>${meta}</span>` : ""}</p>
@@ -1898,7 +1942,7 @@ const HASH = "#wallpaper/";
 let hashPushed = false;
 const wUrl = id => location.origin + location.pathname + HASH + encodeURIComponent(id);
 function openViewer(id, fromHash) {
-  state.viewIdx = state.viewIds.indexOf(id); state.rot = 0;
+  state.viewIdx = state.viewIds.indexOf(id); state.rot = 0; state.tone = 0;
   if (state.viewIdx < 0) { state.viewIds = [id]; state.viewIdx = 0; }
   state.resTab = null; state.reportOpen = false;
   if (!viewer.open) viewer.showModal();
@@ -1924,8 +1968,10 @@ function resPanel(it) {
     <div class="vp-rlist">${list}</div>`;
 }
 function renderViewer() {
-  const it = state.items.find(i => i.id === state.viewIds[state.viewIdx]);
-  if (!it) { viewer.close(); return; }
+  const base = state.items.find(i => i.id === state.viewIds[state.viewIdx]);
+  if (!base) { viewer.close(); return; }
+  const tn = tonesOf(base); if ((state.tone || 0) >= tn.length) state.tone = 0;
+  const it = withTone(base, state.tone || 0), ti = state.tone || 0;
   const n = state.viewIds.length, res = resLabel(it), title = displayTitle(it), rel = related(it);
   const seenT = new Set([String(it.category || "").toLowerCase()]);
   const tags = (it.tags || []).filter(t => !seenT.has(t));
@@ -1946,11 +1992,12 @@ function renderViewer() {
       <h1 class="vp-title"><nav class="crumbs" aria-label="Breadcrumb">${it.category ? `<button data-cat="${esc(it.category)}">${esc(it.category)}</button><i aria-hidden="true">/</i>` : ""}</nav><b>${esc(title)}</b></h1>
       <p class="vp-desc">Get this ${esc(title)} wallpaper in ${it.width}x${it.height}${res ? " " + res : ""} resolution${it.category ? ` from ${esc(it.category)} category` : ""}. You can also download it for computer, mobile phones, iPhone and iPad from the resolutions below.</p>
       <div class="vp-grid">
-        <div class="vp-stage" style="--ar:${sar}">
+        <div class="vp-stage${tn.length > 1 ? " has-tones" : ""}" style="--ar:${sar}">
           <img class="vp-bg" src="${esc(cdn(it.url, "c_limit,w_160,q_auto,f_auto"))}" alt="" aria-hidden="true">
           <span class="loader" id="spin" aria-hidden="true"></span>
           <img id="vimg" ${rot ? "" : `src="${esc(cdn(it.url, "c_limit,w_2000,q_auto,f_auto"))}"`} alt="${esc(title)}">
           <button class="vp-rot${rot ? " on" : ""}" data-rot aria-label="Rotate wallpaper" title="Rotate">${ICON.rot}<span>Rotate</span></button>
+          ${tn.length > 1 ? `<div class="vp-tones" role="group" aria-label="Tone versions"><button class="tn-a" data-tone-step="-1" aria-label="Previous tone" ${ti === 0 ? "disabled" : ""}>${ICON.left}</button><span class="tn-dots">${tn.map((t, k) => `<button class="tn-d${k === ti ? " on" : ""}" data-tone="${k}" data-turl="${esc(t.url)}" aria-label="Tone ${k + 1} of ${tn.length}" aria-pressed="${k === ti}"></button>`).join("")}</span><button class="tn-a" data-tone-step="1" aria-label="Next tone" ${ti === tn.length - 1 ? "disabled" : ""}>${ICON.right}</button></div><span class="tn-count">Tone ${ti + 1} of ${tn.length}</span>` : ""}
           <button class="vp-step prev" data-step="-1" aria-label="Previous wallpaper" ${state.viewIdx === 0 ? "hidden" : ""}>${ICON.left}</button>
           <button class="vp-step next" data-step="1" aria-label="Next wallpaper" ${state.viewIdx === n - 1 ? "hidden" : ""}>${ICON.right}</button>
         </div>
@@ -1980,6 +2027,8 @@ function renderViewer() {
       <p class="vp-note">Free for personal use. Designed and built by Aman Singh.</p>
     </div>
   </div>`;
+  viewer.querySelectorAll(".tn-d").forEach(d => toneColor(d.dataset.turl).then(c => { if (c && d.isConnected) d.style.setProperty("--tc", c); }));
+  if (state.toneDir) { $("#vimg")?.classList.add("tone-in"); $(".vp-stage")?.style.setProperty("--dir", state.toneDir); state.toneDir = 0; }
   const img = $("#vimg"), done = () => { img.classList.add("on"); $("#spin")?.remove(); };
   if (rot) {
     const idx = state.viewIdx;
@@ -1996,7 +2045,7 @@ function renderViewer() {
 }
 const step = d => {
   const i = state.viewIdx + d; if (i < 0 || i >= state.viewIds.length) return;
-  state.viewIdx = i; state.rot = 0; state.resTab = null; state.reportOpen = false; renderViewer(); viewer.scrollTo({ top: 0 });
+  state.viewIdx = i; state.rot = 0; state.tone = 0; state.resTab = null; state.reportOpen = false; renderViewer(); viewer.scrollTo({ top: 0 });
   history.replaceState(null, "", HASH + encodeURIComponent(state.viewIds[i]));
 };
 async function copyLink(id) {
@@ -2081,6 +2130,12 @@ viewer.addEventListener("submit", e => {
   const q = $("#q"); q.value = v; q.dispatchEvent(new Event("input")); toTop();
 });
 let rotBusy = false;
+function setTone(i) {
+  const b = state.items.find(x => x.id === state.viewIds[state.viewIdx]); if (!b) return;
+  const n = tonesOf(b).length, k = Math.max(0, Math.min(n - 1, i)); if (k === (state.tone || 0)) return;
+  state.toneDir = k > (state.tone || 0) ? 1 : -1; state.tone = k;
+  const y = viewer.scrollTop; renderViewer(); viewer.scrollTo({ top: y });
+}
 async function downloadRotated(it, a) {
   a.classList.add("busy"); toast("Preparing rotated wallpaper…");
   try {
@@ -2103,11 +2158,13 @@ viewer.addEventListener("click", e => {
     return;
   }
   const od = t.closest("a[data-dl]");
-  if (od && state.rot && od.closest(".vp-dls")) { e.preventDefault(); e.stopPropagation(); return downloadRotated(state.items.find(i => i.id === state.viewIds[state.viewIdx]), od); }
+  if (od && state.rot && od.closest(".vp-dls")) { e.preventDefault(); e.stopPropagation(); return downloadRotated(curItem(), od); }
+  const tb = t.closest("[data-tone]"); if (tb) return setTone(+tb.dataset.tone);
+  const ts = t.closest("[data-tone-step]"); if (ts) return setTone((state.tone || 0) + +ts.dataset.toneStep);
   const s = t.closest("[data-step]"); if (s) return step(+s.dataset.step);
   if (t.closest("[data-home]")) { viewer.close(); return goHome(); }
   const op = t.closest(".card-open"); if (op) { openViewer(op.dataset.id); viewer.scrollTo({ top: 0 }); return; }
-  const cur = state.items.find(i => i.id === state.viewIds[state.viewIdx]);
+  const cur = curItem();
   const rt = t.closest("[data-rtab]"); if (rt && cur) { state.resTab = rt.dataset.rtab; $("#resSec").innerHTML = resPanel(cur); return; }
   const ro = t.closest("[data-res]"); if (ro && cur) { const [w, h] = ro.dataset.res.split("x").map(Number); return downloadRes(cur, w, h, ro); }
   const cp = t.closest("[data-copy]"); if (cp) return copyLink(cp.dataset.copy);
@@ -2122,7 +2179,7 @@ viewer.addEventListener("close", () => {
 viewer.addEventListener("keydown", e => { if (e.key === "ArrowLeft") step(-1); if (e.key === "ArrowRight") step(1); });
 let touchX = null;
 viewer.addEventListener("touchstart", e => { touchX = e.touches[0].clientX; }, { passive: true });
-viewer.addEventListener("touchend", e => { if (touchX == null) return; const dx = e.changedTouches[0].clientX - touchX; touchX = null; if (Math.abs(dx) > 60 && e.target.closest(".vp-stage")) step(dx < 0 ? 1 : -1); }, { passive: true });
+viewer.addEventListener("touchend", e => { if (touchX == null) return; const dx = e.changedTouches[0].clientX - touchX; touchX = null; if (Math.abs(dx) > 60 && e.target.closest(".vp-stage")) { const b = state.items.find(x => x.id === state.viewIds[state.viewIdx]); if (b && tonesOf(b).length > 1) setTone((state.tone || 0) + (dx < 0 ? 1 : -1)); else step(dx < 0 ? 1 : -1); } }, { passive: true });
 
 /* ---------- downloads counter ---------- */
 const counted = new Set();
@@ -2180,6 +2237,8 @@ function renderAdmin(full) {
             ${catField("cat", "")}
             <div class="field"><label for="tags">Tags</label><input id="tags" placeholder="neon, city, night" autocomplete="off"></div>
           </div>
+          <label class="chk" id="tonesChk" hidden><input type="checkbox" id="asTones"><span>These are tone versions of one wallpaper</span></label>
+          <p class="tones-hint" id="tonesHint" hidden>The first image becomes the main wallpaper. Visitors swipe between all of them.</p>
           <ul class="queue" id="queue"></ul>
           <div class="ad-act"><button class="btn primary block" id="go" disabled>Upload</button></div>
         </section>
@@ -2208,6 +2267,7 @@ function wireAdmin() {
   ["dragleave", "drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
   drop.addEventListener("drop", e => addFiles([...e.dataTransfer.files]));
   $("#go").onclick = uploadAll;
+  $("#asTones").addEventListener("change", renderQueue);
   adminDlg.querySelector(".ad-tabs").addEventListener("click", e => { const t = e.target.closest("[data-adtab]"); if (!t) return; state.adTab = t.dataset.adtab; $("#adminBody").dataset.tab = state.adTab; adminDlg.querySelectorAll("[data-adtab]").forEach(b => b.setAttribute("aria-selected", String(b === t))); $("#adminBody").scrollTop = 0; });
   $("#libSum").addEventListener("click", e => { if (!e.target.closest("[data-only-reported]")) return; state.libOnly = state.libOnly === "reported" ? "" : "reported"; renderLib(); });
   $("#libQ").addEventListener("input", e => { state.libQ = e.target.value; renderLib(); });
@@ -2250,9 +2310,11 @@ function renderQueue() {
     <button class="x" data-rm="${q.id}" aria-label="Remove" ${state.uploading ? "disabled" : ""}>${ICON.x}</button>
   </li>`).join("");
   const n = state.queue.filter(q => q.status === "ready").length;
-  const go = $("#go");
+  const go = $("#go"), tc = $("#tonesChk");
+  if (tc) { tc.hidden = n < 2; if (n < 2) $("#asTones").checked = false; $("#tonesHint").hidden = tc.hidden || !$("#asTones").checked; }
+  const asT = !!$("#asTones")?.checked && n >= 2;
   go.disabled = !n || state.uploading;
-  go.textContent = state.uploading ? "Uploading" : n ? `Upload ${pluralize(n, "wallpaper")}` : "Upload";
+  go.textContent = state.uploading ? "Uploading" : asT ? `Upload 1 wallpaper with ${n} tones` : n ? `Upload ${pluralize(n, "wallpaper")}` : "Upload";
 }
 function renderLib() {
   const ul = $("#lib"); if (!ul) return;
@@ -2330,11 +2392,45 @@ async function fitForCloudinary(file) {
   }
   throw new Error("Could not shrink this image enough. Export it as a JPG under 10 MB");
 }
+const pickRes = r => ({ url: r.secure_url, publicId: r.public_id, width: r.width, height: r.height, bytes: r.bytes, format: r.format });
+async function uploadQ(q) {
+  let file = q.file;
+  if (file.size > CONFIG.cloudMB * 1048576) { q.opt = true; renderQueue(); try { file = await fitForCloudinary(file); } catch (e) { if (e.message !== "SEND_ORIGINAL") throw e; } q.opt = false; renderQueue(); }
+  return uploadToCloudinary(file, p => { q.progress = p; const bar = document.querySelector(`[data-qid="${q.id}"] [data-bar]`); if (bar) bar.style.width = Math.round(p * 100) + "%"; });
+}
+async function uploadAsTones(todo, category, tags) {
+  state.uploading = true; renderQueue();
+  const got = [];
+  for (const q of todo) {
+    q.status = "uploading"; q.progress = 0; renderQueue();
+    try { got.push({ q, r: await uploadQ(q) }); } catch (err) { q.status = "error"; q.error = err.message || "Upload failed"; console.error(err); }
+    renderQueue();
+  }
+  let ok = false;
+  if (got.length) {
+    const [m, ...rest] = got;
+    try {
+      await fb.F.addDoc(fb.F.collection(fb.db, "wallpapers"), {
+        title: caps(m.q.title.trim().replace(/\s+/g, " ")) || "Untitled", category, tags,
+        ...pickRes(m.r), variants: rest.map(x => pickRes(x.r)),
+        featured: false, downloads: 0, createdAt: fb.F.serverTimestamp()
+      });
+      got.forEach(x => { x.q.status = "done"; }); ok = true;
+    } catch (err) { got.forEach(x => { x.q.status = "error"; x.q.error = "Could not save. Check your Firestore rules."; }); console.error(err); }
+  }
+  state.uploading = false;
+  state.queue.filter(q => q.status === "done").forEach(q => URL.revokeObjectURL(q.preview));
+  setTimeout(() => { state.queue = state.queue.filter(q => q.status !== "done"); renderQueue(); }, 1400);
+  renderQueue();
+  if (ok) { toast(`Uploaded 1 wallpaper with ${pluralize(got.length, "tone")}`); $("#tags").value = ""; $("#asTones").checked = false; const cf = $("#cat")?.closest(".field"); if (cf) cf.outerHTML = catField("cat", category); }
+  if (got.length < todo.length) toast(pluralize(todo.length - got.length, "image") + " failed", true);
+}
 async function uploadAll() {
   const category = readCat("cat"); if (category == null) return;
   const tags = parseTags($("#tags").value);
   const todo = state.queue.filter(q => q.status === "ready");
   if (!todo.length) return;
+  if ($("#asTones")?.checked && todo.length >= 2) return uploadAsTones(todo, category, tags);
   state.uploading = true; renderQueue();
   let ok = 0;
   for (const q of todo) {
@@ -2386,17 +2482,57 @@ function openEdit(id) {
       <div class="field"><label for="edTags">Tags</label><input id="edTags" value="${esc((it.tags || []).join(", "))}" placeholder="neon, city, night" autocomplete="off"></div>
     </div>
     <label class="chk"><input type="checkbox" id="edFeat" ${it.featured ? "checked" : ""}><span>Featured on the home page</span></label>
+    <div class="fx-prev"><h3>Tone versions</h3><p>Add the same wallpaper in other tones. Visitors swipe between them and download the one they like.</p></div>
+    <div class="tone-ed" id="toneEd"></div>
+    <input type="file" id="toneFile" accept="image/jpeg,image/png,image/webp,image/avif" multiple hidden>
     <div class="fx-prev"><h3>Thumbnail focus</h3><p>Tap or drag on the image to choose what stays visible in the thumbnail. The bright box is what visitors see.</p></div>
     <div class="fx-wrap"><div class="fx-box" id="fxBox" style="width:min(100%,calc(46dvh * ${a}));aspect-ratio:${it.width} / ${it.height}"><img src="${src}" alt=""><div class="fx-frame" id="fxFrame"></div><span class="fx-dot" id="fxDot"></span></div></div>
     <div class="fx-presets" role="group" aria-label="Presets"><button class="btn sm" data-fxp=".5,.12">Top</button><button class="btn sm" data-fxp=".5,.5">Center</button><button class="btn sm" data-fxp=".5,.88">Bottom</button><button class="btn sm" data-fxp=".12,.5">Left</button><button class="btn sm" data-fxp=".88,.5">Right</button><button class="btn sm" data-fx-reset>Auto</button></div>
     <div class="fx-prev"><h3>Thumbnail preview</h3><div class="fx-card"><img id="fxImg" src="${src}" alt=""></div></div>
     <div class="fx-actions"><button class="btn" data-close>Cancel</button><button class="btn primary" data-fx-save>Save changes</button></div>
   </div></div>`;
-  fxDlg.showModal(); fxUpdate();
+  fxDlg.showModal(); fxUpdate(); renderToneEd();
   const box = $("#fxBox");
   const set = e => { const r = box.getBoundingClientRect(); fx.x = clamp01((e.clientX - r.left) / r.width); fx.y = clamp01((e.clientY - r.top) / r.height); fx.reset = false; fxUpdate(); };
   box.addEventListener("pointerdown", e => { box.setPointerCapture(e.pointerId); set(e); box.onpointermove = set; });
   box.addEventListener("pointerup", () => { box.onpointermove = null; });
+}
+function renderToneEd(busy) {
+  const el = $("#toneEd"); if (!el || !fx) return;
+  const it = state.items.find(i => i.id === fx.id); if (!it) return;
+  const t = tonesOf(it);
+  el.innerHTML = t.map((v, k) => `<div class="te${k === 0 ? " main" : ""}"><img src="${esc(thumb(v.url, 240))}" alt=""><span>${k === 0 ? "Main" : "Tone " + (k + 1)}</span>${k ? `<button class="x" data-tone-rm="${k}" aria-label="Remove tone ${k + 1}" ${busy ? "disabled" : ""}>${ICON.x}</button>` : ""}</div>`).join("")
+    + `<button class="te add" data-tone-add ${busy ? "disabled" : ""}>${busy ? `<span class="loader" aria-hidden="true"></span><span>${esc(busy)}</span>` : `${ICON.up}<span>Add tone</span>`}</button>`;
+}
+async function saveVariants(it, list) {
+  if (demo) { it.variants = list; return; }
+  await fb.F.updateDoc(fb.F.doc(fb.db, "wallpapers", it.id), { variants: list });
+  it.variants = list;
+}
+async function addTones(files) {
+  const it = state.items.find(i => i.id === fx?.id); if (!it) return;
+  const ok = files.filter(f => OK_TYPES.includes(f.type) && f.size <= CONFIG.maxMB * 1048576);
+  if (ok.length < files.length) toast("Some files were skipped. Use JPG, PNG, WebP or AVIF under " + CONFIG.maxMB + " MB.", true);
+  if (!ok.length) return;
+  if (demo) { toast("Uploading is not available in demo mode.", true); return; }
+  const add = [];
+  try {
+    for (let k = 0; k < ok.length; k++) {
+      renderToneEd(`Uploading ${k + 1} of ${ok.length}`);
+      const q = { id: "t" + k, file: ok[k], progress: 0 };
+      add.push(pickRes(await uploadQ(q)));
+    }
+    await saveVariants(it, [...(Array.isArray(it.variants) ? it.variants : []), ...add]);
+    toast(pluralize(add.length, "tone") + " added");
+  } catch (e) { console.error(e); toast(e.message || "Could not add the tone.", true); if (add.length) { try { await saveVariants(it, [...(Array.isArray(it.variants) ? it.variants : []), ...add]); } catch {} } }
+  renderToneEd();
+}
+async function removeTone(k) {
+  const it = state.items.find(i => i.id === fx?.id); if (!it || !Array.isArray(it.variants)) return;
+  const list = it.variants.filter((_, i) => i !== k - 1);
+  renderToneEd("Removing");
+  try { await saveVariants(it, list); toast("Tone removed"); } catch (e) { console.error(e); toast("Could not remove the tone.", true); }
+  renderToneEd();
 }
 async function saveEdit() {
   if (!fx) return;
@@ -2457,8 +2593,12 @@ fxDlg.addEventListener("click", e => {
   if (e.target.closest("[data-close]") || e.target === fxDlg) return fxDlg.close();
   const p = e.target.closest("[data-fxp]"); if (p) { const [x, y] = p.dataset.fxp.split(",").map(Number); fx.x = x; fx.y = y; return fxUpdate(); }
   if (e.target.closest("[data-fx-save]")) return saveEdit();
+  if (e.target.closest("[data-tone-add]")) return $("#toneFile").click();
+  const tr = e.target.closest("[data-tone-rm]"); if (tr) return removeTone(+tr.dataset.toneRm);
   if (e.target.closest("[data-fx-reset]")) { fx.reset = true; const d = { x: .5, y: fx.it.height > fx.it.width ? .35 : .5 }; fx.x = d.x; fx.y = d.y; return fxUpdate(); }
 });
+
+fxDlg.addEventListener("change", e => { if (e.target.id === "toneFile") { const f = [...e.target.files]; e.target.value = ""; addTones(f); } });
 
 /* ---------- events ---------- */
 const toTop = () => scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
