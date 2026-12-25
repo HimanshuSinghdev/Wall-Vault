@@ -1342,7 +1342,9 @@ footer{background:var(--bg-2)}
 .card.enter,.splash-on .card.enter{animation:none}
 .thumb img{filter:none;scale:1;transition:opacity .25s ease,transform .6s var(--ease)}
 .vp-rel[hidden]{display:none}
-.vp-stage #vimg{transition:opacity .15s ease}
+.vp-stage #vimg{transform:none;transition:opacity .15s ease}
+.vp-ghost{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:1;pointer-events:none}
+@media (max-width:420px){.vp-dl{font-size:14.5px;padding-inline:10px}.vp-dl span{white-space:nowrap}}
 </style>
 </head>
 <body>
@@ -1998,7 +2000,7 @@ function renderViewer() {
   const n = state.viewIds.length, res = resLabel(it), title = displayTitle(it);
   const seenT = new Set([String(it.category || "").toLowerCase()]);
   const tags = (it.tags || []).filter(t => !seenT.has(t));
-  const ar = it.width / it.height, rot = state.rot || 0, rw = rot % 2 ? it.height : it.width, rh = rot % 2 ? it.width : it.height, rar = rw / rh, sar = rar >= 1.25 ? Math.min(rar, 2.4) : 1;
+  const ar = it.width / it.height, rot = state.rot || 0, rw = rot % 2 ? it.height : it.width, rh = rot % 2 ? it.width : it.height, rar = rw / rh, sar = ar >= 1.25 ? Math.min(ar, 2.4) : 1; /* frame keeps its shape when rotating */
   const long = Math.max(it.width, it.height), tall = it.height > it.width;
   const hd = long >= 3840 ? [3840, 2160, "4K"] : long >= 1920 ? [1920, 1080, "Full HD"] : null;
   const rtall = rh > rw, hdW = hd ? (rtall ? hd[1] : hd[0]) : 0, hdH = hd ? (rtall ? hd[0] : hd[1]) : 0;
@@ -2058,7 +2060,16 @@ function renderViewer() {
     const el = $("#vpRel"), rel = related(it); if (!el || !rel.length) return;
     el.innerHTML = `<h2 class="st">More like this</h2><div class="grid">${rel.map((o, i) => cardHTML(o, i, { eager: false })).join("")}</div>`; el.hidden = false;
   }, 160);
-  const img = $("#vimg"), done = () => { img.classList.add("on"); $("#spin")?.remove(); idle(preloadNear); };
+  const ghostSrc = state.ghost; state.ghost = null;
+  if (ghostSrc && !rot) { const st = $(".vp-stage"), g = new Image(); g.className = "vp-ghost"; g.alt = ""; g.src = ghostSrc; st.insertBefore(g, $("#vimg")); $("#spin")?.remove(); }
+  const img = $("#vimg"), done = () => {
+    const fin = () => {
+      img.classList.add("on"); $("#spin")?.remove();
+      const g = $(".vp-ghost"); if (g) g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 170, fill: "forwards" }).onfinish = () => g.remove();
+      idle(preloadNear);
+    };
+    img.decode ? img.decode().then(fin, fin) : fin();
+  };
   if (rot) {
     const idx = state.viewIdx;
     loadImg(cdn(it.url, "c_limit,w_2000,q_auto,f_jpg")).then(im => {
@@ -2072,9 +2083,10 @@ function renderViewer() {
   armImages(viewer);
   [state.viewIdx - 1, state.viewIdx + 1].forEach(i => { const o = state.items.find(x => x.id === state.viewIds[i]); if (o) new Image().src = cdn(o.url, "c_limit,w_1800,q_auto,f_auto"); });
 }
+const keepFrame = () => { const g = $("#vimg"); state.ghost = g && g.classList.contains("on") ? g.currentSrc || g.src : null; };
 const step = d => {
   const i = state.viewIdx + d; if (i < 0 || i >= state.viewIds.length) return;
-  state.viewIdx = i; state.rot = 0; state.tone = 0; state.resTab = null; state.reportOpen = false; renderViewer(); viewer.scrollTo({ top: 0 });
+  keepFrame(); state.viewIdx = i; state.rot = 0; state.tone = 0; state.resTab = null; state.reportOpen = false; renderViewer(); viewer.scrollTo({ top: 0 });
   history.replaceState(null, "", HASH + encodeURIComponent(state.viewIds[i]));
 };
 async function copyLink(id) {
@@ -2162,7 +2174,7 @@ let rotBusy = false;
 function setTone(i) {
   const b = state.items.find(x => x.id === state.viewIds[state.viewIdx]); if (!b) return;
   const n = tonesOf(b).length, k = Math.max(0, Math.min(n - 1, i)); if (k === (state.tone || 0)) return;
-  state.toneDir = k > (state.tone || 0) ? 1 : -1; state.tone = k;
+  keepFrame(); state.toneDir = k > (state.tone || 0) ? 1 : -1; state.tone = k;
   const y = viewer.scrollTop; renderViewer(); viewer.scrollTo({ top: y });
 }
 async function downloadRotated(it, a) {
