@@ -19,10 +19,13 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>try{if(localStorage.getItem("sf-theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}try{if(!sessionStorage.getItem("sf-splash")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("splash-on")}catch(e){}</script>
+<script>try{if(localStorage.getItem("sf-theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://res.cloudinary.com" crossorigin>
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap"></noscript>
 <style>
 :root{
   color-scheme:dark;
@@ -1333,18 +1336,16 @@ footer{background:var(--bg-2)}
 .te.add span{position:static;height:auto;padding:0;background:none;color:inherit;font:inherit}
 .te.add .loader{position:static;width:22px;height:22px}
 .tones-hint{color:var(--text-3);font-size:13.5px;line-height:19px;margin:-4px 2px 0}
+
+/* speed round: no intro, no staggered entrances, no blur-in */
+#splash{display:none!important}
+.card.enter,.splash-on .card.enter{animation:none}
+.thumb img{filter:none;scale:1;transition:opacity .25s ease,transform .6s var(--ease)}
+.vp-rel[hidden]{display:none}
+.vp-stage #vimg{transition:opacity .15s ease}
 </style>
 </head>
 <body>
-
-<div id="splash" aria-hidden="true">
-  <div class="sp-core">
-    <div class="sp-frame"><i></i><i></i><i></i><i></i><span class="mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect class="mk-bg" width="32" height="32" rx="9"/><path class="mk-fg" d="M8.5 13V8.5H13M19 8.5h4.5V13M23.5 19v4.5H19M13 23.5H8.5V19"/><circle class="mk-dot" cx="16" cy="16" r="2.3"/></svg></span></div>
-    <div class="sp-word">Stillframe</div>
-    <div class="sp-by">Designed and built by <b>Aman Singh</b></div>
-  </div>
-  <div class="sp-flash"></div>
-</div>
 
 <header class="top">
   <div class="wrap bar">
@@ -1455,6 +1456,22 @@ function toneColor(url) {
   }));
   return toneColors.get(url);
 }
+/* image size follows the screen: phones get small previews, big screens get the large one */
+const previewW = () => { const px = Math.min(innerWidth, 1400) * Math.min(devicePixelRatio || 1, 2.5); return [640, 960, 1280, 1600, 2000].find(w => w >= px) || 2000; };
+const previewURL = u => cdn(u, "c_limit,w_" + previewW() + ",q_auto,f_auto");
+const bgURL = u => cdn(u, "c_limit,w_160,q_auto,f_auto");
+const warm = new Map();
+function warmImg(url) {
+  if (!url || warm.has(url)) return;
+  const i = new Image(); i.decoding = "async"; i.src = url; warm.set(url, i);
+  if (warm.size > 30) warm.delete(warm.keys().next().value);
+}
+function preloadNear() {
+  const at = state.viewIdx, b = state.items.find(x => x.id === state.viewIds[at]); if (!b) return;
+  [at + 1, at - 1, at + 2].forEach(k => { const o = state.items.find(x => x.id === state.viewIds[k]); if (o) { warmImg(previewURL(o.url)); warmImg(bgURL(o.url)); } });
+  tonesOf(b).forEach(t => warmImg(previewURL(t.url)));
+}
+const idle = fn => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 600 }) : setTimeout(fn, 200));
 const dlUrl = it => cdn(it.url, "fl_attachment:" + slug(displayTitle(it)));
 const RES = {
   Desktop: [[1920, 1080], [1920, 1200], [2560, 1080], [2560, 1440], [2880, 1800], [3440, 1440], [3840, 1080], [3840, 2160], [5120, 2880]],
@@ -1575,18 +1592,23 @@ function toast(msg, err = false) {
   setTimeout(() => { t.classList.add("out"); setTimeout(() => t.remove(), 320); }, err ? 4600 : 2800);
 }
 
+/* ---------- saved copy of the wallpaper list, so the first screen paints instantly ---------- */
+const CACHE_KEY = "sf-items-v1";
+function saveCache(json) { try { localStorage.setItem(CACHE_KEY, json); } catch {} }
+function loadCache() { try { const a = JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); return Array.isArray(a) && a.length ? a : null; } catch { return null; } }
+
 /* ---------- firebase ---------- */
 let fb = null;
 let fbPromise = Promise.resolve();
 async function initFirebase() {
-  const [app, auth, fs] = await Promise.all([
+  const authP = import("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js");
+  const [app, fs] = await Promise.all([
     import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js"),
-    import("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js"),
     import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js")
   ]);
   const a = app.initializeApp(CONFIG.firebase);
-  fb = { auth: auth.getAuth(a), db: fs.getFirestore(a), A: auth, F: fs };
-  fb.A.onAuthStateChanged(fb.auth, onAuth);
+  fb = { db: fs.getFirestore(a), F: fs };
+  authP.then(auth => { fb.auth = auth.getAuth(a); fb.A = auth; fb.A.onAuthStateChanged(fb.auth, onAuth); }).catch(e => { console.error(e); authSeen?.(); });
   fb.F.onSnapshot(fb.F.doc(fb.db, "settings", "music"), snap => {
     const v = snap.exists() ? snap.data() : null;
     state.musicDoc = v && v.url ? v : null;
@@ -1595,10 +1617,11 @@ async function initFirebase() {
   }, () => {});
   const q = fb.F.query(fb.F.collection(fb.db, "wallpapers"), fb.F.orderBy("createdAt", "desc"));
   fb.F.onSnapshot(q, snap => {
-    const first = state.loading;
+    const first = state.loading, before = JSON.stringify(state.items);
     state.items = snap.docs.map(d => { const v = d.data(); return { id: d.id, ...v, title: caps(v.title), category: caps(v.category), tags: uniqCI((v.tags || []).map(caps).filter(Boolean)), downloads: v.downloads || 0, featured: !!v.featured, createdAt: v.createdAt?.toMillis?.() ?? Date.now() }; });
     state.loading = false;
-    renderAll(false, !first);
+    const after = JSON.stringify(state.items);
+    if (first || after !== before) { saveCache(after); renderAll(false, !first); }
     if (state.openId) { const id = state.openId; state.openId = null; if (state.items.some(i => i.id === id)) openViewer(id, true); else { toast("That wallpaper is no longer available.", true); history.replaceState(null, "", location.pathname + location.search); } }
     if (state.isAdmin) watchReports(true);
   }, e => { state.loading = false; renderAll(); toast("Could not load wallpapers. Check your Firestore rules.", true); console.error(e); });
@@ -1972,7 +1995,7 @@ function renderViewer() {
   if (!base) { viewer.close(); return; }
   const tn = tonesOf(base); if ((state.tone || 0) >= tn.length) state.tone = 0;
   const it = withTone(base, state.tone || 0), ti = state.tone || 0;
-  const n = state.viewIds.length, res = resLabel(it), title = displayTitle(it), rel = related(it);
+  const n = state.viewIds.length, res = resLabel(it), title = displayTitle(it);
   const seenT = new Set([String(it.category || "").toLowerCase()]);
   const tags = (it.tags || []).filter(t => !seenT.has(t));
   const ar = it.width / it.height, rot = state.rot || 0, rw = rot % 2 ? it.height : it.width, rh = rot % 2 ? it.width : it.height, rar = rw / rh, sar = rar >= 1.25 ? Math.min(rar, 2.4) : 1;
@@ -1993,9 +2016,9 @@ function renderViewer() {
       <p class="vp-desc">Get this ${esc(title)} wallpaper in ${it.width}x${it.height}${res ? " " + res : ""} resolution${it.category ? ` from ${esc(it.category)} category` : ""}. You can also download it for computer, mobile phones, iPhone and iPad from the resolutions below.</p>
       <div class="vp-grid">
         <div class="vp-stage${tn.length > 1 ? " has-tones" : ""}" style="--ar:${sar}">
-          <img class="vp-bg" src="${esc(cdn(it.url, "c_limit,w_160,q_auto,f_auto"))}" alt="" aria-hidden="true">
+          <img class="vp-bg" src="${esc(bgURL(it.url))}" alt="" aria-hidden="true">
           <span class="loader" id="spin" aria-hidden="true"></span>
-          <img id="vimg" ${rot ? "" : `src="${esc(cdn(it.url, "c_limit,w_2000,q_auto,f_auto"))}"`} alt="${esc(title)}">
+          <img id="vimg" ${rot ? "" : `src="${esc(previewURL(it.url))}" decoding="async" fetchpriority="high"`} alt="${esc(title)}">
           <button class="vp-rot${rot ? " on" : ""}" data-rot aria-label="Rotate wallpaper" title="Rotate">${ICON.rot}<span>Rotate</span></button>
           ${tn.length > 1 ? `<div class="vp-tones" role="group" aria-label="Tone versions"><button class="tn-a" data-tone-step="-1" aria-label="Previous tone" ${ti === 0 ? "disabled" : ""}>${ICON.left}</button><span class="tn-dots">${tn.map((t, k) => `<button class="tn-d${k === ti ? " on" : ""}" data-tone="${k}" data-turl="${esc(t.url)}" aria-label="Tone ${k + 1} of ${tn.length}" aria-pressed="${k === ti}"></button>`).join("")}</span><button class="tn-a" data-tone-step="1" aria-label="Next tone" ${ti === tn.length - 1 ? "disabled" : ""}>${ICON.right}</button></div><span class="tn-count">Tone ${ti + 1} of ${tn.length}</span>` : ""}
           <button class="vp-step prev" data-step="-1" aria-label="Previous wallpaper" ${state.viewIdx === 0 ? "hidden" : ""}>${ICON.left}</button>
@@ -2023,13 +2046,19 @@ function renderViewer() {
         </aside>
         <section class="vp-res" id="resSec" aria-label="More resolutions">${resPanel(it)}</section>
       </div>
-      ${rel.length ? `<section class="vp-rel"><h2 class="st">More like this</h2><div class="grid">${rel.map((o, i) => cardHTML(o, i, { eager: false })).join("")}</div></section>` : ""}
+      <section class="vp-rel" id="vpRel" hidden></section>
       <p class="vp-note">Free for personal use. Designed and built by Aman Singh.</p>
     </div>
   </div>`;
   viewer.querySelectorAll(".tn-d").forEach(d => toneColor(d.dataset.turl).then(c => { if (c && d.isConnected) d.style.setProperty("--tc", c); }));
   if (state.toneDir) { $("#vimg")?.classList.add("tone-in"); $(".vp-stage")?.style.setProperty("--dir", state.toneDir); state.toneDir = 0; }
-  const img = $("#vimg"), done = () => { img.classList.add("on"); $("#spin")?.remove(); };
+  const relFor = base.id;
+  setTimeout(() => {
+    if (state.viewIds[state.viewIdx] !== relFor) return;
+    const el = $("#vpRel"), rel = related(it); if (!el || !rel.length) return;
+    el.innerHTML = `<h2 class="st">More like this</h2><div class="grid">${rel.map((o, i) => cardHTML(o, i, { eager: false })).join("")}</div>`; el.hidden = false;
+  }, 160);
+  const img = $("#vimg"), done = () => { img.classList.add("on"); $("#spin")?.remove(); idle(preloadNear); };
   if (rot) {
     const idx = state.viewIdx;
     loadImg(cdn(it.url, "c_limit,w_2000,q_auto,f_jpg")).then(im => {
@@ -2715,19 +2744,6 @@ document.addEventListener("keydown", e => { if (e.key === "/" && !e.target.match
 const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 if (standalone) document.documentElement.classList.add("standalone");
 
-const splash = $("#splash");
-function endSplash() {
-  try { sessionStorage.setItem("sf-splash", "1"); } catch {}
-  document.documentElement.classList.remove("splash-on");
-  splash?.remove();
-}
-if (splash) {
-  if (document.documentElement.classList.contains("splash-on")) {
-    splash.addEventListener("click", () => splash.classList.add("leave"));
-    setTimeout(endSplash, 3000);
-  } else splash.remove();
-}
-
 let deferredInstall = null;
 const installDismissed = () => { try { return localStorage.getItem("sf-install-no") === "1"; } catch { return false; } };
 function showInstall() { const b = $("#install"); if (!deferredInstall || !b) return; b.hidden = false; void b.offsetWidth; b.classList.add("show"); }
@@ -2943,11 +2959,13 @@ console.log("Stillframe, designed and built by Aman Singh");
 
 /* ---------- boot ---------- */
 renderActions();
+if (configured && !demo) { const c = loadCache(); if (c) { state.items = c; state.loading = false; } }
 if (demo) { state.items = demoItems(); state.loading = false; { const it = state.items; const mk = (i, reason, ago) => ({ id: "r" + Math.random(), wid: it[i].id, reason, at: new Date(Date.now() - ago * 36e5) }); state.reportDocs = [mk(3, "copyright", 5), mk(3, "low-quality", 30), mk(5, "other", 70)]; state.reports = new Map([[it[3].id, 2], [it[5].id, 1]]); } if (state.openId) { const id = state.openId; state.openId = null; setTimeout(() => openViewer(id, true), 50); } }
 renderAll();
 if (demo) state.stats = (() => { const days = new Map(); [14, 22, 9, 31, 27, 18, 25].forEach((v, i) => days.set(dayKey(Date.now() - (6 - i) * 864e5), { people: v, visits: v + 6 })); return { total: { people: 1284, visits: 2310 }, days }; })();
 if (configured && !demo) fbPromise = initFirebase().catch(e => { state.loading = false; renderAll(); toast("Could not connect to Firebase.", true); console.error(e); });
 else { state.loading = false; renderAll(); }
+if (state.openId && state.items.length && state.items.some(i => i.id === state.openId)) { const id = state.openId; state.openId = null; openViewer(id, true); }
 if (location.hash === "#admin") adminEntry();
 addEventListener("hashchange", () => {
   if (location.hash === "#admin") return adminEntry();

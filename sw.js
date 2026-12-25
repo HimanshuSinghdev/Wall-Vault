@@ -1,5 +1,5 @@
 /* Stillframe service worker: caches the app shell so it opens instantly and works as an installed app. */
-const VERSION = "sf-v3";
+const VERSION = "sf-v4";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png"];
 
 self.addEventListener("install", e => {
@@ -20,12 +20,14 @@ self.addEventListener("fetch", e => {
   const url = new URL(req.url);
   if (url.origin !== location.origin) return; // Firebase and Cloudinary go straight to the network
 
-  // Pages: network first so updates arrive, cached copy when offline
+  // Pages: open instantly from the saved copy, refresh it in the background for next time
   if (req.mode === "navigate") {
     e.respondWith(
-      fetch(req)
-        .then(res => { const copy = res.clone(); caches.open(VERSION).then(c => c.put("./index.html", copy)); return res; })
-        .catch(() => caches.match("./index.html"))
+      caches.match("./index.html").then(hit => {
+        const net = fetch(req).then(res => { if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put("./index.html", copy)); } return res; }).catch(() => hit);
+        e.waitUntil(net.catch(() => {}));
+        return hit || net;
+      })
     );
     return;
   }
