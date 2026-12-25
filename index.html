@@ -1345,6 +1345,38 @@ footer{background:var(--bg-2)}
 .vp-stage #vimg{transform:none;transition:opacity .15s ease}
 .vp-ghost{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:1;pointer-events:none}
 @media (max-width:420px){.vp-dl{font-size:14.5px;padding-inline:10px}.vp-dl span{white-space:nowrap}}
+
+/* controls live below the picture so nothing covers the wallpaper */
+.vp-sw{grid-area:stage;min-width:0;display:grid;gap:14px;align-content:start}
+.vp-sw .vp-stage{grid-area:auto!important}
+.vp-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px}
+.vp-bar .vp-rot,.vp-bar .vp-tones{position:static;translate:none;inset:auto;margin:0}
+.vp-bar .vp-rot{height:46px;padding:0 18px 0 14px;background:var(--surface);color:var(--text);border:1px solid var(--line-2);backdrop-filter:none;-webkit-backdrop-filter:none}
+.vp-bar .vp-rot.on{border-color:var(--accent-line);color:var(--accent-text)}
+.vp-bar .vp-tones{background:var(--surface);border:1px solid var(--line-2);backdrop-filter:none;-webkit-backdrop-filter:none;margin-inline:auto}
+.vp-bar .tn-a{color:var(--text)}
+.vp-bar .tn-d::before{border-color:rgba(255,255,255,.55)}
+:root[data-theme=light] .vp-bar .tn-d::before{border-color:rgba(0,0,0,.25)}
+.vp-bar .tn-d.on::before{border-color:var(--text);box-shadow:0 0 0 3px var(--line-2)}
+@media (hover:hover){.vp-bar .vp-rot:hover{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.vp-bar .tn-a:not(:disabled):hover{background:var(--surface-2)}}
+.vp-bs{display:none;width:46px;height:46px;border-radius:50%;border:1px solid var(--line-2);background:var(--surface);color:var(--text);place-items:center;flex:none}
+.vp-bs:disabled{opacity:.35}
+.vp-bs svg{width:20px;height:20px}
+@media (max-width:620px){
+  .vp-step{display:none}
+  .vp-bs{display:grid}
+  .vp-bar .vp-rot{width:46px;padding:0;justify-content:center}
+  .vp-bar .vp-rot span{display:none}
+  .vp-bar .vp-tones{margin-inline:0}
+  .vp-bar{justify-content:space-between;gap:8px}
+  .vp-bar .vp-tones{padding:4px;gap:2px}
+  .vp-bar .tn-a{display:none}
+  .vp-bar .vp-tones{min-width:0;overflow-x:auto;scrollbar-width:none;flex:0 1 auto}
+  .vp-bar .vp-tones::-webkit-scrollbar{display:none}
+  .vp-bar .tn-d{width:32px;height:32px}
+  .vp-bar .tn-d::before{width:20px;height:20px}
+  .vp-bs,.vp-bar .vp-rot{width:44px;height:44px}
+}
 </style>
 </head>
 <body>
@@ -2017,14 +2049,20 @@ function renderViewer() {
       <h1 class="vp-title"><nav class="crumbs" aria-label="Breadcrumb">${it.category ? `<button data-cat="${esc(it.category)}">${esc(it.category)}</button><i aria-hidden="true">/</i>` : ""}</nav><b>${esc(title)}</b></h1>
       <p class="vp-desc">Get this ${esc(title)} wallpaper in ${it.width}x${it.height}${res ? " " + res : ""} resolution${it.category ? ` from ${esc(it.category)} category` : ""}. You can also download it for computer, mobile phones, iPhone and iPad from the resolutions below.</p>
       <div class="vp-grid">
+        <div class="vp-sw">
         <div class="vp-stage${tn.length > 1 ? " has-tones" : ""}" style="--ar:${sar}">
           <img class="vp-bg" src="${esc(bgURL(it.url))}" alt="" aria-hidden="true">
           <span class="loader" id="spin" aria-hidden="true"></span>
           <img id="vimg" ${rot ? "" : `src="${esc(previewURL(it.url))}" decoding="async" fetchpriority="high"`} alt="${esc(title)}">
-          <button class="vp-rot${rot ? " on" : ""}" data-rot aria-label="Rotate wallpaper" title="Rotate">${ICON.rot}<span>Rotate</span></button>
-          ${tn.length > 1 ? `<div class="vp-tones" role="group" aria-label="Tone versions"><button class="tn-a" data-tone-step="-1" aria-label="Previous tone" ${ti === 0 ? "disabled" : ""}>${ICON.left}</button><span class="tn-dots">${tn.map((t, k) => `<button class="tn-d${k === ti ? " on" : ""}" data-tone="${k}" data-turl="${esc(t.url)}" aria-label="Tone ${k + 1} of ${tn.length}" aria-pressed="${k === ti}"></button>`).join("")}</span><button class="tn-a" data-tone-step="1" aria-label="Next tone" ${ti === tn.length - 1 ? "disabled" : ""}>${ICON.right}</button></div><span class="tn-count">Tone ${ti + 1} of ${tn.length}</span>` : ""}
           <button class="vp-step prev" data-step="-1" aria-label="Previous wallpaper" ${state.viewIdx === 0 ? "hidden" : ""}>${ICON.left}</button>
           <button class="vp-step next" data-step="1" aria-label="Next wallpaper" ${state.viewIdx === n - 1 ? "hidden" : ""}>${ICON.right}</button>
+        </div>
+        <div class="vp-bar">
+          <button class="vp-bs prev" data-step="-1" aria-label="Previous wallpaper" ${state.viewIdx === 0 ? "disabled" : ""}>${ICON.left}</button>
+          <button class="vp-rot${rot ? " on" : ""}" data-rot aria-label="Rotate wallpaper" title="Rotate">${ICON.rot}<span>Rotate</span></button>
+          ${tn.length > 1 ? `<div class="vp-tones" role="group" aria-label="Tone versions"><button class="tn-a" data-tone-step="-1" aria-label="Previous tone" ${ti === 0 ? "disabled" : ""}>${ICON.left}</button><span class="tn-dots">${tn.map((t, k) => `<button class="tn-d${k === ti ? " on" : ""}" data-tone="${k}" data-turl="${esc(t.url)}" aria-label="Tone ${k + 1} of ${tn.length}" aria-pressed="${k === ti}"></button>`).join("")}</span><button class="tn-a" data-tone-step="1" aria-label="Next tone" ${ti === tn.length - 1 ? "disabled" : ""}>${ICON.right}</button></div>` : ""}
+          <button class="vp-bs next" data-step="1" aria-label="Next wallpaper" ${state.viewIdx === n - 1 ? "disabled" : ""}>${ICON.right}</button>
+        </div>
         </div>
         <aside class="vp-side">
           <div class="vp-dls">
