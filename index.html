@@ -2768,7 +2768,8 @@ const TRY_APPS = [
   ["Files", "#64d2ff", G('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>')],
   ["Weather", "#4cc3ff", G('<path d="M7 18a4 4 0 0 1 0-8 5 5 0 0 1 9.6-1A4.5 4.5 0 0 1 17 18z"/>')],
   ["Store", "#30d158", G('<path d="M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0"/>')],
-  ["Wallet", "#ff9500", G('<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M16 12h5v3h-5a1.5 1.5 0 0 1 0-3z"/>')]
+  ["Wallet", "#ff9500", G('<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M16 12h5v3h-5a1.5 1.5 0 0 1 0-3z"/>')],
+  ["Chat", "#25d366", G('<path d="M12 3a9 9 0 0 0-7.7 13.6L3 21l4.6-1.2A9 9 0 1 0 12 3z"/><path d="M9 9c0 3 3 6 6 6l1-2-2-1-1 .8c-1-.4-2-1.4-2.4-2.4L11.5 9l-1-2z"/>')]
 ];
 const tryApp = ([l, c, g], lab = true) => `<span class="ap"><i style="--c:${c}">${g}</i>${lab ? `<em>${l}</em>` : ""}</span>`;
 function openTry(it) {
@@ -2795,7 +2796,7 @@ function renderTry() {
   const status = `<div class="ts-top"><b>${esc(clock)}</b><i></i></div>`;
   let inner;
   if (tryMode === "lock") inner = `<div class="dev phone"><div class="scr">${status}<div class="ts-lock"><span>${esc(date)}</span><strong>${esc(clock)}</strong></div><div class="ts-btm"><i>${G('<path d="M9 3h6l-1 6 3 3v9H7v-9l3-3z"/>')}</i><i>${G('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>')}</i></div><u></u></div></div>`;
-  else if (tryMode === "home") inner = `<div class="dev phone"><div class="scr">${status}<div class="ts-grid">${TRY_APPS.slice(4, 16).map(a => tryApp(a)).join("")}</div><div class="ts-dock">${TRY_APPS.slice(0, 4).map(a => tryApp(a, false)).join("")}</div><u></u></div></div>`;
+  else if (tryMode === "home") inner = `<div class="dev phone"><div class="scr">${status}<div class="ts-dock">${[TRY_APPS[2], TRY_APPS[7], TRY_APPS[3], TRY_APPS[16]].map(a => tryApp(a, false)).join("")}</div><u></u></div></div>`;
   else inner = `<div class="dev desk"><div class="scr"><div class="td-ic">${TRY_APPS.slice(12, 15).map(a => tryApp(a)).join("")}</div><div class="td-bar"><span class="td-mid">${TRY_APPS.slice(0, 6).map(a => tryApp(a, false)).join("")}</span><b>${esc(clock)}</b></div></div></div>`;
   tryDlg.innerHTML = `<div class="sheet try"><button class="close" data-close aria-label="Close">${ICON.x}</button>
     <div class="try-tabs" role="tablist">${[["lock", "Lock screen"], ["home", "Home screen"], ["desk", "Desktop"]].map(([k, l]) => `<button role="tab" data-try-mode="${k}" aria-selected="${k === tryMode}" class="${k === tryMode ? "on" : ""}">${l}</button>`).join("")}</div>
