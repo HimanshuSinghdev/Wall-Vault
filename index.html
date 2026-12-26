@@ -1377,6 +1377,42 @@ footer{background:var(--bg-2)}
   .vp-bar .tn-d::before{width:20px;height:20px}
   .vp-bs,.vp-bar .vp-rot{width:44px;height:44px}
 }
+
+/* try on your screen */
+.vp-try{margin-top:2px}
+.sheet.try{position:relative;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);display:flex;flex-direction:column;gap:14px;align-items:center;padding:56px 18px 20px;background:var(--surface);border:1px solid var(--line-2);border-radius:28px;overflow:hidden}
+.sheet.try .close{position:absolute;right:12px;top:12px}
+.try-tabs{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--bg-2);border:1px solid var(--line);max-width:100%;overflow-x:auto;scrollbar-width:none}
+.try-tabs button{height:40px;padding:0 16px;border:0;border-radius:999px;background:transparent;color:var(--text-2);font:600 14px/1 var(--display);white-space:nowrap;flex:none;transition:background .2s,color .2s}
+.try-tabs button.on{background:var(--accent);color:var(--accent-ink)}
+.try-stage{display:grid;place-items:center;min-height:0;width:100%}
+.dev{position:relative;background:#0b0c0f;box-shadow:0 18px 50px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.1)}
+.dev .scr{position:relative;width:100%;height:100%;background-size:cover;background-repeat:no-repeat;background-color:#1b1e23;overflow:hidden;color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.45)}
+.dev.phone{height:min(520px,calc(100dvh - 230px));aspect-ratio:9/19.5;border-radius:38px;padding:8px}
+.dev.phone .scr{border-radius:31px}
+.dev.phone::before{content:"";position:absolute;left:50%;top:14px;translate:-50% 0;width:30%;height:16px;border-radius:99px;background:#0b0c0f;z-index:3}
+.ts-top{position:absolute;left:0;right:0;top:12px;display:flex;justify-content:space-between;align-items:center;padding:0 24px;font:600 12px/1 var(--font)}
+.ts-top i{width:22px;height:10px;border-radius:3px;border:1.5px solid #fff;opacity:.85}
+.ts-lock{position:absolute;left:0;right:0;top:15%;display:grid;justify-items:center;gap:2px}
+.ts-lock span{font:500 13px/18px var(--font)}
+.ts-lock strong{font:600 clamp(48px,14vw,68px)/1 var(--display);letter-spacing:-.02em}
+.ts-btm{position:absolute;left:0;right:0;bottom:44px;display:flex;justify-content:space-between;padding:0 28px}
+.ts-btm i{width:40px;height:40px;border-radius:50%;background:rgba(20,22,26,.38);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.dev .scr u{position:absolute;left:50%;bottom:10px;translate:-50% 0;width:34%;height:4px;border-radius:9px;background:#fff;opacity:.85}
+.ts-grid{position:absolute;left:0;right:0;top:15%;display:grid;grid-template-columns:repeat(4,1fr);gap:16px 0;justify-items:center;padding:0 12px}
+.ts-grid i,.ts-dock i,.td-ic i,.td-mid i{display:block;width:34px;height:34px;border-radius:10px;background:var(--c);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3),0 2px 8px rgba(0,0,0,.25);opacity:.92}
+.ts-dock{position:absolute;left:10px;right:10px;bottom:24px;display:flex;justify-content:space-around;padding:10px 4px;border-radius:24px;background:rgba(20,22,26,.32);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.dev.desk{width:min(100%,500px);aspect-ratio:16/10;border-radius:14px;padding:6px}
+.dev.desk .scr{border-radius:9px}
+.dev.desk::after{content:"";position:absolute;left:50%;top:100%;translate:-50% 0;width:34%;height:12px;border-radius:0 0 12px 12px;background:#15171b}
+.td-ic{position:absolute;left:12px;top:12px;display:grid;gap:12px}
+.td-ic i{width:26px;height:26px;border-radius:8px}
+.td-bar{position:absolute;left:0;right:0;bottom:0;height:26px;display:flex;align-items:center;justify-content:center;background:rgba(18,20,24,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.td-mid{display:flex;gap:7px}
+.td-mid i{width:16px;height:16px;border-radius:5px}
+.td-bar b{position:absolute;right:10px;font:600 10px/1 var(--font)}
+.try-note{margin:0;color:var(--text-3);font-size:13px;line-height:18px;text-align:center;max-width:36ch}
+@media (max-width:620px){.sheet.try{padding:54px 12px 16px;border-radius:24px}}
 </style>
 </head>
 <body>
@@ -1433,6 +1469,7 @@ footer{background:var(--bg-2)}
 <dialog id="legal" aria-label="Legal"></dialog>
 <dialog id="focus" aria-label="Thumbnail focus"></dialog>
 <dialog id="musicDlg" aria-label="Background music"></dialog>
+<dialog id="tryDlg" aria-label="Try the wallpaper on a screen"></dialog>
 <div class="install" id="install" hidden>
   <span class="mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect class="mk-bg" width="32" height="32" rx="9"/><path class="mk-fg" d="M8.5 13V8.5H13M19 8.5h4.5V13M23.5 19v4.5H19M13 23.5H8.5V19"/><circle class="mk-dot" cx="16" cy="16" r="2.3"/></svg></span>
   <div class="txt"><b>Install Stillframe</b><span class="d">Open it from your home screen, full screen.</span></div>
@@ -2068,6 +2105,7 @@ function renderViewer() {
           <div class="vp-dls">
             ${hd ? `<button class="btn primary block vp-dl" data-res="${hdW}x${hdH}">${ICON.dl}<span>Download in ${hd[2]} (${hdW}x${hdH})</span></button>` : ""}
             <a class="btn block vp-dl ${hd ? "ghost" : "primary"}" data-dl="${esc(it.id)}" href="${esc(dlUrl(it))}" download="${esc(slug(title))}" rel="noopener">${ICON.dl}<span>Download Original (${rw}x${rh})</span></a>
+            <button class="btn block ghost vp-try" data-try>${ICON.phone}<span>Try on your screen</span></button>
           </div>
           <p class="vp-meta">${fmtBytes(it.bytes || 0)} · ${esc((it.format || "jpg").toUpperCase())} · ${fmtNum(it.downloads || 0)} downloads · Added ${fmtDate(it.createdAt)}</p>
           <section class="vp-sec"><h3>Categories</h3><div class="vp-chips">${it.category ? chip("cat", it.category, it.category) : ""}${res ? chip("dev", dev, res) : ""}</div></section>
@@ -2238,6 +2276,7 @@ viewer.addEventListener("click", e => {
   }
   const od = t.closest("a[data-dl]");
   if (od && state.rot && od.closest(".vp-dls")) { e.preventDefault(); e.stopPropagation(); return downloadRotated(curItem(), od); }
+  if (t.closest("[data-try]")) return openTry(curItem());
   const tb = t.closest("[data-tone]"); if (tb) return setTone(+tb.dataset.tone);
   const ts = t.closest("[data-tone-step]"); if (ts) return setTone((state.tone || 0) + +ts.dataset.toneStep);
   const s = t.closest("[data-step]"); if (s) return step(+s.dataset.step);
@@ -2678,6 +2717,37 @@ fxDlg.addEventListener("click", e => {
 });
 
 fxDlg.addEventListener("change", e => { if (e.target.id === "toneFile") { const f = [...e.target.files]; e.target.value = ""; addTones(f); } });
+
+
+/* ---------- try the wallpaper on a phone or desktop mock-up ---------- */
+const tryDlg = $("#tryDlg");
+let tryIt = null, tryMode = "lock";
+function openTry(it) {
+  if (!it) return;
+  tryIt = it; tryMode = it.height > it.width ? "lock" : "desk";
+  renderTry(); if (!tryDlg.open) tryDlg.showModal();
+}
+function renderTry() {
+  const it = tryIt, f = focusOf(it), now = new Date();
+  const clock = now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", hour12: false }).replace(/^24/, "00");
+  const date = now.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" });
+  const bg = `background-position:${Math.round(f.x * 100)}% ${Math.round(f.y * 100)}%`;
+  const status = `<div class="ts-top"><b>${esc(clock)}</b><i></i></div>`;
+  const apps = ["#ff6b6b", "#ffb347", "#ffe066", "#8ce99a", "#63e6be", "#74c0fc", "#91a7ff", "#b197fc", "#f783ac", "#ced4da", "#69db7c", "#4dabf7", "#ff8787", "#a9e34b", "#66d9e8", "#e599f7"];
+  let inner;
+  if (tryMode === "lock") inner = `<div class="dev phone"><div class="scr" style="${bg}">${status}<div class="ts-lock"><span>${esc(date)}</span><strong>${esc(clock)}</strong></div><div class="ts-btm"><i></i><i></i></div><u></u></div></div>`;
+  else if (tryMode === "home") inner = `<div class="dev phone"><div class="scr" style="${bg}">${status}<div class="ts-grid">${apps.map(c => `<i style="--c:${c}"></i>`).join("")}</div><div class="ts-dock">${apps.slice(0, 4).map(c => `<i style="--c:${c}"></i>`).join("")}</div><u></u></div></div>`;
+  else inner = `<div class="dev desk"><div class="scr" style="${bg}"><div class="td-ic">${apps.slice(0, 3).map(c => `<i style="--c:${c}"></i>`).join("")}</div><div class="td-bar"><span class="td-mid">${apps.slice(3, 8).map(c => `<i style="--c:${c}"></i>`).join("")}</span><b>${esc(clock)}</b></div></div></div>`;
+  tryDlg.innerHTML = `<div class="sheet try"><button class="close" data-close aria-label="Close">${ICON.x}</button>
+    <div class="try-tabs" role="tablist">${[["lock", "Lock screen"], ["home", "Home screen"], ["desk", "Desktop"]].map(([k, l]) => `<button role="tab" data-try-mode="${k}" aria-selected="${k === tryMode}" class="${k === tryMode ? "on" : ""}">${l}</button>`).join("")}</div>
+    <div class="try-stage">${inner}</div>
+    <p class="try-note">Preview only. Your own icons, clock and widgets will look a little different.</p></div>`;
+  const sc = tryDlg.querySelector(".scr"); if (sc) sc.style.backgroundImage = `url(${JSON.stringify(previewURL(it.url))})`;
+}
+tryDlg.addEventListener("click", e => {
+  if (e.target === tryDlg || e.target.closest("[data-close]")) return tryDlg.close();
+  const m = e.target.closest("[data-try-mode]"); if (m) { tryMode = m.dataset.tryMode; renderTry(); }
+});
 
 /* ---------- events ---------- */
 const toTop = () => scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
