@@ -1437,6 +1437,10 @@ footer{background:var(--bg-2)}
 .try-rot svg{flex:none;transition:transform .35s var(--ease)}
 .try-rot.on{border-color:var(--accent-line);color:var(--accent-text)}
 @media (hover:hover){.try-rot:hover{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.try-rot:hover svg{transform:rotate(90deg)}}
+.try-foot{display:flex;align-items:center;justify-content:center;gap:14px;width:100%}
+.try-foot .try-note{margin:0;text-align:left;max-width:27ch;min-height:36px;display:flex;align-items:center;font-size:13px;line-height:18px}
+.dev.phone{height:min(520px,calc(100dvh - 215px))}
+@media (max-width:620px){.try-rot{width:48px;height:48px;padding:0;justify-content:center}.try-rot span{display:none}.sheet.try{gap:12px}}
 </style>
 </head>
 <body>
@@ -2782,7 +2786,7 @@ function tryFit() {
 function applyPos() {
   const f = tryFit(); if (!f) return;
   f.sc.style.backgroundPosition = `${Math.round(tryPos.x * 1000) / 10}% ${Math.round(tryPos.y * 1000) / 10}%`;
-  const hint = tryDlg.querySelector(".try-hint"); if (hint) hint.hidden = f.ox < 8 && f.oy < 8;
+  const note = $("#tryNote"); if (note) note.textContent = f.ox < 8 && f.oy < 8 ? "Preview only. A website can't see your own icons, so these are standard ones." : "Drag the screen to choose which part of the wallpaper fits.";
 }
 function renderTry() {
   const it = tryIt, now = new Date();
@@ -2796,9 +2800,8 @@ function renderTry() {
   tryDlg.innerHTML = `<div class="sheet try"><button class="close" data-close aria-label="Close">${ICON.x}</button>
     <div class="try-tabs" role="tablist">${[["lock", "Lock screen"], ["home", "Home screen"], ["desk", "Desktop"]].map(([k, l]) => `<button role="tab" data-try-mode="${k}" aria-selected="${k === tryMode}" class="${k === tryMode ? "on" : ""}">${l}</button>`).join("")}</div>
     <div class="try-stage">${inner}</div>
-    <button class="try-rot${tryRot ? " on" : ""}" data-try-rot aria-label="Rotate wallpaper">${ICON.rot}<span>Rotate wallpaper</span></button>
-    <p class="try-hint" hidden>Drag the screen to choose which part of the wallpaper fits.</p>
-    <p class="try-note">Preview only. A website can't see your own icons, so these are standard ones.</p></div>`;
+    <div class="try-foot"><button class="try-rot${tryRot ? " on" : ""}" data-try-rot aria-label="Rotate wallpaper" title="Rotate wallpaper">${ICON.rot}<span>Rotate</span></button>
+    <p class="try-note" id="tryNote"></p></div></div>`;
   setTryBg();
   applyPos();
 }
