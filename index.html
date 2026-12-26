@@ -2180,7 +2180,7 @@ function renderViewer() {
   const showRel = () => {
     if (relDone || state.viewIds[state.viewIdx] !== relFor) return; relDone = true;
     const el = $("#vpRel"), rel = related(it); if (!el || !rel.length) return;
-    el.innerHTML = `<h2 class="st">More like this</h2><div class="grid">${rel.map((o, i) => cardHTML(o, i, { eager: true })).join("")}</div>`; el.hidden = false;
+    el.innerHTML = `<h2 class="st">More like this</h2><div class="grid">${rel.map((o, i) => cardHTML(o, i, { eager: true })).join("")}</div>`; el.hidden = false; armImages(el);
   };
   setTimeout(showRel, 1800);
   const ghostSrc = state.ghost; state.ghost = null;
