@@ -1441,6 +1441,23 @@ footer{background:var(--bg-2)}
 .try-foot .try-note{margin:0;text-align:left;max-width:27ch;min-height:36px;display:flex;align-items:center;font-size:13px;line-height:18px}
 .dev.phone{height:min(520px,calc(100dvh - 215px))}
 @media (max-width:620px){.try-rot{width:48px;height:48px;padding:0;justify-content:center}.try-rot span{display:none}.sheet.try{gap:12px}}
+/* Layout polish: one control scale (icon 44, pill 40, button 44, call-to-action 50) */
+:root{--ctl:44px;--ctl-sm:40px;--ctl-lg:50px}
+.icon-btn,.vp-bs,.vp-sb,.totop{width:var(--ctl)!important;height:var(--ctl)!important;min-width:var(--ctl)!important;max-width:none!important;border-radius:50%!important}
+.vp-close,.vp-rot,.try-rot,.catbtn,.admin-pill{height:var(--ctl)!important;border-radius:999px}
+.try-rot{padding:0 18px 0 14px}
+@media (max-width:620px){.try-rot,.vp-rot{width:var(--ctl)!important;min-width:var(--ctl)!important;padding:0!important}.vp-close{min-width:var(--ctl)}}
+.tab,.pg,.vp-chip,.vp-rtab,.try-tabs button,[data-combine]{height:var(--ctl-sm)!important;min-height:var(--ctl-sm)!important;border-radius:999px;font-size:14px;font-weight:600}
+.pg{min-width:var(--ctl-sm)!important}
+.btn{height:var(--ctl);border-radius:999px;font-size:14.5px}
+.btn.sm{height:var(--ctl-sm);font-size:13.5px}
+.btn.block,.btn.primary.block{height:var(--ctl-lg);border-radius:999px;font-size:15px}
+.vp-dls .btn:not(.primary){background:transparent;border:1px solid var(--line-2);color:var(--text)}
+.vp-dls .btn:not(.primary):hover{background:var(--surface-2)}
+.close{width:var(--ctl)!important;height:var(--ctl)!important;min-width:var(--ctl)!important;flex:none}
+.ad-head .btn,#out-btn{height:var(--ctl);font-size:14px}
+.adtab{height:var(--ctl-sm)!important}
+dialog:focus,dialog:focus-visible,.sheet:focus,.sheet:focus-visible{outline:none}
 </style>
 </head>
 <body>
