@@ -2159,18 +2159,20 @@ function renderViewer() {
   viewer.querySelectorAll(".tn-d").forEach(d => toneColor(d.dataset.turl).then(c => { if (c && d.isConnected) d.style.setProperty("--tc", c); }));
   if (state.toneDir) { $("#vimg")?.classList.add("tone-in"); $(".vp-stage")?.style.setProperty("--dir", state.toneDir); state.toneDir = 0; }
   const relFor = base.id;
-  setTimeout(() => {
-    if (state.viewIds[state.viewIdx] !== relFor) return;
+  let relDone = false;
+  const showRel = () => {
+    if (relDone || state.viewIds[state.viewIdx] !== relFor) return; relDone = true;
     const el = $("#vpRel"), rel = related(it); if (!el || !rel.length) return;
-    el.innerHTML = `<h2 class="st">More like this</h2><div class="grid">${rel.map((o, i) => cardHTML(o, i, { eager: false })).join("")}</div>`; el.hidden = false;
-  }, 160);
+    el.innerHTML = `<h2 class="st">More like this</h2><div class="grid">${rel.map((o, i) => cardHTML(o, i, { eager: true })).join("")}</div>`; el.hidden = false;
+  };
+  setTimeout(showRel, 1800);
   const ghostSrc = state.ghost; state.ghost = null;
   if (ghostSrc && !rot) { const st = $(".vp-stage"), g = new Image(); g.className = "vp-ghost"; g.alt = ""; g.src = ghostSrc; st.insertBefore(g, $("#vimg")); $("#spin")?.remove(); }
   const img = $("#vimg"), done = () => {
     const fin = () => {
       img.classList.add("on"); $("#spin")?.remove();
       const g = $(".vp-ghost"); if (g) g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 170, fill: "forwards" }).onfinish = () => g.remove();
-      idle(preloadNear);
+      showRel(); idle(preloadNear);
     };
     img.decode ? img.decode().then(fin, fin) : fin();
   };
