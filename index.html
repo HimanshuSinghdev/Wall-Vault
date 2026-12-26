@@ -1413,6 +1413,26 @@ footer{background:var(--bg-2)}
 .td-bar b{position:absolute;right:10px;font:600 10px/1 var(--font)}
 .try-note{margin:0;color:var(--text-3);font-size:13px;line-height:18px;text-align:center;max-width:36ch}
 @media (max-width:620px){.sheet.try{padding:54px 12px 16px;border-radius:24px}}
+
+/* try-on: real-looking app icons, drag to reposition */
+.dev .scr{touch-action:none;cursor:grab}
+.dev .scr.drag{cursor:grabbing}
+.ap{display:grid;justify-items:center;gap:4px}
+.ap i,.ts-btm i{display:grid;place-items:center}
+.ts-grid .ap i,.ts-dock .ap i{width:40px;height:40px;border-radius:12px;background:var(--c);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25),0 2px 8px rgba(0,0,0,.28);opacity:1}
+.ap i svg{width:22px;height:22px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+.ap em{font:500 9.5px/11px var(--font);font-style:normal;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.ts-grid{gap:14px 0;top:13%}
+.ts-btm i svg{width:20px;height:20px}
+.ts-dock .ap i{width:38px;height:38px}
+.td-ic .ap i,.td-mid .ap i{width:28px;height:28px;border-radius:8px;background:var(--c);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.td-mid .ap i{width:18px;height:18px;border-radius:6px}
+.td-mid .ap i svg{width:11px;height:11px}
+.td-ic .ap i svg{width:15px;height:15px}
+.td-ic .ap em{font-size:8px;line-height:9px}
+.td-ic{gap:10px}
+.try-hint{margin:0;color:var(--accent-text);font-size:13.5px;line-height:18px;text-align:center}
+.try-hint[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -2721,29 +2741,74 @@ fxDlg.addEventListener("change", e => { if (e.target.id === "toneFile") { const 
 
 /* ---------- try the wallpaper on a phone or desktop mock-up ---------- */
 const tryDlg = $("#tryDlg");
-let tryIt = null, tryMode = "lock";
+let tryIt = null, tryMode = "lock", tryPos = { x: .5, y: .5 };
+const G = d => `<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const TRY_APPS = [
+  ["Phone", "#34c759", G('<path d="M6 3h3l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z"/>')],
+  ["Messages", "#30b0c7", G('<path d="M4 5h16v11H9l-5 4z"/>')],
+  ["Camera", "#8e8e93", G('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>')],
+  ["Browser", "#0a84ff", G('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>')],
+  ["Music", "#ff375f", G('<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>')],
+  ["Maps", "#ff9f0a", G('<path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>')],
+  ["Clock", "#5e5ce6", G('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')],
+  ["Settings", "#636366", G('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>')],
+  ["Gallery", "#bf5af2", G('<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5-5 4 4 3-3 4 4"/>')],
+  ["Mail", "#0a84ff", G('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/>')],
+  ["Calendar", "#ff453a", G('<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>')],
+  ["Notes", "#ffd60a", G('<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/>')],
+  ["Files", "#64d2ff", G('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>')],
+  ["Weather", "#4cc3ff", G('<path d="M7 18a4 4 0 0 1 0-8 5 5 0 0 1 9.6-1A4.5 4.5 0 0 1 17 18z"/>')],
+  ["Store", "#30d158", G('<path d="M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0"/>')],
+  ["Wallet", "#ff9500", G('<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M16 12h5v3h-5a1.5 1.5 0 0 1 0-3z"/>')]
+];
+const tryApp = ([l, c, g], lab = true) => `<span class="ap"><i style="--c:${c}">${g}</i>${lab ? `<em>${l}</em>` : ""}</span>`;
 function openTry(it) {
   if (!it) return;
-  tryIt = it; tryMode = it.height > it.width ? "lock" : "desk";
+  tryIt = it; tryMode = "lock"; tryPos = { ...focusOf(it) };
   renderTry(); if (!tryDlg.open) tryDlg.showModal();
+  applyPos(); requestAnimationFrame(applyPos);
+}
+function tryFit() {
+  const sc = tryDlg.querySelector(".scr"); if (!sc) return null;
+  const sw = sc.clientWidth, sh = sc.clientHeight, k = Math.max(sw / tryIt.width, sh / tryIt.height);
+  return { sc, ox: tryIt.width * k - sw, oy: tryIt.height * k - sh };
+}
+function applyPos() {
+  const f = tryFit(); if (!f) return;
+  f.sc.style.backgroundPosition = `${Math.round(tryPos.x * 1000) / 10}% ${Math.round(tryPos.y * 1000) / 10}%`;
+  const hint = tryDlg.querySelector(".try-hint"); if (hint) hint.hidden = f.ox < 8 && f.oy < 8;
 }
 function renderTry() {
-  const it = tryIt, f = focusOf(it), now = new Date();
+  const it = tryIt, now = new Date();
   const clock = now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", hour12: false }).replace(/^24/, "00");
   const date = now.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" });
-  const bg = `background-position:${Math.round(f.x * 100)}% ${Math.round(f.y * 100)}%`;
   const status = `<div class="ts-top"><b>${esc(clock)}</b><i></i></div>`;
-  const apps = ["#ff6b6b", "#ffb347", "#ffe066", "#8ce99a", "#63e6be", "#74c0fc", "#91a7ff", "#b197fc", "#f783ac", "#ced4da", "#69db7c", "#4dabf7", "#ff8787", "#a9e34b", "#66d9e8", "#e599f7"];
   let inner;
-  if (tryMode === "lock") inner = `<div class="dev phone"><div class="scr" style="${bg}">${status}<div class="ts-lock"><span>${esc(date)}</span><strong>${esc(clock)}</strong></div><div class="ts-btm"><i></i><i></i></div><u></u></div></div>`;
-  else if (tryMode === "home") inner = `<div class="dev phone"><div class="scr" style="${bg}">${status}<div class="ts-grid">${apps.map(c => `<i style="--c:${c}"></i>`).join("")}</div><div class="ts-dock">${apps.slice(0, 4).map(c => `<i style="--c:${c}"></i>`).join("")}</div><u></u></div></div>`;
-  else inner = `<div class="dev desk"><div class="scr" style="${bg}"><div class="td-ic">${apps.slice(0, 3).map(c => `<i style="--c:${c}"></i>`).join("")}</div><div class="td-bar"><span class="td-mid">${apps.slice(3, 8).map(c => `<i style="--c:${c}"></i>`).join("")}</span><b>${esc(clock)}</b></div></div></div>`;
+  if (tryMode === "lock") inner = `<div class="dev phone"><div class="scr">${status}<div class="ts-lock"><span>${esc(date)}</span><strong>${esc(clock)}</strong></div><div class="ts-btm"><i>${G('<path d="M9 3h6l-1 6 3 3v9H7v-9l3-3z"/>')}</i><i>${G('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>')}</i></div><u></u></div></div>`;
+  else if (tryMode === "home") inner = `<div class="dev phone"><div class="scr">${status}<div class="ts-grid">${TRY_APPS.slice(4, 16).map(a => tryApp(a)).join("")}</div><div class="ts-dock">${TRY_APPS.slice(0, 4).map(a => tryApp(a, false)).join("")}</div><u></u></div></div>`;
+  else inner = `<div class="dev desk"><div class="scr"><div class="td-ic">${TRY_APPS.slice(12, 15).map(a => tryApp(a)).join("")}</div><div class="td-bar"><span class="td-mid">${TRY_APPS.slice(0, 6).map(a => tryApp(a, false)).join("")}</span><b>${esc(clock)}</b></div></div></div>`;
   tryDlg.innerHTML = `<div class="sheet try"><button class="close" data-close aria-label="Close">${ICON.x}</button>
     <div class="try-tabs" role="tablist">${[["lock", "Lock screen"], ["home", "Home screen"], ["desk", "Desktop"]].map(([k, l]) => `<button role="tab" data-try-mode="${k}" aria-selected="${k === tryMode}" class="${k === tryMode ? "on" : ""}">${l}</button>`).join("")}</div>
     <div class="try-stage">${inner}</div>
-    <p class="try-note">Preview only. Your own icons, clock and widgets will look a little different.</p></div>`;
+    <p class="try-hint" hidden>Drag the screen to choose which part of the wallpaper fits.</p>
+    <p class="try-note">Preview only. A website can't see your own icons, so these are standard ones.</p></div>`;
   const sc = tryDlg.querySelector(".scr"); if (sc) sc.style.backgroundImage = `url(${JSON.stringify(previewURL(it.url))})`;
+  applyPos();
 }
+let tryDrag = null;
+tryDlg.addEventListener("pointerdown", e => {
+  const sc = e.target.closest(".scr"); if (!sc) return;
+  const f = tryFit(); if (!f || (f.ox < 8 && f.oy < 8)) return;
+  tryDrag = { x: e.clientX, y: e.clientY, px: tryPos.x, py: tryPos.y, f }; sc.setPointerCapture?.(e.pointerId); sc.classList.add("drag");
+});
+tryDlg.addEventListener("pointermove", e => {
+  if (!tryDrag) return; const { f } = tryDrag;
+  if (f.ox >= 8) tryPos.x = Math.max(0, Math.min(1, tryDrag.px - (e.clientX - tryDrag.x) / f.ox));
+  if (f.oy >= 8) tryPos.y = Math.max(0, Math.min(1, tryDrag.py - (e.clientY - tryDrag.y) / f.oy));
+  applyPos();
+});
+const tryUp = () => { tryDrag = null; tryDlg.querySelector(".scr")?.classList.remove("drag"); };
+tryDlg.addEventListener("pointerup", tryUp); tryDlg.addEventListener("pointercancel", tryUp);
 tryDlg.addEventListener("click", e => {
   if (e.target === tryDlg || e.target.closest("[data-close]")) return tryDlg.close();
   const m = e.target.closest("[data-try-mode]"); if (m) { tryMode = m.dataset.tryMode; renderTry(); }
