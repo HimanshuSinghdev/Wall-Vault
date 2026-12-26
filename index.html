@@ -1458,6 +1458,14 @@ footer{background:var(--bg-2)}
 .ad-head .btn,#out-btn{height:var(--ctl);font-size:14px}
 .adtab{height:var(--ctl-sm)!important}
 dialog:focus,dialog:focus-visible,.sheet:focus,.sheet:focus-visible{outline:none}
+/* Blur-up, download progress, small-screen tones, motion */
+.thumb img.lq{filter:blur(10px);scale:1.15;transition:opacity .2s ease}
+.thumb img.lq.on{filter:blur(10px);scale:1.15}
+.vp-dl.busy,.btn.busy{position:relative;overflow:hidden}
+.vp-dl.busy::after,.btn.busy::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:var(--p,0%);background:currentColor;opacity:.55;transition:width .2s linear}
+.vp-bar{flex-wrap:wrap;justify-content:center;row-gap:8px}
+.vp-tones{max-width:100%;flex-wrap:wrap;justify-content:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -1731,8 +1739,15 @@ async function initFirebase() {
     state.music = state.musicDoc && state.musicDoc.enabled !== false ? state.musicDoc : null;
     applyMusic(); if (musicDlg.open) renderMusic();
   }, () => {});
+  watchItems();
+}
+
+/* Visitors read the list once (and again after 10 minutes away); admins keep a live feed so uploads and edits show at once */
+let unsubItems = null, itemsAt = 0, itemsLive = false;
+function watchItems() {
+  if (unsubItems || !fb) return;
   const q = fb.F.query(fb.F.collection(fb.db, "wallpapers"), fb.F.orderBy("createdAt", "desc"));
-  fb.F.onSnapshot(q, snap => {
+  unsubItems = fb.F.onSnapshot(q, snap => {
     const first = state.loading, before = JSON.stringify(state.items);
     state.items = snap.docs.map(d => { const v = d.data(); return { id: d.id, ...v, title: caps(v.title), category: caps(v.category), tags: uniqCI((v.tags || []).map(caps).filter(Boolean)), downloads: v.downloads || 0, featured: !!v.featured, createdAt: v.createdAt?.toMillis?.() ?? Date.now() }; });
     state.loading = false;
@@ -1740,6 +1755,8 @@ async function initFirebase() {
     if (first || after !== before) { saveCache(after); renderAll(false, !first); }
     if (state.openId) { const id = state.openId; state.openId = null; if (state.items.some(i => i.id === id)) openViewer(id, true); else { toast("That wallpaper is no longer available.", true); history.replaceState(null, "", location.pathname + location.search); } }
     if (state.isAdmin) watchReports(true);
+    itemsAt = Date.now();
+    if (!itemsLive && !state.isAdmin && !snap.metadata.fromCache) { unsubItems?.(); unsubItems = null; }
   }, e => { state.loading = false; renderAll(); toast("Could not load wallpapers. Check your Firestore rules.", true); console.error(e); });
 }
 
@@ -1753,6 +1770,7 @@ function onAuth(user) {
   if (isAdmin) { try { localStorage.setItem("sf-admin", "1"); } catch {} }
   renderActions();
   if (isAdmin && popupLogin) { popupLogin = false; openAdmin(); }
+  itemsLive = isAdmin; if (isAdmin) watchItems();
   watchReports(isAdmin); watchStats(isAdmin);
   if (wasAdmin && !isAdmin && $("#admin").open) $("#admin").close();
   authSeen();
@@ -1963,7 +1981,7 @@ function cardHTML(it, i, o = {}) {
   const meta = (o.downloads ? [esc(fmtNum(it.downloads || 0) + " downloads")] : []).concat(links).join(", ");
   return `<article class="card${o.enter ? " enter" : ""}" style="--i:${i}">
     <div class="thumb${fit ? " fit" : ""}">
-      ${fit ? `<img class="bgimg" src="${esc(thumb(it.url, 120))}" alt="" aria-hidden="true" decoding="async">` : ""}<img src="${esc(thumb(it.url, o.portrait ? 520 : fit ? 900 : 760))}" alt="${esc(title)}" width="${it.width}" height="${it.height}" ${fit ? "" : `style="object-position:${objPos(it, o.portrait ? 9 / 16 : 1.6)}"`} loading="${o.eager ? "eager" : "lazy"}" decoding="async">
+      ${fit ? `<img class="bgimg" src="${esc(thumb(it.url, 120))}" alt="" aria-hidden="true" decoding="async">` : ""}${fit ? "" : `<img class="lq" src="${esc(thumb(it.url, 24))}" alt="" aria-hidden="true" decoding="async" style="object-position:${objPos(it, o.portrait ? 9 / 16 : 1.6)}">`}<img src="${esc(thumb(it.url, o.portrait ? 520 : fit ? 900 : 760))}" alt="${esc(title)}" width="${it.width}" height="${it.height}" ${fit ? "" : `style="object-position:${objPos(it, o.portrait ? 9 / 16 : 1.6)}"`} loading="${o.eager ? "eager" : "lazy"}" decoding="async">
       <button class="card-open" data-id="${esc(it.id)}" aria-label="Open ${esc(title)}"></button>
       ${res ? `<span class="badge">${res}</span>` : ""}${tonesOf(it).length > 1 ? `<span class="badge tn" title="Several tones to choose from">${ICON.tone}${tonesOf(it).length}</span>` : ""}${it.featured ? `<span class="badge star" title="Featured">${ICON.starFill}</span>` : ""}${o.rank ? `<span class="rank">#${o.rank}</span>` : ""}
       <a class="dl" data-dl="${esc(it.id)}" href="${esc(dlUrl(it))}" download="${esc(slug(title))}" aria-label="Download ${esc(title)}" rel="noopener"><span class="ic">${ICON.dl}</span><span class="ok">${ICON.ok}</span></a>
@@ -2079,7 +2097,7 @@ function refresh() { state.page = 1; renderTabs(); renderQuick(); renderCatMenu(
 const viewer = $("#viewer");
 const HASH = "#wallpaper/";
 let hashPushed = false;
-const wUrl = id => location.origin + location.pathname + HASH + encodeURIComponent(id);
+const wUrl = id => /^https?:$/.test(location.protocol) && !/^(localhost|127\.|0\.0\.0\.0)/.test(location.hostname) ? location.origin + "/w/" + encodeURIComponent(id) : location.origin + location.pathname + HASH + encodeURIComponent(id);
 function openViewer(id, fromHash) {
   state.viewIdx = state.viewIds.indexOf(id); state.rot = 0; state.tone = 0;
   if (state.viewIdx < 0) { state.viewIds = [id]; state.viewIdx = 0; }
@@ -2247,6 +2265,13 @@ async function renderLocal(it, w, h, rot = 0) {
   if (!blob) throw new Error("could not encode");
   return blob;
 }
+async function blobWithProgress(r, onP) {
+  const total = +r.headers.get("content-length") || 0;
+  if (!r.body || !total) return r.blob();
+  const rd = r.body.getReader(), parts = []; let got = 0;
+  for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; onP(Math.min(99, Math.round(got / total * 100))); }
+  return new Blob(parts, { type: r.headers.get("content-type") || "" });
+}
 async function downloadRes(it, w, h, btn) {
   btn.classList.add("busy");
   const rot = state.rot || 0, name = resFile(it, w, h) + (rot ? "-rotated" : "") + ".jpg";
@@ -2256,20 +2281,20 @@ async function downloadRes(it, w, h, btn) {
     if (rot) throw new Error("rotated, so made in the browser");
     const r = await fetch(resUrl(it, w, h), { mode: "cors" });
     if (!r.ok) throw new Error("Cloudinary " + r.status + " " + (r.headers.get("x-cld-error") || ""));
-    const b = await r.blob();
+    const b = await blobWithProgress(r, p => btn.style.setProperty("--p", p + "%"));
     if (!b.size || !b.type.startsWith("image/")) throw new Error("Cloudinary sent " + (b.type || "no image"));
     blob = b;
   } catch (e) {
     console.warn("Cloudinary resize failed, resizing in the browser:", e.message);
     try { blob = await renderLocal(it, w, h, rot); } catch (e2) { console.warn("Local resize failed:", e2.message); }
   }
-  if (blob) { saveBlob(blob, name); toast(`Downloaded ${w} × ${h}`); }
+  if (blob) { saveBlob(blob, name); toast(`Saved ${w} × ${h} to your downloads`); }
   else {
     const a = document.createElement("a"); a.href = dlUrl(it); a.download = ""; a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove();
     toast("Could not make that size, so the original is downloading instead", true);
   }
   countDownload(it.id);
-  btn.classList.remove("busy");
+  btn.classList.remove("busy"); btn.style.removeProperty("--p");
 }
 function reportBlock(id) {
   let m = {}; try { m = JSON.parse(localStorage.getItem("sf-reports") || "{}"); } catch {}
@@ -3053,6 +3078,7 @@ const armMusic = () => {
   if (state.music && !saveData()) ["click", "keydown", "touchend"].forEach(ev => removeEventListener(ev, armMusic, true));
 };
 ["click", "keydown", "touchend"].forEach(ev => addEventListener(ev, armMusic, true));
+document.addEventListener("visibilitychange", () => { if (!document.hidden && fb && !unsubItems && Date.now() - itemsAt > 6e5) watchItems(); });
 document.addEventListener("visibilitychange", () => {
   const a = MUSIC.el; if (!a || !MUSIC.on) return;
   if (document.hidden) a.pause(); else a.play().catch(() => {});

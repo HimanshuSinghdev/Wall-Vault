@@ -1,6 +1,6 @@
 # Stillframe design program
 
-**Rule: design and theme only. We do not add features.**
+**Rule: design and theme only. New features only when explicitly asked for.**
 
 Goal: make the theme and design better so visitors stay and browse longer. One small change at a time, each one saved in git so we can go back.
 
@@ -21,6 +21,16 @@ Goal: make the theme and design better so visitors stay and browse longer. One s
 | Version | What changed | What we learned |
 |---|---|---|
 | design-v0 (commit 85ed60b) | Baseline before the design program: 4kwallpapers-style layout, wallpaper page, admin tools, background music | Starting point |
+| Rounds 1-7 | Type scale, cards, header and tabs, wallpaper page, category menu, browse-by-screen tiles (whole picture shown) | Show the whole wallpaper, keep things centred and scrollable on phones |
+| Round 9 | Centred footer (link row, divider, copyright, back-to-top) | A centred footer feels like a website, a left column felt like a wiki page |
+| Round 10 | Admin sign-in and music dialog redesign | Dialogs must fit their content on phones |
+| Round 11 | Colours: midnight-ink dark theme and warm paper light theme | Accent colour direction still open (less lime, softer green, other) |
+| Feature: tone versions | One wallpaper, several tones: swipe or tap colour dots, admin can upload or add tones | Swipe changes tone first, then moves to the next wallpaper |
+| Feature: rotate | Turn the preview 90 degrees and download it rotated | Controls live below the picture so nothing covers the wallpaper |
+| Speed upgrade | No splash, saved list shows first, faster swiping with preloading and a crossfade, lazy More like this | Swiping should never look like a reload |
+| Feature: try on your screen | Lock, Home (bottom dock only) and Desktop previews, drag to choose the crop, rotate | Use own-drawn icons, a website cannot see the real ones |
+| Layout polish | One control scale: round icon buttons 44, pills 40, buttons 44, main actions 50 | Mixed sizes looked messy even without overlaps |
+| Polish pass | Blurred previews, picture cache, fewer database reads, link previews (/w/id), download progress, reduced motion | Visitors read the list once instead of a live feed |
 
 ## Backlog (design and theme only)
 - Typography: clearer sizes, weights and spacing rhythm across all pages
