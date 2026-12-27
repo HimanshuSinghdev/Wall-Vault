@@ -1544,8 +1544,9 @@ const CONFIG = {
   musicMB: 15,
   cloudinary: { cloudName: "nq3cwpk3", uploadPreset: "wtl1thcd" },
   categories: ["Abstract","Nature","Space","Dark","Minimal","City","Cars","Anime","Games","Movies","TV Shows","Superheroes","Technology","Animals","Architecture","Sports","Music","Fantasy","Sci-Fi","Travel","Other"],
-  maxMB: 20,
-  cloudMB: 9.5 /* Cloudinary free plan rejects files over 10 MB, so bigger ones are re-encoded first */
+  maxMB: 50,
+  cloudMB: 9.5, /* Cloudinary free plan rejects files over 10 MB, so bigger ones are re-encoded first */
+  cloudMP: 24 /* ...and pictures over 25 megapixels (for example 8K), so those are scaled down to fit */
 };
 
 const configured = !Object.values({a:CONFIG.firebase.apiKey,b:CONFIG.cloudinary.cloudName,c:CONFIG.adminEmails[0]}).some(v => v.startsWith("YOUR"));
@@ -2563,13 +2564,13 @@ async function decodeImage(file) {
   } finally { setTimeout(() => URL.revokeObjectURL(url), 3000); }
 }
 async function fitForCloudinary(file) {
-  const limit = CONFIG.cloudMB * 1048576;
-  if (file.size <= limit) return file;
+  const limit = CONFIG.cloudMB * 1048576, MAXPX = CONFIG.cloudMP * 1e6;
   let im;
   try { im = await decodeImage(file); }
-  catch { throw new Error(file.size <= 10 * 1048576 ? "SEND_ORIGINAL" : "This browser could not open the image to shrink it. Export it as a JPG under 10 MB"); }
+  catch { if (file.size <= 10 * 1048576) throw new Error("SEND_ORIGINAL"); throw new Error("This browser could not open the image to shrink it. Export it as a JPG under 10 MB"); }
   let w = im.width || im.naturalWidth, h = im.height || im.naturalHeight;
-  const MAXPX = 60e6; if (w * h > MAXPX) { const k = Math.sqrt(MAXPX / (w * h)); w = Math.floor(w * k); h = Math.floor(h * k); }
+  if (file.size <= limit && w * h <= MAXPX) { im.close?.(); return file; }
+  if (w * h > MAXPX) { const k = Math.sqrt(MAXPX / (w * h)); w = Math.floor(w * k); h = Math.floor(h * k); }
   const c = document.createElement("canvas"), x = c.getContext("2d");
   const blobAt = q => new Promise(r => c.toBlob(r, "image/jpeg", q));
   for (let pass = 0; pass < 5; pass++) {
@@ -2585,7 +2586,7 @@ async function fitForCloudinary(file) {
 const pickRes = r => ({ url: r.secure_url, publicId: r.public_id, width: r.width, height: r.height, bytes: r.bytes, format: r.format });
 async function uploadQ(q) {
   let file = q.file;
-  if (file.size > CONFIG.cloudMB * 1048576) { q.opt = true; renderQueue(); try { file = await fitForCloudinary(file); } catch (e) { if (e.message !== "SEND_ORIGINAL") throw e; } q.opt = false; renderQueue(); }
+  { q.opt = true; renderQueue(); try { file = await fitForCloudinary(file); } catch (e) { if (e.message !== "SEND_ORIGINAL") throw e; } q.opt = false; renderQueue(); }
   return uploadToCloudinary(file, p => { q.progress = p; const bar = document.querySelector(`[data-qid="${q.id}"] [data-bar]`); if (bar) bar.style.width = Math.round(p * 100) + "%"; });
 }
 async function uploadAsTones(todo, category, tags) {
@@ -2627,7 +2628,7 @@ async function uploadAll() {
     q.status = "uploading"; q.progress = 0; renderQueue();
     try {
       let file = q.file;
-      if (file.size > CONFIG.cloudMB * 1048576) { q.opt = true; renderQueue(); try { file = await fitForCloudinary(file); } catch (e) { if (e.message !== "SEND_ORIGINAL") throw e; } q.opt = false; renderQueue(); }
+      { q.opt = true; renderQueue(); try { file = await fitForCloudinary(file); } catch (e) { if (e.message !== "SEND_ORIGINAL") throw e; } q.opt = false; renderQueue(); }
       const r = await uploadToCloudinary(file, p => { q.progress = p; const bar = document.querySelector(`[data-qid="${q.id}"] [data-bar]`); if (bar) bar.style.width = Math.round(p * 100) + "%"; });
       await fb.F.addDoc(fb.F.collection(fb.db, "wallpapers"), {
         title: caps(q.title.trim().replace(/\s+/g, " ")) || "Untitled", category, tags,
