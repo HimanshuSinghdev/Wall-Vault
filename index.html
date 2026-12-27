@@ -3079,6 +3079,15 @@ const armMusic = () => {
   if (state.music && !saveData()) ["click", "keydown", "touchend"].forEach(ev => removeEventListener(ev, armMusic, true));
 };
 ["click", "keydown", "touchend"].forEach(ev => addEventListener(ev, armMusic, true));
+/* A newer version was found in the background: load it now instead of waiting for the next visit (once per tab, never while a dialog is open) */
+if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => {
+  if (!e.data || e.data.type !== "sf-updated") return;
+  let done = false; try { done = sessionStorage.getItem("sf-upd") === "1"; } catch {}
+  if (done) return;
+  if (document.querySelector("dialog[open]")) { toast("A new version is ready. Reload to get it."); return; }
+  try { sessionStorage.setItem("sf-upd", "1"); } catch {}
+  location.reload();
+});
 document.addEventListener("visibilitychange", () => { if (!document.hidden && fb && !unsubItems && Date.now() - itemsAt > 6e5) watchItems(); });
 document.addEventListener("visibilitychange", () => {
   const a = MUSIC.el; if (!a || !MUSIC.on) return;

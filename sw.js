@@ -1,5 +1,5 @@
 /* Stillframe service worker: caches the app shell so it opens instantly and works as an installed app. */
-const VERSION = "sf-v5";
+const VERSION = "sf-v6";
 const IMG = "sf-img-v1", IMG_MAX = 160;
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png"];
 
@@ -38,7 +38,15 @@ self.addEventListener("fetch", e => {
   if (req.mode === "navigate") {
     e.respondWith(
       caches.match("./index.html").then(hit => {
-        const net = fetch(req).then(res => { if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put("./index.html", copy)); } return res; }).catch(() => hit);
+        const old = hit ? hit.clone().text() : null; /* copy taken now, before the page starts reading the saved response */
+        const net = fetch(req.url, { cache: "no-cache" }).then(async res => {
+          if (res.ok) {
+            const copy = res.clone(), fresh = await res.clone().text(), prev = old ? await old : fresh;
+            await caches.open(VERSION).then(c => c.put("./index.html", copy));
+            if (hit && fresh !== prev) self.clients.matchAll().then(cs => cs.forEach(c => c.postMessage({ type: "sf-updated" })));
+          }
+          return res;
+        }).catch(() => hit);
         e.waitUntil(net.catch(() => {}));
         return hit || net;
       })
