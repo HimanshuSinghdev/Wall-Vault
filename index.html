@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Stillframe - Free high-resolution wallpapers</title>
 <meta name="description" content="Stillframe: browse and download free high-resolution wallpapers for phone and desktop. Designed and built by Aman Singh.">
-<meta name="theme-color" content="#212429">
+<meta name="theme-color" content="#0B0C0E">
 <meta name="color-scheme" content="dark light">
 <meta name="author" content="Aman Singh">
 <meta name="copyright" content="Stillframe">
@@ -29,13 +29,13 @@
 <style>
 :root{
   color-scheme:dark;
-  --bg:#2d3137; --bg-2:#212429; --surface:#272b31; --surface-2:#383d44;
-  --line:rgba(255,255,255,.06); --line-2:rgba(255,255,255,.12);
-  --text:#eef1f6; --text-2:#cfd2d7; --text-3:#a9aeb8;
+  --bg:#0B0C0E; --bg-2:#121418; --surface:#17191E; --surface-2:#23262E;
+  --line:rgba(255,255,255,.08); --line-2:rgba(255,255,255,.16);
+  --text:#F4F4F5; --text-2:#D1D5DB; --text-3:#A8B1BE;
   --accent:#90ff00; --accent-2:#a6ff33; --accent-ink:#0d1700; --accent-text:#b5ff55;
   --accent-soft:rgba(144,255,0,.10); --accent-line:rgba(144,255,0,.40); --accent-glow:rgba(144,255,0,.28);
   --focus:#b5ff55; --warn:#ffd166; --error:#ffb4b8; --error-soft:rgba(255,104,120,.12);
-  --header-bg:rgba(33,36,41,.78); --overlay:rgba(33,36,41,.82); --field:rgba(0,0,0,.2); --pop:#181b1f;
+  --header-bg:rgba(11,12,14,.82); --overlay:rgba(11,12,14,.88); --field:#121418; --pop:#17191E;
   --shadow:0 20px 44px -18px rgba(0,0,0,.8);
   --r-s:8px; --r-m:12px; --r-l:16px; --pill:999px;
   --ease:cubic-bezier(.2,.7,.2,1);
@@ -2948,7 +2948,7 @@ menu.addEventListener("click", e => {
 });
 function setTheme(t, save) {
   document.documentElement.dataset.theme = t;
-  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t === "light" ? "#f3f5f8" : "#212429";
+  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t === "light" ? "#f3f5f8" : "#0B0C0E";
   $("#themeBtn").setAttribute("aria-label", t === "light" ? "Switch to dark theme" : "Switch to light theme");
   if (save) { try { localStorage.setItem("sf-theme", t); } catch {} }
 }
