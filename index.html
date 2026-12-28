@@ -1466,6 +1466,22 @@ dialog:focus,dialog:focus-visible,.sheet:focus,.sheet:focus-visible{outline:none
 .vp-bar{flex-wrap:wrap;justify-content:center;row-gap:8px}
 .vp-tones{max-width:100%;flex-wrap:wrap;justify-content:center}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* smooth feel: card-to-viewer morph, swipe, ambient glow, try-on tilt */
+@property --amb{syntax:"<color>";inherits:false;initial-value:transparent}
+#viewer{--amb:transparent;background:radial-gradient(75% 60% at 50% 12%,var(--amb),transparent 72%) fixed,var(--bg);transition:--amb 1s ease}
+.vp-stage{touch-action:pan-y;box-shadow:0 40px 100px -40px var(--amb),0 30px 70px -30px rgba(0,0,0,.85),0 0 0 1px var(--card-line);transition:box-shadow 1s ease}
+::view-transition-group(wp){animation-duration:.45s;animation-timing-function:cubic-bezier(.2,.7,.2,1);z-index:50}
+::view-transition-old(wp),::view-transition-new(wp){width:100%;height:100%;object-fit:cover;overflow:clip}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.3s}
+.sk{gap:0}
+.sk-cap{display:grid;gap:3px;margin:13px 4px 0}
+.sk-cap .sk-l{margin:4px 0;width:62%}
+.sk-cap .sk-l.s{margin:3.5px 0;width:38%}
+.dev{transform:perspective(1000px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transform-style:preserve-3d;will-change:transform}
+.dev::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:4;background:radial-gradient(60% 45% at var(--gx,50%) var(--gy,30%),rgba(255,255,255,.14),transparent 70%);mix-blend-mode:soft-light}
+.dev .ts-lock,.dev .ts-btm,.dev .ts-dock,.dev .td-ic{transform:translate3d(calc(var(--px,0) * 7px),calc(var(--py,0) * 7px),0)}
+@media (prefers-reduced-motion:reduce){.dev{transform:none}.dev .ts-lock,.dev .ts-btm,.dev .ts-dock,.dev .td-ic{transform:none}#viewer{transition:none}}
 </style>
 </head>
 <body>
@@ -2034,7 +2050,7 @@ function renderGrid(animate, quiet) {
   renderTrend();
   const total = state.items.length;
   $("#pager").hidden = true;
-  if (state.loading) { out.innerHTML = `<div class="grid ${portrait ? "portrait" : ""}">${'<div class="sk"><div class="skel"></div><i class="sk-l"></i><i class="sk-l s"></i></div>'.repeat(portrait ? 8 : 6)}</div>`; return; }
+  if (state.loading) { out.innerHTML = `<div class="grid ${portrait ? "portrait" : ""}">${'<div class="sk"><div class="skel"></div><div class="sk-cap"><i class="sk-l"></i><i class="sk-l s"></i></div></div>'.repeat(portrait ? 10 : 9)}</div>`; return; }
   if (!configured && !demo) {
     out.innerHTML = `<div class="setup"><h2>Connect your backend</h2><p>Stillframe needs a Firebase project and a Cloudinary account before it can show wallpapers.</p><ol><li>Open <code>index.html</code> and fill in the <code>CONFIG</code> block.</li><li>Follow <code>README.md</code> to create Firebase and Cloudinary.</li><li>Reload this page and sign in as admin.</li></ol><a class="btn primary" href="?demo=1">Preview with sample wallpapers</a></div>`;
     return;
@@ -2055,7 +2071,7 @@ function renderGrid(animate, quiet) {
   }
   const first = state.firstPaint; state.firstPaint = false;
   const shown = list.slice((state.page - 1) * PAGE, state.page * PAGE);
-  out.innerHTML = `<div class="grid ${portrait ? "portrait" : ""}" id="grid">${shown.map((it, i) => cardHTML(it, i, { portrait, eager: i < 6, enter: first && !quiet && i < 9 && state.page === 1, downloads: state.tab === "popular" })).join("")}</div>`;
+  out.innerHTML = `<div class="grid ${portrait ? "portrait" : ""}" id="grid">${shown.map((it, i) => cardHTML(it, i, { portrait, eager: i < 6, enter: !quiet && i < 12 && (animate || (first && state.page === 1)), downloads: state.tab === "popular" })).join("")}</div>`;
   renderPager(list.length);
   if (!reduce && !quiet && "IntersectionObserver" in window) {
     const io = new IntersectionObserver(es => es.forEach(en => {
@@ -2066,7 +2082,6 @@ function renderGrid(animate, quiet) {
     out.querySelectorAll(".card:not(.enter)").forEach(c => { c.classList.add("rv"); io.observe(c); });
   }
   armImages(out);
-  if (animate && !reduce && out.firstElementChild) out.firstElementChild.animate([{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], { duration: 320, easing: "cubic-bezier(.2,.7,.2,1)" });
 }
 function renderBrowse() {
   const used = new Set();
@@ -2099,12 +2114,34 @@ const viewer = $("#viewer");
 const HASH = "#wallpaper/";
 let hashPushed = false;
 const wUrl = id => /^https?:$/.test(location.protocol) && !/^(localhost|127\.|0\.0\.0\.0)/.test(location.hostname) ? location.origin + "/w/" + encodeURIComponent(id) : location.origin + location.pathname + HASH + encodeURIComponent(id);
+const canVT = !reduce && typeof document.startViewTransition === "function";
+const inView = el => { const r = el.getBoundingClientRect(); return r.width > 40 && r.bottom > 60 && r.top < innerHeight - 40 && r.right > 0 && r.left < innerWidth; };
+/* the picture grows out of its card into the viewer, and shrinks back on close */
+function openFromCard(btn) {
+  const id = btn.dataset.id, th = btn.closest(".card")?.querySelector(".thumb");
+  const go = () => { openViewer(id); viewer.scrollTo({ top: 0 }); };
+  if (!canVT || viewer.open || !th || !inView(th)) return go();
+  const im = th.querySelector("img:not(.bgimg):not(.lq)");
+  state.ghost = im && im.complete && im.naturalWidth ? im.currentSrc || im.src : null;
+  th.style.viewTransitionName = "wp";
+  const t = document.startViewTransition(() => { th.style.viewTransitionName = ""; go(); const st = $(".vp-stage"); if (st) st.style.viewTransitionName = "wp"; });
+  t.finished.finally(() => { const st = $(".vp-stage"); if (st) st.style.viewTransitionName = ""; th.style.viewTransitionName = ""; });
+}
+function closeViewer() {
+  if (!viewer.open) return;
+  const id = state.viewIds[state.viewIdx], st = $(".vp-stage");
+  const th = canVT && st && inView(st) ? [...document.querySelectorAll("#out .card-open, #trend .card-open")].find(b => b.dataset.id === id)?.closest(".card")?.querySelector(".thumb") : null;
+  if (!th || !inView(th)) return viewer.close();
+  st.style.viewTransitionName = "wp";
+  const t = document.startViewTransition(() => { st.style.viewTransitionName = ""; viewer.close(); th.style.viewTransitionName = "wp"; });
+  t.finished.finally(() => { th.style.viewTransitionName = ""; });
+}
 function openViewer(id, fromHash) {
   state.viewIdx = state.viewIds.indexOf(id); state.rot = 0; state.tone = 0;
   if (state.viewIdx < 0) { state.viewIds = [id]; state.viewIdx = 0; }
   state.resTab = null; state.reportOpen = false;
   if (!viewer.open) viewer.showModal();
-  renderViewer();
+  renderViewer(); setTimeout(preloadNear, 0);
   if (!fromHash && location.hash !== HASH + id) {
     if (location.hash.startsWith(HASH)) history.replaceState(null, "", HASH + encodeURIComponent(id));
     else { history.pushState(null, "", HASH + encodeURIComponent(id)); hashPushed = true; }
@@ -2192,6 +2229,7 @@ function renderViewer() {
       <p class="vp-note">Free for personal use. Designed and built by Aman Singh.</p>
     </div>
   </div>`;
+  toneColor(it.url).then(c => { if (c && viewer.open && state.viewIds[state.viewIdx] === base.id) viewer.style.setProperty("--amb", `color-mix(in srgb, ${c} 34%, transparent)`); });
   viewer.querySelectorAll(".tn-d").forEach(d => toneColor(d.dataset.turl).then(c => { if (c && d.isConnected) d.style.setProperty("--tc", c); }));
   if (state.toneDir) { $("#vimg")?.classList.add("tone-in"); $(".vp-stage")?.style.setProperty("--dir", state.toneDir); state.toneDir = 0; }
   const relFor = base.id;
@@ -2228,7 +2266,7 @@ function renderViewer() {
 const keepFrame = () => { const g = $("#vimg"); state.ghost = g && g.classList.contains("on") ? g.currentSrc || g.src : null; };
 const step = d => {
   const i = state.viewIdx + d; if (i < 0 || i >= state.viewIds.length) return;
-  keepFrame(); state.viewIdx = i; state.rot = 0; state.tone = 0; state.resTab = null; state.reportOpen = false; renderViewer(); viewer.scrollTo({ top: 0 });
+  keepFrame(); state.viewIdx = i; state.rot = 0; state.tone = 0; state.resTab = null; state.reportOpen = false; renderViewer(); viewer.scrollTo({ top: 0 }); setTimeout(preloadNear, 0);
   history.replaceState(null, "", HASH + encodeURIComponent(state.viewIds[i]));
 };
 async function copyLink(id) {
@@ -2337,7 +2375,7 @@ async function downloadRotated(it, a) {
   a.classList.remove("busy");
 }
 viewer.addEventListener("click", e => {
-  if (e.target.closest("[data-close]") || e.target === viewer) return viewer.close();
+  if (e.target.closest("[data-close]") || e.target === viewer) return closeViewer();
   const t = e.target;
   if (t.closest("[data-rot]")) {
     if (rotBusy) return; rotBusy = true;
@@ -2354,7 +2392,7 @@ viewer.addEventListener("click", e => {
   const ts = t.closest("[data-tone-step]"); if (ts) return setTone((state.tone || 0) + +ts.dataset.toneStep);
   const s = t.closest("[data-step]"); if (s) return step(+s.dataset.step);
   if (t.closest("[data-home]")) { viewer.close(); return goHome(); }
-  const op = t.closest(".card-open"); if (op) { openViewer(op.dataset.id); viewer.scrollTo({ top: 0 }); return; }
+  const op = t.closest(".card-open"); if (op) return openFromCard(op);
   const cur = curItem();
   const rt = t.closest("[data-rtab]"); if (rt && cur) { state.resTab = rt.dataset.rtab; $("#resSec").innerHTML = resPanel(cur); return; }
   const ro = t.closest("[data-res]"); if (ro && cur) { const [w, h] = ro.dataset.res.split("x").map(Number); return downloadRes(cur, w, h, ro); }
@@ -2363,14 +2401,30 @@ viewer.addEventListener("click", e => {
   const rs = t.closest("[data-report-send]"); if (rs) return sendReport(rs.dataset.reportSend, $("#rreason").value, rs);
 });
 viewer.addEventListener("close", () => {
+  viewer.style.removeProperty("--amb");
   if (!location.hash.startsWith(HASH)) return;
   if (hashPushed) { hashPushed = false; history.back(); }
   else history.replaceState(null, "", location.pathname + location.search);
 });
+viewer.addEventListener("cancel", e => { if (!canVT) return; e.preventDefault(); closeViewer(); });
 viewer.addEventListener("keydown", e => { if (e.key === "ArrowLeft") step(-1); if (e.key === "ArrowRight") step(1); });
-let touchX = null;
-viewer.addEventListener("touchstart", e => { touchX = e.touches[0].clientX; }, { passive: true });
-viewer.addEventListener("touchend", e => { if (touchX == null) return; const dx = e.changedTouches[0].clientX - touchX; touchX = null; if (Math.abs(dx) > 60 && e.target.closest(".vp-stage")) { const b = state.items.find(x => x.id === state.viewIds[state.viewIdx]); if (b && tonesOf(b).length > 1) setTone((state.tone || 0) + (dx < 0 ? 1 : -1)); else step(dx < 0 ? 1 : -1); } }, { passive: true });
+let sw = null;
+const swipeReset = im => { if (!im || !im.isConnected) return; im.style.transition = "transform .4s cubic-bezier(.2,.9,.3,1.15), opacity .3s"; im.style.transform = ""; im.style.opacity = ""; setTimeout(() => { if (im.isConnected) im.style.transition = ""; }, 420); };
+viewer.addEventListener("touchstart", e => { sw = e.target.closest(".vp-stage") && e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, dx: 0, lock: 0 } : null; }, { passive: true });
+viewer.addEventListener("touchmove", e => {
+  if (!sw) return; const dx = e.touches[0].clientX - sw.x, dy = e.touches[0].clientY - sw.y;
+  if (!sw.lock && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) sw.lock = Math.abs(dx) > Math.abs(dy) ? 1 : 2;
+  if (sw.lock !== 1) return; sw.dx = dx;
+  const im = $("#vimg"); if (!im) return;
+  im.style.transition = "none"; im.style.transform = `translateX(${dx * .85}px) scale(${1 - Math.min(.04, Math.abs(dx) / 3000)})`; im.style.opacity = String(1 - Math.min(.45, Math.abs(dx) / 700));
+}, { passive: true });
+const swipeEnd = () => {
+  if (!sw) return; const s = sw, im = $("#vimg"); sw = null;
+  if (s.lock === 1 && Math.abs(s.dx) > 70) { const b = state.items.find(x => x.id === state.viewIds[state.viewIdx]); if (b && tonesOf(b).length > 1) setTone((state.tone || 0) + (s.dx < 0 ? 1 : -1)); else step(s.dx < 0 ? 1 : -1); }
+  swipeReset(im);
+};
+viewer.addEventListener("touchend", swipeEnd, { passive: true });
+viewer.addEventListener("touchcancel", swipeEnd, { passive: true });
 
 /* ---------- downloads counter ---------- */
 const counted = new Set();
@@ -2819,6 +2873,7 @@ const TRY_APPS = [
 const tryApp = ([l, c, g], lab = true) => `<span class="ap"><i style="--c:${c}">${g}</i>${lab ? `<em>${l}</em>` : ""}</span>`;
 function openTry(it) {
   if (!it) return;
+  startGyro();
   tryIt = it; tryMode = "lock"; tryRot = state.rot || 0; tryPos = tryRot ? { x: .5, y: .5 } : { ...focusOf(it) };
   renderTry(); if (!tryDlg.open) tryDlg.showModal();
   applyPos(); requestAnimationFrame(applyPos);
@@ -2863,6 +2918,37 @@ async function setTryBg() {
     if (tryIt === it && tryRot === rot) { const now = tryDlg.querySelector(".scr"); if (now) now.style.backgroundImage = `url(${JSON.stringify(tryRotUrls.get(key))})`; }
   } catch (e) { console.warn(e); toast("Could not rotate this wallpaper", true); tryRot = 0; renderTry(); }
 }
+/* try-on tilt: the device leans toward the mouse or the phone's tilt, with a moving glare and a little depth in the clock and icons */
+const tilt = { tx: 0, ty: 0, x: 0, y: 0, raf: 0, g0: null, b0: null };
+const clamp1 = v => Math.max(-1, Math.min(1, v));
+function tiltFrame() {
+  tilt.raf = 0;
+  tilt.x += (tilt.tx - tilt.x) * .12; tilt.y += (tilt.ty - tilt.y) * .12;
+  const d = tryDlg.querySelector(".dev"); if (!d) return;
+  d.style.setProperty("--ry", (tilt.x * 10).toFixed(2) + "deg"); d.style.setProperty("--rx", (-tilt.y * 8).toFixed(2) + "deg");
+  d.style.setProperty("--gx", (50 + tilt.x * 38).toFixed(1) + "%"); d.style.setProperty("--gy", (30 + tilt.y * 30).toFixed(1) + "%");
+  d.style.setProperty("--px", (-tilt.x).toFixed(3)); d.style.setProperty("--py", (-tilt.y).toFixed(3));
+  if (Math.abs(tilt.tx - tilt.x) > .004 || Math.abs(tilt.ty - tilt.y) > .004) tilt.raf = requestAnimationFrame(tiltFrame);
+}
+const tiltTo = (x, y) => { tilt.tx = x; tilt.ty = y; if (!tilt.raf) tilt.raf = requestAnimationFrame(tiltFrame); };
+tryDlg.addEventListener("pointermove", e => {
+  if (reduce || e.pointerType !== "mouse" || tryDrag) return;
+  const d = tryDlg.querySelector(".dev"); if (!d) return;
+  const r = d.getBoundingClientRect();
+  tiltTo(clamp1((e.clientX - (r.left + r.width / 2)) / (innerWidth / 2.5)), clamp1((e.clientY - (r.top + r.height / 2)) / (innerHeight / 2.5)));
+});
+tryDlg.addEventListener("pointerleave", () => tiltTo(0, 0));
+const onGyro = e => {
+  if (e.gamma == null || e.beta == null) return;
+  if (tilt.g0 == null) { tilt.g0 = e.gamma; tilt.b0 = e.beta; }
+  tiltTo(clamp1((e.gamma - tilt.g0) / 22), clamp1((e.beta - tilt.b0) / 22));
+};
+async function startGyro() {
+  if (reduce || !("DeviceOrientationEvent" in window) || !matchMedia("(pointer:coarse)").matches) return;
+  try { if (typeof DeviceOrientationEvent.requestPermission === "function" && (await DeviceOrientationEvent.requestPermission()) !== "granted") return; } catch { return; }
+  tilt.g0 = tilt.b0 = null; removeEventListener("deviceorientation", onGyro); addEventListener("deviceorientation", onGyro);
+}
+tryDlg.addEventListener("close", () => { removeEventListener("deviceorientation", onGyro); tilt.tx = tilt.ty = tilt.x = tilt.y = 0; });
 let tryDrag = null;
 tryDlg.addEventListener("pointerdown", e => {
   const sc = e.target.closest(".scr"); if (!sc) return;
@@ -2980,11 +3066,11 @@ document.addEventListener("click", e => {
 legalDlg.addEventListener("click", e => { if (e.target.closest("[data-close]") || e.target === legalDlg) legalDlg.close(); });
 $("#toTopBtn").addEventListener("click", toTop);
 $("#out").addEventListener("click", e => {
-  const b = e.target.closest(".card-open"); if (b) return openViewer(b.dataset.id);
+  const b = e.target.closest(".card-open"); if (b) return openFromCard(b);
   const c = e.target.closest("[data-coll]");
   if (c) { const v = c.dataset.coll; resetFilters(); if (v.startsWith("c:")) state.cat = v.slice(2); else state.group = v.slice(2); state.tab = "new"; refresh(); toTop(); }
 });
-$("#trend").addEventListener("click", e => { const b = e.target.closest(".card-open"); if (b) openViewer(b.dataset.id); });
+$("#trend").addEventListener("click", e => { const b = e.target.closest(".card-open"); if (b) openFromCard(b); });
 $("#pager").addEventListener("click", e => {
   const b = e.target.closest("[data-page]"); if (!b || b.disabled) return;
   state.page = +b.dataset.page; renderGrid(false, true);
