@@ -21,7 +21,7 @@ Preview without any setup: open `index.html?demo=1`.
 2. Settings > Upload > Upload presets > Add preset. Signing mode: **Unsigned**. Allowed formats: jpg, png, webp, avif. Set a folder such as `wallpapers`. Save and copy the preset name.
 3. Put both values into `CONFIG.cloudinary`, and your Gmail into `CONFIG.adminEmails`.
 
-Uploads up to 20 MB are accepted. Cloudinary's free plan rejects files over 10 MB, so larger images are re-encoded to JPG in the browser first (same pixel size, slightly lower quality).
+Uploads up to 50 MB are accepted. Cloudinary's free plan rejects files over 10 MB, so larger images are re-encoded to JPG in the browser first (same pixel size, slightly lower quality).
 
 ## 3. Deploy
 
