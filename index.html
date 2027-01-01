@@ -1486,18 +1486,33 @@ dialog:focus,dialog:focus-visible,.sheet:focus,.sheet:focus-visible{outline:none
 .vp-stage.zanim #vimg,.vp-stage.zanim .vp-ghost{transition:transform .32s var(--ease)}
 .vp-stage.zoomed{cursor:grab}
 .vp-stage.pulling{transition:none!important;will-change:transform}
-/* footer credit */
-.by{display:inline-flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 7px;opacity:0;transform:translateY(8px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
-.by.in{opacity:1;transform:none}
-.by-n{position:relative;display:inline-flex;align-items:baseline;gap:6px;padding:2px 2px 5px;border-radius:6px;cursor:default;outline:none}
-.by-n b{font-weight:700;letter-spacing:.01em;background:linear-gradient(100deg,var(--text) 0%,var(--text) 38%,var(--accent-text) 50%,var(--text) 62%,var(--text) 100%);background-size:250% 100%;background-position:120% 0;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:byShine 5.5s ease-in-out 1.2s infinite}
-.by-n i{font-style:normal;font-weight:500;color:var(--text-3);transition:color .3s,letter-spacing .4s var(--ease)}
-.by-n::after{content:"";position:absolute;left:2px;right:2px;bottom:0;height:1.5px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);transform:scaleX(.18);opacity:.55;transition:transform .5s var(--ease),opacity .4s;transform-origin:50% 50%}
-.by-n:hover::after,.by-n:focus-visible::after{transform:scaleX(1);opacity:1}
-.by-n:hover i,.by-n:focus-visible i{color:var(--accent-text);letter-spacing:.04em}
-.by-n:focus-visible{box-shadow:0 0 0 2px var(--focus)}
-@keyframes byShine{0%,35%{background-position:120% 0}75%,100%{background-position:-20% 0}}
-@media (prefers-reduced-motion:reduce){.by{opacity:1;transform:none;transition:none}.by-n b{animation:none;background:none;color:var(--text);-webkit-text-fill-color:currentColor}.by-n::after{transition:none}}
+/* footer credit: a small signature chip with a travelling light border, letters that rise in, and a typed nickname */
+@property --ang{syntax:"<angle>";inherits:false;initial-value:0deg}
+.by{display:inline-flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px 12px}
+.by-l{opacity:0;transform:translateY(6px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.by.in .by-l{opacity:1;transform:none}
+.by-n{--mx:50%;--my:50%;position:relative;isolation:isolate;display:inline-flex;align-items:center;gap:9px;padding:8px 18px 8px 14px;border-radius:var(--pill);outline:none;cursor:default;background:var(--bg-2);opacity:0;transform:translateY(10px) scale(.96);transition:opacity .7s var(--ease) .15s,transform .7s var(--ease) .15s,box-shadow .4s}
+.by.in .by-n{opacity:1;transform:none}
+.by-n::before{content:"";position:absolute;inset:-1px;z-index:-2;border-radius:inherit;background:conic-gradient(from var(--ang),transparent 0 62%,var(--accent) 80%,transparent 100%),var(--line-2);animation:byOrbit 5s linear infinite}
+.by-n::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:radial-gradient(120px 60px at var(--mx) var(--my),var(--accent-soft),transparent 70%),var(--bg-2);transition:opacity .3s}
+.by-n:hover,.by-n:focus-visible{box-shadow:0 10px 34px -12px var(--accent-glow)}
+.by-n:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+.by-dot{position:relative;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.by-dot::after{content:"";position:absolute;inset:0;border-radius:inherit;border:1.5px solid var(--accent);animation:byPing 2.4s ease-out infinite}
+.by-n b{display:inline-flex;font-weight:700;font-size:15px;letter-spacing:.01em;color:var(--text)}
+.by-n b span{display:inline-block;opacity:0;transform:translateY(60%) rotate(8deg);filter:blur(3px);transition:color .3s}
+.by.in .by-n b span{animation:byRise .7s var(--ease) calc(.35s + var(--i) * .07s) forwards}
+.by-n:hover b span,.by-n:focus-visible b span{animation:byWave .6s var(--ease) calc(var(--i) * .05s) both;color:var(--accent-text)}
+.by-n i{display:inline-block;margin-left:-4px;overflow:hidden;white-space:nowrap;width:0;font-style:normal;font-weight:500;color:var(--accent-text);border-right:1.5px solid var(--accent-text);vertical-align:bottom}
+.by.in .by-n i{animation:byType .8s steps(7,end) 1s forwards,byCaret .55s step-end 1s 4,byCaretOff 0s 3.3s forwards}
+@keyframes byOrbit{to{--ang:360deg}}
+@keyframes byPing{0%{transform:scale(1);opacity:.9}100%{transform:scale(3.2);opacity:0}}
+@keyframes byRise{to{opacity:1;transform:none;filter:none}}
+@keyframes byWave{0%,100%{transform:none}40%{transform:translateY(-5px)}}
+@keyframes byType{to{width:6.1ch}}
+@keyframes byCaret{50%{border-color:transparent}}
+@keyframes byCaretOff{to{border-right-color:transparent}}
+@media (prefers-reduced-motion:reduce){.by-l,.by-n{opacity:1;transform:none;transition:none}.by-n::before{animation:none}.by-dot::after{animation:none;display:none}.by-n b span{opacity:1;transform:none;filter:none;animation:none!important}.by-n i{width:auto;border:0;animation:none!important}}
 </style>
 </head>
 <body>
@@ -1543,7 +1558,7 @@ dialog:focus,dialog:focus-visible,.sheet:focus,.sheet:focus-visible{outline:none
     </nav>
     </div>
     <div class="f-bot">
-      <div class="f-txt"><p class="copy">&copy; <span id="yr">2026</span> Stillframe. All rights reserved.</p><p class="by" id="byLine"><span class="by-l">Designed and built by</span><span class="by-n" tabindex="0"><b>Aman</b><i>(Billy)</i></span></p></div>
+      <div class="f-txt"><p class="copy">&copy; <span id="yr">2026</span> Stillframe. All rights reserved.</p><p class="by" id="byLine"><span class="by-l">Designed and built by</span><span class="by-n" tabindex="0" role="text" aria-label="Aman (Billy)"><em class="by-dot" aria-hidden="true"></em><b aria-hidden="true"></b><i aria-hidden="true">(Billy)</i></span></p></div>
       <button class="totop" id="toTopBtn" aria-label="Back to top"><span class="tt-l">Back to top</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V6m0 0-5.5 5.5M12 6l5.5 5.5"/></svg></button>
     </div>
   </div>
@@ -3403,6 +3418,7 @@ function initMagnet() {
 initMagnet();
 countVisit();
 $("#yr").textContent = new Date().getFullYear();
+{ const n = $(".by-n b"); if (n) n.innerHTML = [..."Aman"].map((c, i) => `<span style="--i:${i}">${c}</span>`).join(""); const chip = $(".by-n"); if (chip) chip.addEventListener("pointermove", e => { const r = chip.getBoundingClientRect(); chip.style.setProperty("--mx", (e.clientX - r.left) + "px"); chip.style.setProperty("--my", (e.clientY - r.top) + "px"); }); }
 { const by = $("#byLine"); if (by) { if ("IntersectionObserver" in window) { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { by.classList.add("in"); io.disconnect(); } }, { threshold: .6 }); io.observe(by); } else by.classList.add("in"); } }
 console.log("Stillframe, designed and built by Aman (Billy)");
 
