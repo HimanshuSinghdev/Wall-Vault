@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Stillframe - Free high-resolution wallpapers</title>
-<meta name="description" content="Stillframe: browse and download free high-resolution wallpapers for phone and desktop. Designed and built by Aman Singh.">
+<meta name="description" content="Stillframe: browse and download free high-resolution wallpapers for phone and desktop. Designed and built by Aman (Billy).">
 <meta name="theme-color" content="#212429">
 <meta name="color-scheme" content="dark light">
-<meta name="author" content="Aman Singh">
+<meta name="author" content="Aman (Billy)">
 <meta name="copyright" content="Stillframe">
 <meta name="application-name" content="Stillframe">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1486,6 +1486,18 @@ dialog:focus,dialog:focus-visible,.sheet:focus,.sheet:focus-visible{outline:none
 .vp-stage.zanim #vimg,.vp-stage.zanim .vp-ghost{transition:transform .32s var(--ease)}
 .vp-stage.zoomed{cursor:grab}
 .vp-stage.pulling{transition:none!important;will-change:transform}
+/* footer credit */
+.by{display:inline-flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 7px;opacity:0;transform:translateY(8px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.by.in{opacity:1;transform:none}
+.by-n{position:relative;display:inline-flex;align-items:baseline;gap:6px;padding:2px 2px 5px;border-radius:6px;cursor:default;outline:none}
+.by-n b{font-weight:700;letter-spacing:.01em;background:linear-gradient(100deg,var(--text) 0%,var(--text) 38%,var(--accent-text) 50%,var(--text) 62%,var(--text) 100%);background-size:250% 100%;background-position:120% 0;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:byShine 5.5s ease-in-out 1.2s infinite}
+.by-n i{font-style:normal;font-weight:500;color:var(--text-3);transition:color .3s,letter-spacing .4s var(--ease)}
+.by-n::after{content:"";position:absolute;left:2px;right:2px;bottom:0;height:1.5px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);transform:scaleX(.18);opacity:.55;transition:transform .5s var(--ease),opacity .4s;transform-origin:50% 50%}
+.by-n:hover::after,.by-n:focus-visible::after{transform:scaleX(1);opacity:1}
+.by-n:hover i,.by-n:focus-visible i{color:var(--accent-text);letter-spacing:.04em}
+.by-n:focus-visible{box-shadow:0 0 0 2px var(--focus)}
+@keyframes byShine{0%,35%{background-position:120% 0}75%,100%{background-position:-20% 0}}
+@media (prefers-reduced-motion:reduce){.by{opacity:1;transform:none;transition:none}.by-n b{animation:none;background:none;color:var(--text);-webkit-text-fill-color:currentColor}.by-n::after{transition:none}}
 </style>
 </head>
 <body>
@@ -1531,7 +1543,7 @@ dialog:focus,dialog:focus-visible,.sheet:focus,.sheet:focus-visible{outline:none
     </nav>
     </div>
     <div class="f-bot">
-      <div class="f-txt"><p class="copy">&copy; <span id="yr">2026</span> Stillframe. All rights reserved.</p><p class="by">Designed and built by <b>Aman Singh</b></p></div>
+      <div class="f-txt"><p class="copy">&copy; <span id="yr">2026</span> Stillframe. All rights reserved.</p><p class="by" id="byLine"><span class="by-l">Designed and built by</span><span class="by-n" tabindex="0"><b>Aman</b><i>(Billy)</i></span></p></div>
       <button class="totop" id="toTopBtn" aria-label="Back to top"><span class="tt-l">Back to top</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V6m0 0-5.5 5.5M12 6l5.5 5.5"/></svg></button>
     </div>
   </div>
@@ -2232,7 +2244,7 @@ function renderViewer() {
         <section class="vp-res" id="resSec" aria-label="More resolutions">${resPanel(it)}</section>
       </div>
       <section class="vp-rel" id="vpRel" hidden></section>
-      <p class="vp-note">Free for personal use. Designed and built by Aman Singh.</p>
+      <p class="vp-note">Free for personal use. Designed and built by Aman (Billy).</p>
     </div>
   </div>`;
   toneColor(it.url).then(c => { if (c && viewer.open && state.viewIds[state.viewIdx] === base.id) viewer.style.setProperty("--amb", `color-mix(in srgb, ${c} 34%, transparent)`); });
@@ -3138,7 +3150,7 @@ const LEGAL = {
     "Please do not resell them, pass them off as your own, or use them commercially without permission.",
     "Wallpapers are provided as they are, without warranty. Wallpapers may be added or removed at any time."]],
   copyright: ["Copyright", [
-    "© " + new Date().getFullYear() + " Stillframe. All rights reserved. Designed and built by Aman Singh.",
+    "© " + new Date().getFullYear() + " Stillframe. All rights reserved. Designed and built by Aman (Billy).",
     "The Stillframe name, logo and site design are protected. Wallpaper images remain the property of their respective creators.",
     "If you believe a wallpaper on this site infringes your copyright, contact the site owner and it will be reviewed and removed where appropriate."]]
 };
@@ -3391,7 +3403,8 @@ function initMagnet() {
 initMagnet();
 countVisit();
 $("#yr").textContent = new Date().getFullYear();
-console.log("Stillframe, designed and built by Aman Singh");
+{ const by = $("#byLine"); if (by) { if ("IntersectionObserver" in window) { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { by.classList.add("in"); io.disconnect(); } }, { threshold: .6 }); io.observe(by); } else by.classList.add("in"); } }
+console.log("Stillframe, designed and built by Aman (Billy)");
 
 /* ---------- boot ---------- */
 renderActions();

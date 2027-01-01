@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Stillframe - High-resolution wallpapers",
   "short_name": "Stillframe",
-  "description": "Browse and download free high-resolution wallpapers. Designed and built by Aman Singh.",
+  "description": "Browse and download free high-resolution wallpapers. Designed and built by Aman (Billy).",
   "start_url": "./?source=pwa",
   "scope": "./",
   "display": "standalone",

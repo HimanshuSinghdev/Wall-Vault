@@ -1,6 +1,6 @@
 # Stillframe
 
-Wallpaper site by Aman Singh. Admin signs in with Google and gets an upload panel. Everyone else can browse and download.
+Wallpaper site by Aman (Billy). Admin signs in with Google and gets an upload panel. Everyone else can browse and download.
 
 Stack: Firebase Auth + Firestore (free Spark plan, never pauses) and Cloudinary (free tier, image storage and CDN). Hosting: GitHub Pages, Netlify or Vercel.
 
