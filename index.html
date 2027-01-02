@@ -1572,6 +1572,71 @@ dialog[open] .sheet.try{animation:none}
   .ts-dock .ap i svg{width:26px;height:26px}
 }
 @media (prefers-reduced-motion:reduce){#tryDlg[open],.sheet.try *,.try-note{animation:none!important}.sheet.try .try-note{opacity:1}}
+
+.ad-up > .chk{margin-top:14px}
+.ad-up > .tones-hint{margin-top:8px}
+/* admin motion: one calm entrance, then only small responses to what you do */
+#admin[open]{animation:adIn .55s var(--ease) both}
+#admin[open]::backdrop{animation:fade .4s var(--ease)}
+#admin .sheet,dialog[open]#admin .sheet{animation:none}
+.ad-head > *{animation:adDown .6s var(--ease) both}
+.ad-head > :nth-child(1){animation-delay:.08s}.ad-head > :nth-child(2){animation-delay:.14s}.ad-head > :nth-child(n+3){animation-delay:.2s}
+.ad-head .avatar{animation-name:adPop}
+.ad-col > *{animation:adRise .6s var(--ease) both;animation-delay:calc(.16s + var(--k,0) * .055s)}
+.ad-up > :nth-child(1),.ad-lb > :nth-child(1){--k:0}.ad-up > :nth-child(2),.ad-lb > :nth-child(2){--k:1}.ad-up > :nth-child(3),.ad-lb > :nth-child(3){--k:2}.ad-up > :nth-child(4){--k:3}.ad-up > :nth-child(n+5){--k:4}
+.ad-up > .ad-act,.ad-up > .queue{animation-delay:.42s}
+.ad-stats{animation:adUp .6s var(--ease) .3s both}
+.ad-stats.fresh .st-week i{transform-origin:50% 100%;animation:adGrow .7s var(--ease) calc(.5s + var(--i,0) * .06s) both}
+.st-t{transition:border-color .25s,transform .25s var(--ease),background .25s}
+@media (hover:hover){.st-t:hover{border-color:var(--line-2);transform:translateY(-2px);background:var(--surface-2)}}
+/* drop zone */
+.drop{transition:border-color .25s,background .25s,transform .3s var(--ease),box-shadow .3s}
+.drop .ic{animation:adFloat 3.4s ease-in-out infinite;transition:transform .3s var(--ease)}
+.drop:hover .ic{animation-play-state:paused;transform:translateY(-2px) scale(1.06)}
+.drop.over{box-shadow:0 0 0 4px var(--accent-soft),0 18px 40px -22px var(--accent)}
+.drop.over .ic{animation:none;transform:scale(1.18)}
+/* queue */
+.q.enter{animation:adSlide .5s var(--ease) calc(var(--i,0) * .06s) both}
+.bar-p i{position:relative;overflow:hidden;transition:width .3s var(--ease)}
+.bar-p i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);translate:-100% 0;animation:adSheen 1.3s ease-in-out infinite}
+.q .st.ok{animation:adPop .45s var(--ease) both}
+.q .x{transition:background .2s,color .2s,transform .2s var(--ease)}
+.q .x:active,.ab:active{transform:scale(.9)}
+.ad-act .btn{transition:background .25s,color .25s,transform .2s var(--ease),box-shadow .3s,opacity .25s}
+.ad-act .btn:not(:disabled):active{transform:scale(.985)}
+.ad-act .btn:not(:disabled){animation:adReady .6s var(--ease)}
+.ad-act .btn.loading::before{content:"";display:inline-block;width:15px;height:15px;margin-right:10px;vertical-align:-2px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:spin .7s linear infinite}
+/* library */
+.lr{position:relative}
+.lr.enter{animation:adRise .5s var(--ease) calc(.2s + var(--i,0) * .04s) both}
+.lr::before{content:"";position:absolute;left:0;top:18%;bottom:18%;width:2.5px;border-radius:3px;background:var(--accent);transform:scaleY(0);transition:transform .3s var(--ease)}
+@media (hover:hover){.lr:hover::before{transform:scaleY(1)}}
+.lr{transition:background .25s}
+.ab{transition:background .2s,color .2s,border-color .2s,transform .2s var(--ease)}
+.ab.del.sure{animation:adShake .42s var(--ease)}
+.ab[aria-pressed=true] svg{animation:adPop .4s var(--ease)}
+.lib-search input{transition:border-color .2s,box-shadow .3s}
+/* mobile section switch: a pill slides between Upload and Library */
+@media (max-width:1000px){
+  .ad-tabs{position:relative;isolation:isolate}
+  .ad-tabs::before{content:"";position:absolute;z-index:-1;top:5px;bottom:5px;left:5px;width:calc(50% - 5px);border-radius:10px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line-2);transition:translate .45s var(--ease)}
+  .ad-tabs:has(button:nth-child(2)[aria-selected=true])::before{translate:100% 0}
+  .ad-tabs button,.ad-tabs button[aria-selected=true]{background:transparent;position:relative;transition:color .25s}
+  #admin .ad-body[data-tab] .ad-col{animation:adTab .45s var(--ease) both}
+}
+@keyframes adIn{from{opacity:0;translate:0 28px;scale:.97;filter:blur(6px)}to{opacity:1;translate:0 0;scale:1;filter:none}}
+@keyframes adDown{from{opacity:0;translate:0 -10px}to{opacity:1;translate:0 0}}
+@keyframes adUp{from{opacity:0;translate:0 16px}to{opacity:1;translate:0 0}}
+@keyframes adRise{from{opacity:0;translate:0 14px}to{opacity:1;translate:0 0}}
+@keyframes adSlide{from{opacity:0;translate:18px 0;scale:.98}to{opacity:1;translate:0 0;scale:1}}
+@keyframes adTab{from{opacity:0;translate:0 10px}to{opacity:1;translate:0 0}}
+@keyframes adPop{from{opacity:0;scale:.6}60%{scale:1.08}to{opacity:1;scale:1}}
+@keyframes adGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes adFloat{0%,100%{translate:0 0}50%{translate:0 -4px}}
+@keyframes adSheen{to{translate:100% 0}}
+@keyframes adReady{0%{box-shadow:0 0 0 0 var(--accent-soft)}60%{box-shadow:0 0 0 10px transparent}100%{box-shadow:0 0 0 0 transparent}}
+@keyframes adShake{0%,100%{translate:0 0}25%{translate:-3px 0}60%{translate:3px 0}}
+@media (prefers-reduced-motion:reduce){#admin[open],#admin *,#admin *::before{animation:none!important}.ad-tabs::before{transition:none}}
 </style>
 </head>
 <body>
@@ -1930,7 +1995,9 @@ function renderStats() {
     <div class="st-t"><small>People today</small><b>${n(today.people)}</b><em>Each person counted once a day</em></div>
     <div class="st-t"><small>People so far</small><b>${n(s.total.people)}</b><em>Each person counted only once, ever</em></div>
     <div class="st-t"><small>Times opened</small><b>${n(s.total.visits)}</b><em>Every visit, even from the same person</em></div>
-  </div><div class="st-week" role="img" aria-label="People in the last 7 days">${week.map(w => `<span title="${w.d}: ${w.v}"><i style="height:${Math.max(6, Math.round(w.v / max * 100))}%"></i></span>`).join("")}<em>Last 7 days</em></div>`;
+  </div><div class="st-week" role="img" aria-label="People in the last 7 days">${week.map((w, i) => `<span title="${w.d}: ${w.v}"><i style="height:${Math.max(6, Math.round(w.v / max * 100))}%;--i:${i}"></i></span>`).join("")}<em>Last 7 days</em></div>`;
+  el.classList.toggle("fresh", adStatsAnim);
+  if (adStatsAnim) { adStatsAnim = false; const vals = [today.people, s.total.people, s.total.visits]; el.querySelectorAll(".st-t b").forEach((b, i) => countUp(b, vals[i])); }
 }
 let unsubReports = null;
 function watchReports(on) {
@@ -2633,7 +2700,15 @@ document.addEventListener("change", e => {
   const sel = e.target.closest("[data-catsel]"); if (!sel) return;
   const inp = $("#" + sel.id + "New"); inp.hidden = sel.value !== NEWCAT; if (!inp.hidden) inp.focus();
 });
-function openAdmin() { if (!state.isAdmin) return; if (!adminDlg.open) adminDlg.showModal(); renderAdmin(true); }
+/* motion: rows and queue items slide in once; numbers count up once per open */
+const adSeen = { lib: new Set(), q: new Set() };
+let adStatsAnim = false;
+function countUp(el, to) {
+  if (reduce || !to) return; const t0 = performance.now(), D = 900;
+  const f = now => { const k = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - k, 4); el.textContent = Math.round(to * e).toLocaleString("en-IN"); if (k < 1 && el.isConnected) requestAnimationFrame(f); };
+  el.textContent = "0"; requestAnimationFrame(f);
+}
+function openAdmin() { if (!state.isAdmin) return; adSeen.lib.clear(); adSeen.q.clear(); adStatsAnim = true; if (!adminDlg.open) adminDlg.showModal(); renderAdmin(true); }
 function renderAdmin(full) {
   const u = state.user; if (!u) return;
   if (full || !$("#adminBody")) {
@@ -2717,7 +2792,8 @@ function addFiles(files) {
 }
 function renderQueue() {
   const ul = $("#queue"); if (!ul) return;
-  ul.innerHTML = state.queue.map(q => `<li class="q" data-qid="${q.id}">
+  let qi = 0;
+  ul.innerHTML = state.queue.map(q => { const fresh = !adSeen.q.has(q.id); adSeen.q.add(q.id); return `<li class="q${fresh ? " enter" : ""}" data-qid="${q.id}" style="--i:${fresh ? qi++ : 0}">
     <img src="${q.preview}" alt="">
     <div style="min-width:0">
       <input value="${esc(q.title)}" aria-label="Title" maxlength="80" ${q.status === "ready" ? "" : "disabled"}>
@@ -2725,12 +2801,12 @@ function renderQueue() {
       ${q.status === "uploading" ? `<div class="bar-p"><i data-bar style="width:${Math.round(q.progress * 100)}%"></i></div>` : ""}
     </div>
     <button class="x" data-rm="${q.id}" aria-label="Remove" ${state.uploading ? "disabled" : ""}>${ICON.x}</button>
-  </li>`).join("");
+  </li>`; }).join("");
   const n = state.queue.filter(q => q.status === "ready").length;
   const go = $("#go"), tc = $("#tonesChk");
   if (tc) { tc.hidden = n < 2; if (n < 2) $("#asTones").checked = false; $("#tonesHint").hidden = tc.hidden || !$("#asTones").checked; }
   const asT = !!$("#asTones")?.checked && n >= 2;
-  go.disabled = !n || state.uploading;
+  go.disabled = !n || state.uploading; go.classList.toggle("loading", !!state.uploading);
   go.textContent = state.uploading ? "Uploading" : asT ? `Upload 1 wallpaper with ${n} tones` : n ? `Upload ${pluralize(n, "wallpaper")}` : "Upload";
 }
 function renderLib() {
@@ -2742,7 +2818,8 @@ function renderLib() {
   $("#libN").textContent = all.length ? String(all.length) : ""; const n2 = $("#libN2"); if (n2) n2.textContent = all.length ? String(all.length) : "";
   const feat = all.filter(i => i.featured).length, rep = [...state.reports.values()].reduce((a, b) => a + b, 0);
   $("#libSum").innerHTML = all.length ? `<span>${pluralize(all.length, "wallpaper")}</span><span>${feat} featured</span>${rep ? `<button class="warn${state.libOnly === "reported" ? " on" : ""}" data-only-reported aria-pressed="${state.libOnly === "reported"}">${pluralize(rep, "report")}${state.libOnly === "reported" ? ", tap to show all" : ", review"}</button>` : ""}` : "";
-  ul.innerHTML = list.length ? list.map(it => `<li class="lr">
+  let li = 0;
+  ul.innerHTML = list.length ? list.map(it => { const fresh = !adSeen.lib.has(it.id); adSeen.lib.add(it.id); return `<li class="lr${fresh ? " enter" : ""}" style="--i:${fresh ? Math.min(li++, 12) : 0}">
     <img src="${esc(thumb(it.url, 240))}" alt="" loading="lazy">
     <div class="lr-info"><input class="rn" data-rename="${esc(it.id)}" value="${esc(it.title)}" maxlength="80" aria-label="Wallpaper title"><div class="lr-meta"><span class="pill">${esc(it.category || "Uncategorised")}</span><span>${fmtNum(it.downloads || 0)} downloads</span>${it.featured ? `<span class="pill on">Featured</span>` : ""}${state.reports.get(it.id) ? `<button class="pill bad" data-reports="${esc(it.id)}" aria-label="Review ${pluralize(state.reports.get(it.id), "report")}">${pluralize(state.reports.get(it.id), "report")}, review</button>` : ""}</div></div>
     <div class="acts">
@@ -2750,7 +2827,7 @@ function renderLib() {
       <button class="ab" data-star="${esc(it.id)}" aria-pressed="${!!it.featured}" aria-label="${it.featured ? "Remove from featured" : "Feature this wallpaper"}" title="${it.featured ? "Featured" : "Feature"}">${it.featured ? ICON.starFill : ICON.star}</button>
       <button class="ab del${state.confirmId === it.id ? " sure" : ""}" data-del="${esc(it.id)}" aria-label="${state.confirmId === it.id ? "Confirm delete" : "Delete wallpaper"}">${state.confirmId === it.id ? "Confirm" : ICON.trash}</button>
     </div>
-  </li>`).join("") : `<li class="note-empty">${all.length ? "No wallpapers match your search." : "Nothing uploaded yet."}</li>`;
+  </li>`; }).join("") : `<li class="note-empty">${all.length ? "No wallpapers match your search." : "Nothing uploaded yet."}</li>`;
 }
 let confirmTimer;
 async function onLibClick(e) {
