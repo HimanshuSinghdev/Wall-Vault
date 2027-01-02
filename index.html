@@ -3043,10 +3043,12 @@ const TRY_APPS = [
   ["Chat", "#25d366", G('<path d="M12 3a9 9 0 0 0-7.7 13.6L3 21l4.6-1.2A9 9 0 1 0 12 3z"/><path d="M9 9c0 3 3 6 6 6l1-2-2-1-1 .8c-1-.4-2-1.4-2.4-2.4L11.5 9l-1-2z"/>')]
 ];
 const tryApp = ([l, c, g], lab = true, i = 0) => `<span class="ap" style="--i:${i}"><i style="--c:${c}">${g}</i>${lab ? `<em>${l}</em>` : ""}</span>`;
+/* show only the screens that match the visitor's device: phones get lock and home, computers get the desktop */
+const tryIsPhone = () => matchMedia("(max-width:700px)").matches || matchMedia("(hover:none) and (pointer:coarse)").matches;
 function openTry(it) {
   if (!it) return;
   startGyro();
-  tryIt = it; tryMode = "lock"; tryRot = state.rot || 0; tryPos = tryRot ? { x: .5, y: .5 } : { ...focusOf(it) };
+  tryIt = it; tryMode = tryIsPhone() ? "lock" : "desk"; tryRot = state.rot || 0; tryPos = tryRot ? { x: .5, y: .5 } : { ...focusOf(it) };
   renderTry(); if (!tryDlg.open) tryDlg.showModal();
   applyPos(); requestAnimationFrame(applyPos);
 }
@@ -3073,7 +3075,7 @@ function renderTry(still = false) {
   tryDlg.innerHTML = `<div class="sheet try${tryUiOff ? " ui-off" : ""}${still ? " still" : ""}"><div class="try-stage">${inner}</div>
     <button class="close" data-close aria-label="Close">${ICON.x}</button>
     <p class="try-note" id="tryNote" role="status"></p>
-    <div class="try-ui"><div class="try-tabs" role="tablist" aria-label="Screen">${[["lock", "Lock"], ["home", "Home"], ["desk", "Desktop"]].map(([k, l]) => `<button role="tab" data-try-mode="${k}" aria-selected="${k === tryMode}" class="${k === tryMode ? "on" : ""}">${l}</button>`).join("")}</div>
+    <div class="try-ui">${tryIsPhone() ? `<div class="try-tabs" role="tablist" aria-label="Screen">${[["lock", "Lock"], ["home", "Home"]].map(([k, l]) => `<button role="tab" data-try-mode="${k}" aria-selected="${k === tryMode}" class="${k === tryMode ? "on" : ""}">${l}</button>`).join("")}</div>` : ""}
     <button class="try-rot${tryRot ? " on" : ""}" data-try-rot aria-label="Rotate wallpaper" title="Rotate wallpaper">${ICON.rot}</button></div></div>`;
   clearInterval(tryClockT); tryClockT = setInterval(tickTryClock, 15000);
   setTryBg();
