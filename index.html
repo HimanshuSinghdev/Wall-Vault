@@ -1509,6 +1509,69 @@ dialog:focus,dialog:focus-visible,.sheet:focus,.sheet:focus-visible{outline:none
 @keyframes byCaret{50%{border-color:transparent}}
 @keyframes byCaretOff{to{border-right-color:transparent}}
 @media (prefers-reduced-motion:reduce){.by-l,.by-n{opacity:1;transform:none;transition:none}.by-n::after{transform:scaleX(1);animation:none!important}.by-n b span{opacity:1;transform:none;filter:none;animation:none!important}.by-n i{width:auto;border:0;animation:none!important}}
+
+/* try-on, full screen: the wallpaper fills the screen; controls float above it and can be hidden with a tap */
+#tryDlg{position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;margin:0;background:#07080a;overflow:hidden}
+#tryDlg::backdrop{background:#000}
+#tryDlg[open]{animation:tryIn .6s var(--ease) both}
+dialog[open] .sheet.try{animation:none}
+.sheet.try{position:absolute;inset:0;width:auto;max-height:none;display:block;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:hidden}
+.sheet.try::before{content:"";position:absolute;inset:-60px;background:var(--tb) center/cover no-repeat;filter:blur(46px) saturate(1.35) brightness(.5);transform:scale(1.08)}
+.try-stage{position:absolute;inset:0;display:grid;place-items:center;width:auto;min-height:0}
+.dev.phone{height:min(680px,calc(100dvh - 170px))}
+.dev.desk{width:min(880px,calc(100vw - 80px))}
+.sheet.try .close{top:max(14px,env(safe-area-inset-top));right:14px;background:rgba(14,16,20,.5);color:#fff;border-color:rgba(255,255,255,.18);transition:opacity .35s var(--ease),translate .35s var(--ease),background .2s}
+.try-note{white-space:nowrap;position:absolute;z-index:4;left:50%;top:calc(max(14px,env(safe-area-inset-top)) + 4px);translate:-50% 0;max-width:min(420px,calc(100% - 140px));margin:0;padding:9px 16px;border-radius:999px;background:rgba(14,16,20,.55);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.14);color:#fff;font:500 13px/18px var(--font);text-align:center;pointer-events:none;animation:tryHint 5s var(--ease) .5s both}
+.try-ui{position:absolute;z-index:4;left:50%;bottom:max(22px,env(safe-area-inset-bottom));translate:-50% 0;display:flex;align-items:center;gap:6px;padding:6px;border-radius:999px;background:rgba(14,16,20,.55);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border:1px solid rgba(255,255,255,.16);box-shadow:0 16px 40px -14px rgba(0,0,0,.7);transition:opacity .35s var(--ease),translate .35s var(--ease)}
+.sheet.try:not(.still) .try-ui{animation:tryUiIn .7s var(--ease) .25s backwards}
+.try-ui .try-tabs{padding:0;border:0;background:transparent;gap:2px}
+.try-ui .try-tabs button{color:rgba(255,255,255,.78);padding:0 16px}
+.try-ui .try-tabs button.on{background:#fff;color:#0b0c0f}
+.try-ui .try-rot{margin:0;width:var(--ctl);min-width:var(--ctl);padding:0;justify-content:center;background:transparent;border:0;color:#fff}
+.try-ui .try-rot.on{background:rgba(255,255,255,.18);color:#fff}
+.sheet.try.ui-off .try-ui{opacity:0;translate:-50% 22px;pointer-events:none}
+.sheet.try.ui-off .close{opacity:0;translate:0 -14px;pointer-events:none}
+.sheet.try.ui-off .try-note{animation:none;opacity:0}
+.ts-hint{position:absolute;left:0;right:0;bottom:26px;display:grid;justify-items:center;gap:1px;color:#fff;pointer-events:none}
+.ts-hint svg{width:16px;height:16px;animation:tryBob 1.8s ease-in-out infinite}
+.ts-hint span{font:500 10.5px/14px var(--font);text-shadow:0 1px 6px rgba(0,0,0,.6);opacity:.9}
+/* entrance: each piece arrives in turn */
+.sheet.try:not(.still) .dev .scr{animation:tryScr .7s var(--ease) both}
+.sheet.try:not(.still) .ts-top{animation:tryDown .6s var(--ease) .1s backwards}
+.sheet.try:not(.still) .ts-lock{animation:tryDown .8s var(--ease) .15s backwards}
+.sheet.try:not(.still) .ts-btm i{animation:tryPop .6s var(--ease) calc(.5s + var(--n,0) * .08s) backwards}
+.sheet.try:not(.still) .ts-hint{animation:tryUp .7s var(--ease) .7s backwards}
+.sheet.try:not(.still) .ts-dock{animation:tryUp .7s var(--ease) .15s backwards}
+.sheet.try:not(.still) .ap{animation:tryPop .55s var(--ease) calc(.25s + var(--i,0) * .07s) backwards}
+.sheet.try:not(.still) .td-bar{animation:tryUp .6s var(--ease) .2s backwards}
+@keyframes tryIn{from{opacity:0;clip-path:inset(6% 4% round 28px);scale:.97}to{opacity:1;clip-path:inset(0 round 0);scale:1}}
+@keyframes tryScr{from{opacity:0;scale:1.04;filter:blur(8px)}to{opacity:1;scale:1;filter:none}}
+@keyframes tryDown{from{opacity:0;translate:0 -18px}to{opacity:1;translate:0 0}}
+@keyframes tryUp{from{opacity:0;translate:0 22px}to{opacity:1;translate:0 0}}
+@keyframes tryPop{from{opacity:0;scale:.5}to{opacity:1;scale:1}}
+@keyframes tryUiIn{from{opacity:0;translate:-50% 26px}to{opacity:1;translate:-50% 0}}
+@keyframes tryHint{0%{opacity:0;translate:-50% -10px}12%,78%{opacity:1;translate:-50% 0}100%{opacity:0;translate:-50% -6px;visibility:hidden}}
+@keyframes tryBob{0%,100%{transform:translateY(2px);opacity:.6}50%{transform:translateY(-3px);opacity:1}}
+/* phones: the wallpaper is the whole screen, edge to edge */
+@media (max-width:700px),(max-height:520px){
+  .sheet.try::before{display:none}
+  .try-stage{display:block}
+  .dev.phone,.dev.desk{position:absolute;inset:0;width:auto;height:auto;aspect-ratio:auto;padding:0;border-radius:0;box-shadow:none;background:#000;transform:none}
+  .dev.phone::before,.dev.desk::after,.dev::after{display:none}
+  .dev .scr{border-radius:0}
+  .ts-top{top:max(12px,env(safe-area-inset-top))}
+  .sheet.try .close{top:max(46px,calc(env(safe-area-inset-top) + 34px))}
+  .try-note{top:max(50px,calc(env(safe-area-inset-top) + 38px))}
+  .ts-lock{top:max(15%,calc(env(safe-area-inset-top) + 70px))}
+  .try-ui{bottom:max(104px,calc(env(safe-area-inset-bottom) + 90px))}
+  .try-ui .try-tabs button{padding:0 14px}
+  .ts-lock strong{font-size:clamp(64px,19vw,92px)}
+  .ts-lock span{font-size:15px}
+  .ts-dock{bottom:max(24px,calc(env(safe-area-inset-bottom) + 8px));left:12px;right:12px}
+  .ts-grid .ap i,.ts-dock .ap i{width:48px;height:48px;border-radius:14px}
+  .ts-dock .ap i svg{width:26px;height:26px}
+}
+@media (prefers-reduced-motion:reduce){#tryDlg[open],.sheet.try *,.try-note{animation:none!important}.sheet.try .try-note{opacity:1}}
 </style>
 </head>
 <body>
@@ -2957,7 +3020,7 @@ fxDlg.addEventListener("change", e => { if (e.target.id === "toneFile") { const 
 
 /* ---------- try the wallpaper on a phone or desktop mock-up ---------- */
 const tryDlg = $("#tryDlg");
-let tryIt = null, tryMode = "lock", tryPos = { x: .5, y: .5 }, tryRot = 0;
+let tryUiOff = false, tryClockT = 0, tryIt = null, tryMode = "lock", tryPos = { x: .5, y: .5 }, tryRot = 0;
 const tryRotUrls = new Map();
 const G = d => `<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const TRY_APPS = [
@@ -2979,7 +3042,7 @@ const TRY_APPS = [
   ["Wallet", "#ff9500", G('<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M16 12h5v3h-5a1.5 1.5 0 0 1 0-3z"/>')],
   ["Chat", "#25d366", G('<path d="M12 3a9 9 0 0 0-7.7 13.6L3 21l4.6-1.2A9 9 0 1 0 12 3z"/><path d="M9 9c0 3 3 6 6 6l1-2-2-1-1 .8c-1-.4-2-1.4-2.4-2.4L11.5 9l-1-2z"/>')]
 ];
-const tryApp = ([l, c, g], lab = true) => `<span class="ap"><i style="--c:${c}">${g}</i>${lab ? `<em>${l}</em>` : ""}</span>`;
+const tryApp = ([l, c, g], lab = true, i = 0) => `<span class="ap" style="--i:${i}"><i style="--c:${c}">${g}</i>${lab ? `<em>${l}</em>` : ""}</span>`;
 function openTry(it) {
   if (!it) return;
   startGyro();
@@ -2996,35 +3059,42 @@ function tryFit() {
 function applyPos() {
   const f = tryFit(); if (!f) return;
   f.sc.style.backgroundPosition = `${Math.round(tryPos.x * 1000) / 10}% ${Math.round(tryPos.y * 1000) / 10}%`;
-  const note = $("#tryNote"); if (note) note.textContent = f.ox < 8 && f.oy < 8 ? "Preview only. A website can't see your own icons, so these are standard ones." : "Drag the screen to choose which part of the wallpaper fits.";
+  const note = $("#tryNote"); if (note) note.textContent = f.ox < 8 && f.oy < 8 ? "Preview only" : "Drag to reposition";
 }
-function renderTry() {
+function renderTry(still = false) {
   const it = tryIt, now = new Date();
   const clock = now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", hour12: false }).replace(/^24/, "00");
   const date = now.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" });
   const status = `<div class="ts-top"><b>${esc(clock)}</b><i></i></div>`;
   let inner;
-  if (tryMode === "lock") inner = `<div class="dev phone"><div class="scr">${status}<div class="ts-lock"><span>${esc(date)}</span><strong>${esc(clock)}</strong></div><div class="ts-btm"><i>${G('<path d="M9 3h6l-1 6 3 3v9H7v-9l3-3z"/>')}</i><i>${G('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>')}</i></div><u></u></div></div>`;
-  else if (tryMode === "home") inner = `<div class="dev phone"><div class="scr">${status}<div class="ts-dock">${[TRY_APPS[2], TRY_APPS[7], TRY_APPS[3], TRY_APPS[16]].map(a => tryApp(a, false)).join("")}</div><u></u></div></div>`;
-  else inner = `<div class="dev desk"><div class="scr"><div class="td-ic">${TRY_APPS.slice(12, 15).map(a => tryApp(a)).join("")}</div><div class="td-bar"><span class="td-mid">${TRY_APPS.slice(0, 6).map(a => tryApp(a, false)).join("")}</span><b>${esc(clock)}</b></div></div></div>`;
-  tryDlg.innerHTML = `<div class="sheet try"><button class="close" data-close aria-label="Close">${ICON.x}</button>
-    <div class="try-tabs" role="tablist">${[["lock", "Lock screen"], ["home", "Home screen"], ["desk", "Desktop"]].map(([k, l]) => `<button role="tab" data-try-mode="${k}" aria-selected="${k === tryMode}" class="${k === tryMode ? "on" : ""}">${l}</button>`).join("")}</div>
-    <div class="try-stage">${inner}</div>
-    <div class="try-foot"><button class="try-rot${tryRot ? " on" : ""}" data-try-rot aria-label="Rotate wallpaper" title="Rotate wallpaper">${ICON.rot}<span>Rotate</span></button>
-    <p class="try-note" id="tryNote"></p></div></div>`;
+  if (tryMode === "lock") inner = `<div class="dev phone"><div class="scr">${status}<div class="ts-lock"><span>${esc(date)}</span><strong>${esc(clock)}</strong></div><div class="ts-btm"><i>${G('<path d="M9 3h6l-1 6 3 3v9H7v-9l3-3z"/>')}</i><i>${G('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>')}</i></div><div class="ts-hint" aria-hidden="true">${G('<path d="m6 15 6-6 6 6"/>')}<span>Swipe up to unlock</span></div><u></u></div></div>`;
+  else if (tryMode === "home") inner = `<div class="dev phone"><div class="scr">${status}<div class="ts-dock">${[TRY_APPS[2], TRY_APPS[7], TRY_APPS[3], TRY_APPS[16]].map((a, i) => tryApp(a, false, i)).join("")}</div><u></u></div></div>`;
+  else inner = `<div class="dev desk"><div class="scr"><div class="td-ic">${TRY_APPS.slice(12, 15).map((a, i) => tryApp(a, true, i)).join("")}</div><div class="td-bar"><span class="td-mid">${TRY_APPS.slice(0, 6).map((a, i) => tryApp(a, false, i)).join("")}</span><b>${esc(clock)}</b></div></div></div>`;
+  tryDlg.innerHTML = `<div class="sheet try${tryUiOff ? " ui-off" : ""}${still ? " still" : ""}"><div class="try-stage">${inner}</div>
+    <button class="close" data-close aria-label="Close">${ICON.x}</button>
+    <p class="try-note" id="tryNote" role="status"></p>
+    <div class="try-ui"><div class="try-tabs" role="tablist" aria-label="Screen">${[["lock", "Lock"], ["home", "Home"], ["desk", "Desktop"]].map(([k, l]) => `<button role="tab" data-try-mode="${k}" aria-selected="${k === tryMode}" class="${k === tryMode ? "on" : ""}">${l}</button>`).join("")}</div>
+    <button class="try-rot${tryRot ? " on" : ""}" data-try-rot aria-label="Rotate wallpaper" title="Rotate wallpaper">${ICON.rot}</button></div></div>`;
+  clearInterval(tryClockT); tryClockT = setInterval(tickTryClock, 15000);
   setTryBg();
   applyPos();
+}
+function tickTryClock() {
+  if (!tryDlg.open) { clearInterval(tryClockT); return; }
+  const c = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit", hour12: false }).replace(/^24/, "00");
+  tryDlg.querySelectorAll(".ts-top b,.ts-lock strong,.td-bar b").forEach(e => { if (e.textContent !== c) e.textContent = c; });
 }
 async function setTryBg() {
   const sc = tryDlg.querySelector(".scr"); if (!sc) return;
   const it = tryIt, rot = tryRot, key = it.url + "|" + rot + "|" + previewW();
-  if (!rot) { sc.style.backgroundImage = `url(${JSON.stringify(previewURL(it.url))})`; return; }
+  const sheet = tryDlg.querySelector(".sheet.try");
+  if (!rot) { const u = `url(${JSON.stringify(previewURL(it.url))})`; sc.style.backgroundImage = u; sheet?.style.setProperty("--tb", u); return; }
   try {
     if (!tryRotUrls.has(key)) {
       const c = drawRot(await loadImg(cdn(it.url, "c_limit,w_" + previewW() + ",q_auto,f_jpg")), rot, 2000);
       tryRotUrls.set(key, URL.createObjectURL(await new Promise(r => c.toBlob(r, "image/jpeg", .9))));
     }
-    if (tryIt === it && tryRot === rot) { const now = tryDlg.querySelector(".scr"); if (now) now.style.backgroundImage = `url(${JSON.stringify(tryRotUrls.get(key))})`; }
+    if (tryIt === it && tryRot === rot) { const now = tryDlg.querySelector(".scr"); if (now) { const u = `url(${JSON.stringify(tryRotUrls.get(key))})`; now.style.backgroundImage = u; tryDlg.querySelector(".sheet.try")?.style.setProperty("--tb", u); } }
   } catch (e) { console.warn(e); toast("Could not rotate this wallpaper", true); tryRot = 0; renderTry(); }
 }
 /* try-on tilt: the device leans toward the mouse or the phone's tilt, with a moving glare and a little depth in the clock and icons */
@@ -3057,7 +3127,7 @@ async function startGyro() {
   try { if (typeof DeviceOrientationEvent.requestPermission === "function" && (await DeviceOrientationEvent.requestPermission()) !== "granted") return; } catch { return; }
   tilt.g0 = tilt.b0 = null; removeEventListener("deviceorientation", onGyro); addEventListener("deviceorientation", onGyro);
 }
-tryDlg.addEventListener("close", () => { removeEventListener("deviceorientation", onGyro); tilt.tx = tilt.ty = tilt.x = tilt.y = 0; });
+tryDlg.addEventListener("close", () => { clearInterval(tryClockT); tryUiOff = false; removeEventListener("deviceorientation", onGyro); tilt.tx = tilt.ty = tilt.x = tilt.y = 0; });
 let tryDrag = null;
 tryDlg.addEventListener("pointerdown", e => {
   const sc = e.target.closest(".scr"); if (!sc) return;
@@ -3070,12 +3140,21 @@ tryDlg.addEventListener("pointermove", e => {
   if (f.oy >= 8) tryPos.y = Math.max(0, Math.min(1, tryDrag.py - (e.clientY - tryDrag.y) / f.oy));
   applyPos();
 });
+/* a quick tap on the wallpaper hides the controls for a clean look; tap again to bring them back */
+let tryTap = null;
+tryDlg.addEventListener("pointerdown", e => { tryTap = { x: e.clientX, y: e.clientY, t: Date.now() }; });
+tryDlg.addEventListener("pointerup", e => {
+  const t = tryTap; tryTap = null;
+  if (!t || Date.now() - t.t > 350 || Math.hypot(e.clientX - t.x, e.clientY - t.y) > 8 || e.target.closest("button,.try-ui,.close")) return;
+  if (!e.target.closest(".try-stage,.scr")) return;
+  tryUiOff = !tryUiOff; tryDlg.querySelector(".sheet.try")?.classList.toggle("ui-off", tryUiOff);
+});
 const tryUp = () => { tryDrag = null; tryDlg.querySelector(".scr")?.classList.remove("drag"); };
 tryDlg.addEventListener("pointerup", tryUp); tryDlg.addEventListener("pointercancel", tryUp);
 tryDlg.addEventListener("click", e => {
   if (e.target === tryDlg || e.target.closest("[data-close]")) return tryDlg.close();
-  const m = e.target.closest("[data-try-mode]"); if (m) { tryMode = m.dataset.tryMode; renderTry(); }
-  if (e.target.closest("[data-try-rot]")) { tryRot = (tryRot + 1) % 4; tryPos = { x: .5, y: .5 }; renderTry(); requestAnimationFrame(applyPos); }
+  const m = e.target.closest("[data-try-mode]"); if (m) { tryMode = m.dataset.tryMode; tryUiOff = false; renderTry(); }
+  if (e.target.closest("[data-try-rot]")) { tryRot = (tryRot + 1) % 4; tryPos = { x: .5, y: .5 }; renderTry(true); requestAnimationFrame(applyPos); }
 });
 
 /* ---------- events ---------- */
